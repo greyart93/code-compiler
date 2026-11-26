@@ -31,12 +31,15 @@ import "ace-builds/src-noconflict/theme-cobalt";
 import "ace-builds/src-noconflict/theme-dracula";
 import "ace-builds/src-noconflict/theme-monokai";
 
-export default function AcePage({language, theme, defaultCode, scode, onValueChange, onRun, height = "300px", fontSize = 14} : {
+export default function AcePage({language, theme, defaultCode, scode, onValueChange, onRun, onLoad, height = "300px", fontSize = 14} : {
   language: string,
   theme: string,
-  defaultCode: string,
-  scode: string,
+  defaultCode?: string,
+  /** controlled value — omit it for an uncontrolled editor (see `onLoad`) */
+  scode?: string,
   onValueChange: (x: string) => void,
+  /** exposed so callers can act on the editor directly (e.g. apply remote text) */
+  onLoad?: (editor: any) => void,
   /** Ctrl/⌘+Enter — run without Ace inserting a newline first */
   onRun?: () => void,
   /** CSS height; pass "100%" when the parent gives the editor a definite height */
@@ -75,6 +78,7 @@ export default function AcePage({language, theme, defaultCode, scode, onValueCha
            value={scode}
            onChange={onValueChange}
            onLoad={(editor) => {
+             onLoad?.(editor);
              resizeObserverRef.current?.disconnect();
              if (typeof ResizeObserver !== "undefined") {
                const observer = new ResizeObserver(() => editor.resize());

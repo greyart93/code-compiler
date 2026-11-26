@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
@@ -8,6 +9,7 @@ import {
   HelpCircle,
   Lightbulb,
   Loader2,
+  Maximize2,
   PenLine,
   Play,
   RotateCcw,
@@ -21,14 +23,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Exercise } from "@/data/courses";
 import { useRunShortcut } from "@/lib/use-run-shortcut";
+import { aceModeFor } from "@/lib/language";
+import {
+  CHALLENGE_LANGUAGES,
+  isChallengeLanguage,
+  starterForLanguage,
+} from "@/lib/challenge-languages";
+import {
+  normalizeOutput as normalize,
+  runChallengeTests,
+  runCode,
+} from "@/lib/challenge-runner";
+import { ExerciseMarkdown } from "@/components/exercise-markdown";
+import { ChallengeWorkspace } from "@/components/challenge-workspace";
 
-const normalize = (s: string) =>
-  s
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((l) => l.trimEnd())
-    .join("\n")
-    .trim();
+const AceEditor = dynamic(() => import("@/app/_editor/(AceEditor)/page"), { ssr: false });
 
 /** free-text grading: trim, collapse inner spaces, ignore case and wrapping quotes */
 const normalizeAnswer = (s: string) =>
@@ -43,19 +52,6 @@ type RunState = {
   result: "pass" | "fail" | null;
   message: string | null;
 };
-
-async function runCode(code: string, language: string, input: string) {
-  const res = await fetch("/api/runCode", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code, language, input }),
-  });
-  const data = await res.json();
-  const stdout: string = data?.data?.stdout ?? "";
-  const stderr: string = data?.data?.stderr ?? "";
-  if (stderr) throw new Error(stderr);
-  return stdout;
-}
 
 function isExerciseLanguage(language: string): boolean {
   return language !== "assembly";
@@ -592,38 +588,29 @@ function ChallengeExercise({
   solved: boolean;
   onSolved: () => void;
 }) {
-  const [code, setCode] = useState(exercise.starterCode);
+  // Challenges authored in JavaScript can be solved in any challenge language;
+  // each language keeps its own draft so switching back does not lose work.
+  const pickable = language === "javascript" && isChallengeLanguage(language);
+  const [lang, setLang] = useState<string>(pickable ? language : "javascript");
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => ({
+    [pickable ? language : "javascript"]: exercise.starterCode,
+  }));
   const [results, setResults] = useState<
     { label: string; expected: string; actual: string; pass: boolean }[] | null
   >(null);
   const [running, setRunning] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
 
-  const canRun = isExerciseLanguage(language);
+  const code = drafts[lang] ?? starterForLanguage(lang, exercise.starterCode);
+  const setCode = (value: string) => setDrafts((d) => ({ ...d, [lang]: value }));
+  const canRun = isExerciseLanguage(lang);
 
   const handleRun = async () => {
     if (!canRun || running) return;
     setRunning(true);
     setResults(null);
-    const out: typeof results = [];
-    for (const t of exercise.tests) {
-      try {
-        const actual = await runCode(code, language, t.input ?? "");
-        out.push({
-          label: t.label ?? t.input ?? "",
-          expected: t.expected,
-          actual,
-          pass: normalize(actual) === normalize(t.expected),
-        });
-      } catch (e) {
-        out.push({
-          label: t.label ?? t.input ?? "",
-          expected: t.expected,
-          actual: e instanceof Error ? e.message : "Run failed",
-          pass: false,
-        });
-      }
-    }
+    const out = await runChallengeTests(code, lang, exercise.tests);
     setResults(out);
     if (out.every((r) => r.pass)) onSolved();
     setRunning(false);
@@ -633,22 +620,15 @@ function ChallengeExercise({
   useRunShortcut(() => void handleRun());
 
   return (
-    <Card className="border-primary/25 bg-primary/[0.03]">
-      <CardContent className="py-5">
-        <p className="mb-1 flex items-center gap-2 text-sm font-semibold">
-          <Swords className="size-4 text-primary" /> Coding challenge
+    <>
+      <Card className="border-primary/25 bg-primary/[0.03]">
+        <CardContent className="py-5">
+          <p className="mb-1 flex items-center gap-2 text-sm font-semibold">
+            <Swords className="size-4 text-primary" /> Coding challenge
         </p>
 
-        {/* problem statement (markdown-lite: **bold** + newlines) */}
-        <div className="mb-3 whitespace-pre-line text-sm leading-relaxed">
-          {exercise.problem.split(/(\*\*[^*]+\*\*)/g).map((chunk, i) =>
-            chunk.startsWith("**") && chunk.endsWith("**") ? (
-              <strong key={i}>{chunk.slice(2, -2)}</strong>
-            ) : (
-              <span key={i}>{chunk}</span>
-            )
-          )}
-        </div>
+        {/* problem statement (markdown-lite: **bold**, `inline code`, newlines) */}
+        <ExerciseMarkdown text={exercise.problem} className="mb-3 text-sm leading-relaxed" />
 
         {/* visible test cases */}
         <div className="mb-3 grid gap-1.5">
@@ -684,12 +664,51 @@ function ChallengeExercise({
           ))}
         </div>
 
-        <Textarea
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          spellCheck={false}
-          className="min-h-[130px] resize-y bg-[#1c1f26] font-mono text-[13px] text-[#adbac7]"
-        />
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {pickable &&
+              CHALLENGE_LANGUAGES.map((l) => (
+                <button
+                  key={l.value}
+                  type="button"
+                  onClick={() => {
+                    if (l.value === lang) return;
+                    setLang(l.value);
+                    setResults(null);
+                  }}
+                  aria-pressed={l.value === lang}
+                  className={`rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                    l.value === lang
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setFullscreen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11.5px] text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+          >
+            <Maximize2 className="size-3" /> Full screen
+          </button>
+        </div>
+
+        <div className="overflow-hidden rounded-lg border border-border">
+          <AceEditor
+            language={aceModeFor(lang)}
+            theme="monokai"
+            defaultCode=""
+            scode={code}
+            onValueChange={setCode}
+            onRun={() => void handleRun()}
+            height="230px"
+            fontSize={13}
+          />
+        </div>
+        <p className="mt-1 text-[10.5px] text-muted-foreground">Ctrl / ⌘ + Enter runs the tests.</p>
 
         {showHint && exercise.hint && (
           <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
@@ -706,7 +725,7 @@ function ChallengeExercise({
             size="sm"
             variant="outline"
             onClick={() => {
-              setCode(exercise.starterCode);
+              setCode(starterForLanguage(lang, exercise.starterCode));
               setResults(null);
             }}
           >
@@ -735,8 +754,27 @@ function ChallengeExercise({
             )}
           </div>
         )}
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+
+      {fullscreen && (
+        <ChallengeWorkspace
+          problem={exercise.problem}
+          tests={exercise.tests}
+          lang={lang}
+          pickable={pickable}
+          onLangChange={(value) => {
+            setLang(value);
+            setResults(null);
+          }}
+          code={code}
+          onCode={setCode}
+          onReset={() => setCode(starterForLanguage(lang, exercise.starterCode))}
+          onClose={() => setFullscreen(false)}
+          onSolved={onSolved}
+        />
+      )}
+    </>
   );
 }
 

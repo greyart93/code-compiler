@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { MarkdownContent } from "@/components/markdown-content";
+import { DsaVisualizer } from "@/components/dsa-visualizer";
 import { LessonExercises } from "@/components/lesson-exercise";
 import { LessonNotes } from "@/components/lesson-notes";
 import { VideoPlayer } from "@/components/video-player";
@@ -61,6 +62,7 @@ export default function LessonPage() {
   const [lessonTitle, setLessonTitle] = useState("");
   const [minutes, setMinutes] = useState(0);
   const [lessonVideo, setLessonVideo] = useState<string | null>(null);
+  const [visualizer, setVisualizer] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
@@ -86,6 +88,7 @@ export default function LessonPage() {
       setLessonTitle(l.title);
       setMinutes(l.minutes);
       setLessonVideo(l.videoUrl ?? null);
+      setVisualizer(l.visualizer ?? null);
       setLessonMd(l.md);
       setExercises(l.exercises?.length ? l.exercises : l.exercise ? [l.exercise] : []);
       const restored = readSolvedExercises(slug, lessonId as string);
@@ -117,6 +120,8 @@ export default function LessonPage() {
 
   const allIds = useMemo(() => flatLessons.map((l) => l.id), [flatLessons]);
   const canRunCourse = course?.runnable !== false;
+  // courses whose slug is not a runtime (DSA lessons) run their exercises elsewhere
+  const exerciseLanguage = course?.exerciseLanguage ?? (slug as string);
 
   const backHref = `/learn/${slug}/${lessonId}`;
   const firstBlock = useMemo(() => (lessonMd ? firstCodeBlock(lessonMd) : null), [lessonMd]);
@@ -308,6 +313,8 @@ export default function LessonPage() {
                 />
               )}
 
+              {visualizer && <DsaVisualizer kind={visualizer} title={lessonTitle} />}
+
               <MarkdownContent
                 md={lessonMd}
                 onRunCode={canRunCourse ? openInPlayground : undefined}
@@ -316,7 +323,7 @@ export default function LessonPage() {
 
               <LessonExercises
                 exercises={exercises}
-                language={slug as string}
+                language={exerciseLanguage}
                 solved={solvedExercises}
                 onSolved={onExerciseSolved}
               />
@@ -398,11 +405,11 @@ export default function LessonPage() {
           </div>
 
           {/* prev / next */}
-          <div className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
+          <div className="mt-12 grid grid-cols-1 gap-3 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (
               <Link
                 href={`/learn/${slug}/${prev.id}`}
-                className="card-surface card-hover group flex items-center gap-3 p-4"
+                className="card-surface card-hover group flex min-w-0 items-center gap-3 p-4"
               >
                 <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border">
                   <ArrowLeft className="size-3.5" />
@@ -421,7 +428,7 @@ export default function LessonPage() {
             {next ? (
               <Link
                 href={`/learn/${slug}/${next.id}`}
-                className="card-surface card-hover group flex items-center justify-end gap-3 p-4 text-right"
+                className="card-surface card-hover group flex min-w-0 items-center justify-end gap-3 p-4 text-right"
               >
                 <div className="min-w-0">
                   <p className="mono-label !text-[8.5px]">Next lesson</p>

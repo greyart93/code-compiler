@@ -21,10 +21,55 @@ import "server-only";
  * "simulated" reply so interviews still work end-to-end (clearly labelled).
  */
 
-export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+export type ChatContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } };
+
+export type ChatMessage = {
+  role: "system" | "user" | "assistant";
+  /** plain text, or OpenAI-style parts when the turn carries an image */
+  content: string | ChatContentPart[];
+};
 
 const BASE_URL = (process.env.OPENAI_BASE_URL ?? "https://api.groq.com/openai/v1").replace(/\/$/, "");
 const MODEL = process.env.OPENAI_MODEL ?? "openai/gpt-oss-120b";
+
+/**
+ * Models to try when a turn contains an image.
+ *
+ * Groq's default chat model is text-only, so image turns need a multimodal
+ * model. Its vision lineup changes often (the Llama 4 and Qwen 3.6 vision IDs
+ * have both been retired), so this is an ordered fallback list: the first model
+ * that exists for the key wins. Set OPENAI_VISION_MODEL to pin one.
+ */
+function visionCandidates(explicit?: string): string[] {
+  const preferred = [
+    explicit,
+    process.env.OPENAI_VISION_MODEL,
+    ...(BASE_URL.includes("groq")
+      ? [
+          "qwen/qwen3.8-27b",
+          "meta-models/muse-spark-open",
+          "meta-llama/llama-4-maverick-17b-128e-instruct",
+        ]
+      : [MODEL]),
+  ].filter((m): m is string => typeof m === "string" && m.length > 0);
+  return [...new Set(preferred)];
+}
+
+function carriesImage(messages: ChatMessage[]): boolean {
+  return messages.some(
+    (m) => Array.isArray(m.content) && m.content.some((part) => part.type === "image_url")
+  );
+}
+
+/** provider said the model does not exist for this key — try the next candidate */
+function isMissingModel(status: number, detail: string): boolean {
+  return (
+    status === 404 &&
+    /model_not_found|does not exist|do not have access|no access/i.test(detail)
+  );
+}
 
 export function aiConfigured(): boolean {
   return !!(process.env.OPENAI_API_KEY ?? process.env.GROQ_API_KEY);
@@ -32,31 +77,47 @@ export function aiConfigured(): boolean {
 
 export async function chat(
   messages: ChatMessage[],
-  opts: { temperature?: number; maxTokens?: number } = {}
+  opts: { temperature?: number; maxTokens?: number; model?: string } = {}
 ): Promise<{ text: string; simulated: boolean }> {
   const key = process.env.OPENAI_API_KEY ?? process.env.GROQ_API_KEY;
   if (!key) {
     return { text: fallbackReply(messages), simulated: true };
   }
 
-  const res = await fetch(`${BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      messages,
-      temperature: opts.temperature ?? 0.7,
-      max_tokens: opts.maxTokens ?? 500,
-    }),
-  });
+  const models = carriesImage(messages) ? visionCandidates(opts.model) : [opts.model ?? MODEL];
+  let res: Response | null = null;
+  let failure = "";
 
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`AI provider error ${res.status}: ${detail.slice(0, 200)}`);
+  for (const [index, model] of models.entries()) {
+    res = await fetch(`${BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: opts.temperature ?? 0.7,
+        max_tokens: opts.maxTokens ?? 500,
+      }),
+    });
+
+    if (res.ok) break;
+
+    failure = await res.text().catch(() => "");
+    const last = index === models.length - 1;
+    if (last || !isMissingModel(res.status, failure)) {
+      throw new Error(`AI provider error ${res.status}: ${failure.slice(0, 200)}`);
+    }
+  }
+
+  if (!res || !res.ok) {
+    throw new Error(`AI provider error: ${failure.slice(0, 200)}`);
   }
 
   const data = await res.json();
-  return { text: data.choices?.[0]?.message?.content ?? "", simulated: false };
+  const message = data.choices?.[0]?.message ?? {};
+  // reasoning models may return their chain of thought separately
+  const text = message.content ?? message.reasoning ?? "";
+  return { text, simulated: false };
 }
 
 /** JSON-only completion (used for answer evaluation). Throws on malformed JSON after retries. */
@@ -73,7 +134,17 @@ export async function chatJSON<T>(
 }
 
 /** Deterministic scripted reply when no provider key is set — keeps interviews usable. */
+function textOf(content: ChatMessage["content"]): string {
+  return typeof content === "string"
+    ? content
+    : content
+        .filter((part): part is { type: "text"; text: string } => part.type === "text")
+        .map((part) => part.text)
+        .join(" ");
+}
+
 function fallbackReply(messages: ChatMessage[]): string {
-  const last = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  const lastMessage = [...messages].reverse().find((m) => m.role === "user");
+  const last = lastMessage ? textOf(lastMessage.content) : "";
   return `— IRIS runs in offline mode (no OPENAI_API_KEY configured), so I can't generate live speech or evaluate answers with a real model. Here's how I'd proceed: your last message was "${last.slice(0, 120)}". Once a Groq key is set, I ask interview questions, listen through your microphone, transcribe with the browser's speech API, and score each answer with feedback.`;
 }

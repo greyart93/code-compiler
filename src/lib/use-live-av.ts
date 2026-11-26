@@ -39,6 +39,13 @@ export function useLiveAV(code: string | null, send: (type: string, payload?: Re
   const remoteStreamRef = useRef<MediaStream | null>(null);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+  /** the display capture while this side presents */
+  const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
+  const [sharing, setSharing] = useState(false);
+  /** the other side is presenting their screen */
+  const [remotePresenting, setRemotePresenting] = useState(false);
+  const screenStreamRef = useRef<MediaStream | null>(null);
+  const cameraTrackRef = useRef<MediaStreamTrack | null>(null);
   const makingOffer = useRef(false);
   const roleRef = useRef<"offerer" | "answerer" | null>(null);
 
@@ -50,6 +57,11 @@ export function useLiveAV(code: string | null, send: (type: string, payload?: Re
     remoteStreamRef.current = null;
     setLocalStream(null);
     setRemoteStream(null);
+    screenStreamRef.current?.getTracks().forEach((t) => t.stop());
+    screenStreamRef.current = null;
+    setScreenStream(null);
+    setSharing(false);
+    setRemotePresenting(false);
     makingOffer.current = false;
     roleRef.current = null;
     setState((s) => ({ ...s, active: false, connecting: false, peerConnected: false }));
@@ -57,9 +69,14 @@ export function useLiveAV(code: string | null, send: (type: string, payload?: Re
 
   const onSignal = useCallback(
     (s: Signal) => {
+      const p = s.payload ?? {};
+      // presentation state is meaningful even before our own call starts
+      if (s.type === "av-screen") {
+        setRemotePresenting(Boolean(p.on));
+        return;
+      }
       const pc = pcRef.current;
       if (!pc) return;
-      const p = s.payload ?? {};
 
       if (s.type === "av-offer" && roleRef.current === "answerer") {
         // remote SDP offer arriving → answer
@@ -182,6 +199,50 @@ export function useLiveAV(code: string | null, send: (type: string, payload?: Re
     cleanupPeer();
   }, [send, cleanupPeer]);
 
+  /**
+   * Screen sharing swaps the outgoing video track for the display capture with
+   * RTCRtpSender.replaceTrack — same m-line, no renegotiation, so the call keeps
+   * running. Stopping puts the camera track back.
+   */
+  const stopScreenShare = useCallback(() => {
+    const sender = pcRef.current?.getSenders().find((s) => s.track?.kind === "video");
+    const camera =
+      cameraTrackRef.current ?? localStreamRef.current?.getVideoTracks()[0] ?? null;
+    void sender?.replaceTrack(camera).catch(() => {});
+    screenStreamRef.current?.getTracks().forEach((t) => t.stop());
+    screenStreamRef.current = null;
+    setScreenStream(null);
+    setSharing(false);
+    send("av-screen", { on: false });
+  }, [send]);
+
+  const stopScreenRef = useRef(stopScreenShare);
+  stopScreenRef.current = stopScreenShare;
+
+  const startScreenShare = useCallback(async () => {
+    const pc = pcRef.current;
+    if (!pc || screenStreamRef.current) return;
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 15 },
+        audio: false,
+      });
+      const track = stream.getVideoTracks()[0];
+      if (!track) return;
+      const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+      cameraTrackRef.current = sender?.track ?? localStreamRef.current?.getVideoTracks()[0] ?? null;
+      await sender?.replaceTrack(track);
+      // the browser's own “Stop sharing” bar ends the track without a click here
+      track.onended = () => stopScreenRef.current();
+      screenStreamRef.current = stream;
+      setScreenStream(stream);
+      setSharing(true);
+      send("av-screen", { on: true });
+    } catch {
+      // the user dismissed the picker — nothing to do
+    }
+  }, [send]);
+
   const toggleMic = useCallback(() => {
     const tracks = localStreamRef.current?.getAudioTracks() ?? [];
     if (!tracks.length) return;
@@ -217,10 +278,15 @@ export function useLiveAV(code: string | null, send: (type: string, payload?: Re
     ...state,
     localStream,
     remoteStream,
+    screenStream,
+    sharing,
+    remotePresenting,
     start,
     stop,
     toggleMic,
     toggleCam,
+    startScreenShare,
+    stopScreenShare,
     onAVSignal,
   };
 }

@@ -201,7 +201,7 @@ export default function QuizRunner() {
                     ))}
                   </ol>
                 </div>
-                <div className="border-y border-white/10 py-6">
+                <div className="border-y border-[var(--paper)]/15 py-6">
                   <p className="display text-[21px] leading-[1.18] text-[var(--paper)]/90">
                     “The edge is rarely
                     <br />
@@ -211,9 +211,11 @@ export default function QuizRunner() {
                     workshop note
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-black/30 p-4">
-                  <p className="mono-label !text-[8px] !text-[var(--paper)]/30">example</p>
-                  <pre className="mt-2 overflow-x-auto font-mono text-[11.5px] leading-relaxed text-[#a8d4a1]">
+                {/* The plate is var(--ink), which flips light in dark mode, so the
+                    example reads from --paper rather than the code theme. */}
+                <div className="rounded-xl border border-[var(--paper)]/15 bg-[var(--paper)]/[0.06] p-4">
+                  <p className="mono-label !text-[8px] !text-[var(--paper)]/50">example</p>
+                  <pre className="mt-2 overflow-x-auto font-mono text-[11.5px] leading-relaxed text-[var(--paper)]/80">
                     {quiz.questions[0]?.code?.slice(0, 160) ?? "// the edge is in the details"}
                   </pre>
                 </div>

@@ -38,6 +38,7 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
   assembly: "Systems",
   bash: "Tooling",
   github: "Tooling",
+  dsa: "Foundations",
 };
 
 const CATEGORY_TONE: Record<string, string> = {
@@ -46,9 +47,18 @@ const CATEGORY_TONE: Record<string, string> = {
   Languages: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
   Systems: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
   Tooling: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
+  Foundations: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
 };
 
-const CATEGORIES = ["All", "Frontend", "Languages", "Data", "Systems", "Tooling"];
+const CATEGORIES = [
+  "All",
+  "Foundations",
+  "Frontend",
+  "Languages",
+  "Data",
+  "Systems",
+  "Tooling",
+];
 
 function categoryOf(slug: string) {
   return CATEGORY_BY_SLUG[slug] ?? "Languages";

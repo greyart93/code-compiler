@@ -68,7 +68,7 @@ const indexNav: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, blurb: "Your activity, streaks and progress" },
 ];
 
-function Wordmark({ onClick }: { onClick?: () => void }) {
+export function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
     <Link
       href="/"

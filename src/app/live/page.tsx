@@ -50,6 +50,9 @@ export default function LiveHostPage() {
   const [chat, setChat] = useState<Array<{ sender: string; text: string }>>([]);
   const [candidateJoined, setCandidateJoined] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [remoteRun, setRemoteRun] = useState<{ text: string; ok: boolean; name: string } | null>(null);
+  const [remoteCode, setRemoteCode] = useState<{ text: string; at: number } | null>(null);
+  const [codeOpenSignal, setCodeOpenSignal] = useState(0);
 
   const myIdRef = useRef<string | null>(null);
   const codeRef = useRef<string | null>(null);
@@ -109,10 +112,20 @@ export default function LiveHostPage() {
       toast("Candidate joined 🎉", { variant: "success" });
     } else if (s.type === "clear") {
       setStrokes([]);
+    } else if (s.type === "run") {
+      setRemoteRun({
+        text: String(s.payload.text ?? ""),
+        ok: Boolean(s.payload.ok),
+        name: String(s.payload.name ?? "The other side"),
+      });
+    } else if (s.type === "code") {
+      setRemoteCode({ text: String(s.payload.text ?? ""), at: Date.now() });
+    } else if (s.type === "open-code") {
+      setCodeOpenSignal((n) => n + 1);
     }
   }, []);
 
-  const { room, error, send, pushCode } = useLiveRoom(code, onSignal);
+  const { room, error, send, pushCode, pushLang } = useLiveRoom(code, onSignal);
   const av = useLiveAV(code, send);
 
   const phase = room?.phase ?? "lobby";
@@ -179,6 +192,16 @@ export default function LiveHostPage() {
         setChat={setChat}
         send={send}
         pushCode={pushCode}
+        pushLang={pushLang}
+        remoteRun={remoteRun}
+        remoteCode={remoteCode}
+        codeOpenSignal={codeOpenSignal}
+        onLeave={() => {
+          // drop the room from this page: re-entering means creating/joining again
+          setStep("setup");
+          setCode(null);
+          setCandidateJoined(false);
+        }}
         av={av}
         role="interviewer"
         setRole={() => {}}

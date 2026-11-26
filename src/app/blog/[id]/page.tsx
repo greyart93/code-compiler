@@ -6,14 +6,10 @@ import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
-  CalendarDays,
-  Check,
-  Clock,
-  FileText,
   Loader2,
+  Pencil,
   PanelLeftClose,
   PanelLeftOpen,
-  Pencil,
   Share2,
   Trash2,
 } from "lucide-react";
@@ -27,6 +23,14 @@ import { getCachedTutorial } from "@/lib/blog-cache";
 import { loadImage } from "@/lib/blog-navigation";
 import { finishRouteProgress } from "@/lib/route-progress";
 import { cn } from "@/lib/utils";
+
+/** The Navigation API is not in this TypeScript's DOM lib; only what we use. */
+type TraverseEvent = {
+  navigationType: string;
+  canIntercept?: boolean;
+  destination?: { url?: string };
+  preventDefault: () => void;
+};
 
 type Tutorial = {
   id: string;
@@ -73,10 +77,9 @@ export default function TutorialPage() {
   const [notFound, setNotFound] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [copied, setCopied] = useState(false);
-  // immersive reading by default: the metadata rail is hidden until asked for
-  const [showSidebar, setShowSidebar] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -112,10 +115,24 @@ export default function TutorialPage() {
   }, [notFound]);
 
   useEffect(() => {
+    // Reading room: the bar slides away as you head down the essay and comes
+    // back the moment you scroll up, so the artwork gets the whole viewport.
+    let lastY = window.scrollY;
     const onScroll = () => {
       const el = document.documentElement;
       const max = el.scrollHeight - el.clientHeight;
-      setProgress(max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 0);
+      const y = el.scrollTop;
+      setProgress(max > 0 ? Math.min(100, (y / max) * 100) : 0);
+
+      const delta = y - lastY;
+      if (y < 80) {
+        setHeaderHidden(false);
+      } else if (delta > 6) {
+        setHeaderHidden(true);
+      } else if (delta < -6) {
+        setHeaderHidden(false);
+      }
+      lastY = y;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -126,6 +143,33 @@ export default function TutorialPage() {
     };
   }, [tutorial]);
 
+  // The browser's back button restores the previous route outside any tagged
+  // navigation, so React never starts a view transition and the cover snaps
+  // back into its card. Re-issue the traversal as an in-app replace carrying
+  // `blog-back` so the shared-element morph plays; the replace also rewrites
+  // this history entry, so no duplicate /blog entry is created.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("startViewTransition" in document)) return;
+    const nav = (window as unknown as {
+      navigation?: {
+        addEventListener: (type: string, listener: (event: TraverseEvent) => void) => void;
+        removeEventListener: (type: string, listener: (event: TraverseEvent) => void) => void;
+      };
+    }).navigation;
+    if (!nav) return;
+
+    const onNavigate = (event: TraverseEvent) => {
+      if (event.navigationType !== "traverse" || event.canIntercept === false) return;
+      const target = event.destination?.url ? new URL(event.destination.url) : null;
+      if (!target || target.origin !== location.origin || target.pathname !== "/blog") return;
+      event.preventDefault();
+      router.replace("/blog", { transitionTypes: ["blog-back"] });
+    };
+
+    nav.addEventListener("navigate", onNavigate);
+    return () => nav.removeEventListener("navigate", onNavigate);
+  }, [router]);
+
   const handleShare = async () => {
     const url = window.location.href;
     try {
@@ -134,8 +178,6 @@ export default function TutorialPage() {
         return;
       }
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
       toast("Link copied", { variant: "success" });
     } catch {
       // user cancelled the share sheet — no toast needed
@@ -205,8 +247,129 @@ export default function TutorialPage() {
 
   const isAuthor = me?.id === tutorial.user.id;
   const minutes = readTime(tutorial.content);
-  const words = readableLength(tutorial.content);
   const authorName = tutorial.user.name ?? tutorial.user.username;
+
+  // Back and details sit in the empty gutter beside the column (fixed), so the
+  // essay opens straight on the artwork instead of a toolbar row.
+  const controls = (vertical: boolean) => (
+    <div
+      className={
+        vertical ? "flex flex-col items-start gap-2.5" : "flex flex-wrap items-center gap-2"
+      }
+    >
+      <Link
+        href="/blog"
+        transitionTypes={["blog-back"]}
+        className="group inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <span className="grid size-7 place-items-center rounded-full border border-border transition-colors group-hover:border-foreground/30">
+          <ArrowLeft className="size-3.5" />
+        </span>
+        The blog
+      </Link>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setShowDetails((open) => !open)}
+        aria-pressed={showDetails}
+        title={showDetails ? "Hide essay details" : "Show essay details"}
+        className="gap-1.5 text-muted-foreground hover:text-foreground"
+      >
+        {showDetails ? (
+          <PanelLeftClose className="size-3.5" />
+        ) : (
+          <PanelLeftOpen className="size-3.5" />
+        )}
+        <span className="hidden sm:inline">
+          {showDetails ? "Hide details" : "Show details"}
+        </span>
+      </Button>
+
+      {isAuthor && (
+        <div className="flex items-center gap-1.5">
+          <Button variant="outline" size="sm" asChild className="gap-1.5">
+            <Link href={`/blog/${id}/edit`}>
+              <Pencil className="size-3.5" /> Edit
+            </Link>
+          </Button>
+          <Button
+            variant={confirming ? "destructive" : "ghost"}
+            size="sm"
+            onClick={handleDelete}
+            disabled={deleting}
+            className="gap-1.5 text-destructive hover:text-destructive"
+          >
+            {deleting ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="size-3.5" />
+            )}
+            {confirming ? "Confirm delete" : "Delete"}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+
+  // Details open in the gutter on the right, collapsing out of a 0fr grid row
+  // like the old sidebar did, so the same 300ms reveal plays here too.
+  const detailsPanel = (
+    <div className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur">
+      <p className="mono-label !text-[9px]">Essay details</p>
+      <dl className="mt-3 space-y-2 text-[12.5px]">
+        <div className="flex items-center justify-between gap-3">
+          <dt className="text-muted-foreground">Topic</dt>
+          <dd>
+            <Tag tone="accent">{tutorial.language ?? "general"}</Tag>
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <dt className="text-muted-foreground">Reading time</dt>
+          <dd className="font-medium">{minutes} min</dd>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <dt className="text-muted-foreground">Published</dt>
+          <dd className="font-medium">{longDate(tutorial.createdAt)}</dd>
+        </div>
+      </dl>
+      <Link
+        href={`/u/${tutorial.user.username}`}
+        className="group mt-3 flex items-center gap-2.5 border-t border-border pt-3"
+      >
+        <Avatar name={authorName} image={tutorial.user.image} size={28} />
+        <div className="min-w-0">
+          <span className="block truncate text-[12.5px] font-semibold transition-colors group-hover:text-primary">
+            {authorName}
+          </span>
+          <span className="mono-label block !text-[9px]">@{tutorial.user.username}</span>
+        </div>
+        <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+      </Link>
+
+      <button
+        type="button"
+        onClick={handleShare}
+        className="btn btn-outline mt-3 h-8 w-full px-3 text-[12px]"
+      >
+        <Share2 className="size-3.5" /> Share
+      </button>
+    </div>
+  );
+
+  const details = (extra?: string) => (
+    <aside
+      aria-hidden={!showDetails}
+      inert={!showDetails}
+      className={cn(
+        "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+        showDetails ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        extra
+      )}
+    >
+      <div className="overflow-hidden">{detailsPanel}</div>
+    </aside>
+  );
 
   return (
     <div className="app-shell">
@@ -217,230 +380,116 @@ export default function TutorialPage() {
         />
       </div>
 
-      <SiteHeader />
+      <SiteHeader hidden={headerHidden} />
 
-      <main className="page-wrap pb-24 pt-5 sm:pt-7">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <Link
-            href="/blog"
-            transitionTypes={["blog-back"]}
-            className="group inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <span className="grid size-7 place-items-center rounded-full border border-border transition-colors group-hover:border-foreground/30">
-              <ArrowLeft className="size-3.5" />
-            </span>
-            The blog
-          </Link>
-
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowSidebar((v) => !v)}
-              aria-pressed={showSidebar}
-              title={showSidebar ? "Hide essay details" : "Show essay details"}
-              className="gap-1.5"
-            >
-              {showSidebar ? (
-                <PanelLeftClose className="size-3.5" />
-              ) : (
-                <PanelLeftOpen className="size-3.5" />
-              )}
-              <span className="hidden sm:inline">
-                {showSidebar ? "Hide details" : "Show details"}
-              </span>
-            </Button>
-            <Button variant="ghost" size="sm" onClick={handleShare} className="gap-1.5">
-              {copied ? <Check className="size-3.5 text-emerald-500" /> : <Share2 className="size-3.5" />}
-              {copied ? "Copied" : "Share"}
-            </Button>
-            {isAuthor && (
-              <>
-                <Button variant="outline" size="sm" asChild className="gap-1.5">
-                  <Link href={`/blog/${id}/edit`}>
-                    <Pencil className="size-3.5" /> Edit
-                  </Link>
-                </Button>
-                <Button
-                  variant={confirming ? "destructive" : "ghost"}
-                  size="sm"
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  className={confirming ? "gap-1.5" : "gap-1.5 text-destructive hover:text-destructive"}
-                >
-                  {deleting ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <Trash2 className="size-3.5" />
-                  )}
-                  {confirming ? "Confirm delete" : "Delete"}
-                </Button>
-              </>
-            )}
-          </div>
+      <main className="page-wrap pb-24 pt-4 sm:pt-6">
+        {/* Fixed in the gutter on wide screens; above the artwork where the
+            gutter disappears. Sharing lives at the end, where a reader finishes. */}
+        <div className="pointer-events-none fixed inset-y-0 left-0 z-40 hidden w-[210px] items-center pl-6 xl:flex">
+          <div className="pointer-events-auto">{controls(true)}</div>
         </div>
 
-        <div
-          className={cn(
-            "mx-auto mt-8 grid max-w-[720px] items-start transition-[grid-template-columns,gap] duration-300 ease-out lg:mt-12 lg:max-w-[1120px] lg:justify-center",
-            showSidebar
-              ? "gap-10 lg:grid-cols-[220px_minmax(0,720px)] lg:gap-14"
-              : "gap-0 lg:grid-cols-[0px_minmax(0,720px)] lg:gap-0"
+        <div className="pointer-events-none fixed inset-y-0 right-0 z-40 hidden w-[248px] items-center pr-6 xl:flex">
+          <div className="pointer-events-auto w-full">{details()}</div>
+        </div>
+
+        <div className="mx-auto flex max-w-[760px] flex-col gap-3 xl:hidden">
+          {controls(false)}
+          {details("mb-3")}
+        </div>
+
+        <article className="mx-auto max-w-[760px]">
+          {/* The cover leads: it is the artwork that brought the reader here,
+              so it sits before the headline, wide and shallow to leave the
+              page to the writing. */}
+          {tutorial.coverImage && (
+            <div className="overflow-hidden rounded-2xl border border-border bg-muted">
+              <ViewTransition
+                name={`blog-cover-${tutorial.id}`}
+                share="morph"
+                default="none"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={tutorial.coverImage}
+                  alt=""
+                  decoding="async"
+                  fetchPriority="high"
+                  className="aspect-[16/9] w-full object-cover sm:aspect-[2.6/1]"
+                />
+              </ViewTransition>
+            </div>
           )}
-        >
-          {/* ── sidebar (hidden by default, immersive reading) ───────── */}
-          <aside
-            aria-hidden={!showSidebar}
-            inert={!showSidebar}
-            className={cn(
-              "grid transition-[grid-template-rows,opacity] duration-300 ease-out lg:sticky lg:top-24",
-              showSidebar ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-            )}
-          >
-            <div className="min-h-0 overflow-hidden">
-            <div className="grid gap-6">
-            <div>
-              <p className="mono-label">Essay</p>
-              <div className="mt-4 space-y-2.5">
-                <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-                  <CalendarDays className="size-3.5 shrink-0" />
-                  {longDate(tutorial.createdAt)}
-                </div>
-                <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-                  <Clock className="size-3.5 shrink-0" />
-                  {minutes} min read · {words} words
-                </div>
-                {tutorial.language && (
-                  <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-                    <FileText className="size-3.5 shrink-0" />
-                    <span className="capitalize">{tutorial.language}</span>
-                  </div>
-                )}
+
+          <header className={tutorial.coverImage ? "mt-7" : ""}>
+            <h1 className="display text-[clamp(30px,4.6vw,50px)] leading-[1.04] text-foreground">
+              {tutorial.title}
+            </h1>
+            <div className="mt-5 flex items-center gap-2.5">
+              <Avatar name={authorName} image={tutorial.user.image} size={32} />
+              <div>
+                <Link
+                  href={`/u/${tutorial.user.username}`}
+                  className="text-[13px] font-semibold hover:text-primary"
+                >
+                  {authorName}
+                </Link>
+                <p className="mono-label !text-[9px]">@{tutorial.user.username}</p>
               </div>
             </div>
+          </header>
 
-            <div className="border-t border-border pt-5">
-              <p className="mono-label">Written by</p>
-              <Link
-                href={`/u/${tutorial.user.username}`}
-                className="group mt-3 flex items-center gap-2.5"
-              >
-                <Avatar name={authorName} image={tutorial.user.image} size={38} />
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-semibold transition-colors group-hover:text-primary">
-                    {authorName}
-                  </p>
-                  <p className="mono-label !text-[9px]">@{tutorial.user.username}</p>
-                </div>
-                <ArrowUpRight className="ml-auto size-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </div>
+          {/* A rule closes the byline so the prose starts as its own block. */}
+          <RichContent
+            className="medium-article mt-8 border-t border-border pt-8"
+            html={tutorial.content}
+          />
 
-            <div className="rounded-2xl border border-dashed border-border p-4">
-              <p className="mono-label">Enjoyed this?</p>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
-                Share it with someone who is learning the same thing.
-              </p>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="btn btn-outline mt-3 h-8 w-full px-3 text-[12px]"
-              >
-                <Share2 className="size-3.5" /> Copy link
-              </button>
-            </div>
-            </div>
-            </div>
-          </aside>
-
-          {/* ── article ─────────────────────────────────────────────── */}
-          <article className="min-w-0">
-            <header className="border-b border-border pb-8">
-              <div className="flex flex-wrap items-center gap-2">
-                <Tag tone="accent">{tutorial.language ?? "general"}</Tag>
-                <span className="mono-label !text-[9.5px]">
-                  {minutes} min read · {longDate(tutorial.createdAt)}
-                </span>
-              </div>
-              <h1 className="display mt-4 text-[clamp(34px,5.4vw,62px)] leading-[1.02] text-foreground">
-                {tutorial.title}
-              </h1>
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                <Avatar name={authorName} image={tutorial.user.image} size={32} />
+          <footer className="mt-12 border-t border-border pt-7">
+            <div className="card-surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <Avatar name={authorName} image={tutorial.user.image} size={44} />
                 <div>
+                  <p className="mono-label !text-[9px]">Written by</p>
                   <Link
                     href={`/u/${tutorial.user.username}`}
-                    className="text-[13px] font-semibold hover:text-primary"
+                    className="block text-[14px] font-semibold hover:text-primary"
                   >
                     {authorName}
                   </Link>
-                  <p className="mono-label !text-[9px]">
-                    @{tutorial.user.username} · {longDate(tutorial.createdAt)}
-                  </p>
-                </div>
-              </div>
-            </header>
-
-            {tutorial.coverImage && (
-              <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-muted">
-                <ViewTransition
-                  name={`blog-cover-${tutorial.id}`}
-                  share="morph"
-                  default="none"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={tutorial.coverImage}
-                    alt=""
-                    className="aspect-[16/9] w-full object-cover"
-                  />
-                </ViewTransition>
-              </div>
-            )}
-
-            <RichContent className="medium-article mt-8" html={tutorial.content} />
-
-            <footer className="mt-12 border-t border-border pt-7">
-              <div className="card-surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar name={authorName} image={tutorial.user.image} size={44} />
-                  <div>
-                    <p className="mono-label !text-[9px]">Written by</p>
-                    <p className="text-[14px] font-semibold">{authorName}</p>
-                    <Link
-                      href={`/u/${tutorial.user.username}`}
-                      className="mono-label !text-[9px] hover:text-primary"
-                    >
-                      @{tutorial.user.username}
-                    </Link>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={handleShare} className="btn btn-outline h-9 px-4 text-[12.5px]">
-                    <Share2 className="size-3.5" /> Share
-                  </button>
                   <Link
-                    href="/blog"
-                    transitionTypes={["blog-back"]}
-                    className="btn btn-ink h-9 px-4 text-[12.5px]"
+                    href={`/u/${tutorial.user.username}`}
+                    className="mono-label !text-[9px] hover:text-primary"
                   >
-                    More essays <ArrowUpRight className="size-3.5" />
+                    @{tutorial.user.username}
                   </Link>
                 </div>
               </div>
-
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-                <p className="mono-label">End of essay · thanks for reading</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={handleShare} className="btn btn-outline h-9 px-4 text-[12.5px]">
+                  <Share2 className="size-3.5" /> Share
+                </button>
                 <Link
-                  href="/blog/new"
-                  className="link-underline inline-flex items-center gap-1.5 text-[12.5px] font-medium hover:text-primary"
+                  href="/blog"
+                  transitionTypes={["blog-back"]}
+                  className="btn btn-ink h-9 px-4 text-[12.5px]"
                 >
-                  <Pencil className="size-3.5" /> Write your own
+                  More essays <ArrowUpRight className="size-3.5" />
                 </Link>
               </div>
-            </footer>
-          </article>
-        </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+              <p className="mono-label">End of essay · thanks for reading</p>
+              <Link
+                href="/blog/new"
+                className="link-underline inline-flex items-center gap-1.5 text-[12.5px] font-medium hover:text-primary"
+              >
+                <Pencil className="size-3.5" /> Write your own
+              </Link>
+            </div>
+          </footer>
+        </article>
       </main>
     </div>
   );

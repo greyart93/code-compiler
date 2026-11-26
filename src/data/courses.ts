@@ -35,6 +35,8 @@ import {
   GITHUB_COLLABORATION,
   GITHUB_PRO,
 } from "./github-course";
+import { DSA_START, DSA_SORTING, DSA_STRUCTURES } from "./dsa-course";
+import { DSA_TREES, DSA_HEAPS, DSA_GRAPHS } from "./dsa-advanced";
 
 const JAVA_SECTIONS: SectionSeed[] = [JAVA_BASICS, JAVA_OOP, JAVA_ADVANCED];
 const CPP_SECTIONS: SectionSeed[] = [CPP_BASICS, CPP_OOP, CPP_ADVANCED];
@@ -67,6 +69,14 @@ const GITHUB_SECTIONS: SectionSeed[] = [
   GITHUB_COLLABORATION,
   GITHUB_PRO,
 ];
+const DSA_SECTIONS: SectionSeed[] = [
+  DSA_START,
+  DSA_SORTING,
+  DSA_STRUCTURES,
+  DSA_TREES,
+  DSA_HEAPS,
+  DSA_GRAPHS,
+];
 
 export type { Exercise, LessonSeed, SectionSeed };
 
@@ -78,6 +88,8 @@ export type LessonData = {
   md: string;
   /** Optional lesson video: YouTube/Vimeo or a direct MP4/WebM URL. */
   videoUrl?: string;
+  /** Optional animated walkthrough id (see DsaVisualizer). */
+  visualizer?: string;
   raw?: string;
   /** first exercise — kept for single-exercise lessons */
   exercise?: Exercise;
@@ -103,6 +115,11 @@ export type CourseMeta = {
   /** Official docs linked from non-runnable courses. */
   docsUrl?: string;
   docsLabel?: string;
+  /**
+   * Playground language used to run this course's exercises when the course
+   * slug is not itself a runtime (e.g. DSA lessons run JavaScript).
+   */
+  exerciseLanguage?: string;
   load: () => Promise<{ sections: SectionMeta[]; lessons: Record<string, LessonData> }>;
 };
 
@@ -401,6 +418,16 @@ export const COURSES: CourseMeta[] = [
     docsUrl: "https://docs.github.com/",
     docsLabel: "GitHub docs",
     load: groupedToLoader(GITHUB_SECTIONS),
+  },
+  {
+    slug: "dsa",
+    title: "DSA",
+    description:
+      "Data structures and algorithms from zero — Big-O, arrays, searching, four sorts, two pointers, stacks, queues, hash maps and memoized recursion, then trees, BSTs, heaps and graph BFS/DFS. Every lesson has an animated visualizer and a graded challenge.",
+    icon: "DSA",
+    accent: "bg-emerald-500/15 text-emerald-500",
+    exerciseLanguage: "javascript",
+    load: groupedToLoader(DSA_SECTIONS),
   },
   {
     slug: "javascript",

@@ -51,6 +51,8 @@ export type LessonSeed = {
   md: string;
   /** Optional lesson video: Mux (`mux:{playbackId}` or HLS URL), YouTube/Vimeo, or a direct MP4/WebM URL. */
   videoUrl?: string;
+  /** Optional animated walkthrough id rendered above the lesson (see DsaVisualizer). */
+  visualizer?: string;
   exercise?: Exercise;
   /** every exercise on the lesson; the lesson completes when all are solved */
   exercises?: Exercise[];

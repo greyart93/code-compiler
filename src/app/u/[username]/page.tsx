@@ -37,6 +37,7 @@ import { CollectionCard, type CollectionSummary } from "@/components/collection-
 import { SnippetLink } from "@/components/snippet-link";
 import { SiteHeader } from "@/components/site-header";
 import { AllNotesList } from "@/components/lesson-notes";
+import { PeopleModal } from "@/components/people-modal";
 import { toast } from "@/components/ui/toaster";
 import { COURSES } from "@/data/courses";
 import { Avatar, ArrowLink, Empty, SectionHead, Stat, Tag } from "@/components/ui/primitives";
@@ -143,6 +144,8 @@ export default function ProfilePage() {
   const [followers, setFollowers] = useState(0);
   const [followBusy, setFollowBusy] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  // Which connection list the stats card has open, if any
+  const [peopleList, setPeopleList] = useState<"followers" | "following" | null>(null);
 
   // Profile editing (owner only)
   const [editing, setEditing] = useState(false);
@@ -647,12 +650,21 @@ export default function ProfilePage() {
         {/* ── stats ──────────────────────────────────────────────────── */}
         <section className="reveal reveal-1 mt-7 overflow-hidden rounded-2xl border border-border bg-card">
           <div className="grid grid-cols-2 divide-x divide-y divide-border sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+            {/* Every cell goes somewhere: the counters open the things they count. */}
             <Stat
               label={isOwner ? "Public snippets" : "Snippets"}
               value={profile.stats.publicSnippets}
               hint={isOwner ? `${Math.max(0, (profile.stats.totalSnippets ?? 0) - profile.stats.publicSnippets)} private` : "shared with the community"}
+              href={`/codes/${profile.user.username}`}
+              title={`All snippets by @${profile.user.username}`}
             />
-            <Stat label="Followers" value={followers} hint={profile.viewer?.followsMe ? "one follows you too" : "watching this profile"} />
+            <Stat
+              label="Followers"
+              value={followers}
+              hint={profile.viewer?.followsMe ? "one follows you too" : "watching this profile"}
+              onClick={() => setPeopleList("followers")}
+              title="See who follows this profile"
+            />
             <Stat
               label="Following"
               value={Math.max(0, profile.stats.following)}
@@ -661,12 +673,38 @@ export default function ProfilePage() {
                   ? `${profile.stats.friends} friend${profile.stats.friends === 1 ? "" : "s"}`
                   : "no mutual follows yet"
               }
+              onClick={() => setPeopleList("following")}
+              title="See who this profile follows"
             />
-            <Stat label="Folders" value={profile.stats.collections} hint="snippet collections" />
-            <Stat label="Courses finished" value={courses.length} hint={courses.length ? "certified progress" : "none yet"} />
-            <Stat label="Tutorials" value={profile.stats.tutorials} hint="long-form writing" />
+            <Stat
+              label="Folders"
+              value={profile.stats.collections}
+              hint="snippet collections"
+              href="/collections"
+              title="Open collections"
+            />
+            <Stat
+              label="Courses finished"
+              value={courses.length}
+              hint={courses.length ? "certified progress" : "none yet"}
+              href={courses.length ? "#courses" : "/learn"}
+              title={courses.length ? "See the finished courses" : "Browse the course library"}
+            />
+            <Stat
+              label="Tutorials"
+              value={profile.stats.tutorials}
+              hint="long-form writing"
+              href={profile.stats.tutorials > 0 ? "#writing" : "/blog"}
+              title={profile.stats.tutorials > 0 ? "Read their tutorials" : "Browse the blog"}
+            />
           </div>
         </section>
+
+        <PeopleModal
+          username={profile.user.username}
+          kind={peopleList}
+          onClose={() => setPeopleList(null)}
+        />
 
         {/* ── collections ────────────────────────────────────────────── */}
         {(isOwner || (collections?.length ?? 0) > 0) && (
@@ -830,7 +868,7 @@ export default function ProfilePage() {
 
         {/* ── courses ────────────────────────────────────────────────── */}
         {(courses.length > 0 || isOwner) && (
-          <section className="reveal reveal-3 mt-12">
+          <section id="courses" className="reveal reveal-3 mt-12 scroll-mt-24">
             <SectionHead
               index="03"
               title="Courses finished"

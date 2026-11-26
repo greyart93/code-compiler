@@ -113,7 +113,33 @@ A clone usually has one remote named ~~origin~~. A fork usually has two:
 That distinction matters in the open-source lesson.
 
 > **Rule of thumb:** commit early and often locally; push when the branch is in
-> a state someone else could look at.`),
+> a state someone else could look at.
+
+## Example: one file, from untracked to committed
+
+@@text
+git status --short
+?? notes.md
+
+git add notes.md
+git status --short
+A  notes.md
+
+git commit -m "docs: add notes"
+git status --short
+(no output — the tree is clean)
+@@
+
+The same file moves from untracked (~~??~~) to staged (~~A~~) to committed.
+Nothing left the machine, because there is no remote yet.
+
+## Follow along
+
+- [ ] Run ~~git --version~~ and confirm Git is installed.
+- [ ] Set ~~user.name~~ and ~~user.email~~, then check ~~git config --global --list~~.
+- [ ] Authenticate with ~~gh auth login~~ and confirm with ~~gh auth status~~.
+- [ ] Run ~~git init~~ in a scratch folder, add a file, and watch ~~git status~~ list it as ~~??~~.
+- [ ] Commit it and read the result of ~~git log --oneline~~.`),
       exercises: [
         {
           type: "quiz",
@@ -247,7 +273,29 @@ pushes can be just ~~git push~~.
 
 > **Check:** open the repository on GitHub and confirm the README is there.
 > A push that “worked” locally but is missing on GitHub is usually a remote or
-> branch-name mistake.`),
+> branch-name mistake.
+
+## Example: the first commit, checked at each step
+
+@@bash
+git status --short      # ?? README.md
+git add README.md
+git status --short      # A  README.md
+git diff --staged      # the exact snapshot the commit will contain
+git commit -m "docs: add README"
+git push -u origin main
+@@
+
+Three commands, three different questions: what changed, what am I about to
+commit, and what does the history look like.
+
+## Follow along
+
+- [ ] Create a repo with ~~gh repo create hello-github --public --source=. --remote=origin --push~~.
+- [ ] Open it with ~~gh repo view --web~~ and confirm the README renders.
+- [ ] Add the ~~.gitignore~~ above and check that ~~git status --short~~ no longer lists ~~node_modules~~.
+- [ ] Change one line, push again with a plain ~~git push~~, and confirm the upstream stuck.
+- [ ] Stage a stray file, read ~~git diff --staged~~, then unstage it with ~~git restore --staged <file>~~.`),
       exercises: [
         {
           type: "fill-blank",
@@ -378,7 +426,26 @@ git stash list
 git stash pop
 @@
 
-Stashes are local and easy to forget. Prefer a real WIP commit on a branch.`),
+Stashes are local and easy to forget. Prefer a real WIP commit on a branch.
+
+## Example: reading a branch before you push it
+
+@@bash
+git diff origin/main...HEAD --stat    # which files this branch touches
+git diff origin/main...HEAD           # the actual changes
+git log --oneline origin/main..HEAD   # only the commits this branch adds
+@@
+
+Run all three before every push. If the stat lists a file you did not mean to
+touch, stop and fix the branch.
+
+## Follow along
+
+- [ ] Run the five commands from the top of this lesson in order on a scratch repo.
+- [ ] Stage one hunk with ~~git add -p~~ and leave another unstaged.
+- [ ] Write a commit with a subject and a body, then read it with ~~git log -1~~.
+- [ ] Amend the message with ~~git commit --amend~~ before pushing.
+- [ ] Make a throwaway commit, undo it with ~~git revert~~, and confirm both commits stay in the history.`),
       exercises: [
         {
           type: "fill-blank",
@@ -507,7 +574,30 @@ A 40-file PR is not reviewed; it is skimmed. Split by behavior:
 - one for the tests, if they are genuinely independent
 
 Small PRs are easier to review, easier to revert, and less likely to sit open
-for a week.`),
+for a week.
+
+## Example: a pull request that merges in one review
+
+@@text
+Branch:  feat/repo-search
+Commits: feat: add repository search filter
+         test: cover the empty query
+PR:      Closes #42
+         what / why / how / testing
+Checks:  CI green
+Merge:   squash and delete branch
+@@
+
+Nothing surprising in the diff, the issue closes itself, and the reviewer knows
+why each commit exists.
+
+## Follow along
+
+- [ ] Create a branch with ~~git switch -c feat/your-change~~.
+- [ ] Make two focused commits and push with ~~git push -u origin HEAD~~.
+- [ ] Open a draft with ~~gh pr create --draft --fill~~ and fill in what, why, how, testing.
+- [ ] Mark it ready with ~~gh pr ready~~ and watch ~~gh pr checks~~.
+- [ ] Squash-merge with ~~gh pr merge --squash --delete-branch~~, then pull ~~main~~.`),
       exercises: [
         {
           type: "fill-blank",
@@ -625,15 +715,36 @@ A simple weekly routine:
 4. Move “someday” work out of the current milestone.
 5. Keep the board small enough to be believable.
 
-## Practice
+## Example: the same bug, badly and well reported
 
-Create three issues in a scratch repository:
+@@text
+Title: Search is broken
 
-- a bug with reproduction steps
-- a feature with a clear user story
-- a docs task with a “good first issue” label
+it doesnt work
+@@
 
-Open a PR that says ~~Closes #<number>~~ and confirm the issue closes on merge.`),
+@@text
+Title: Empty search returns every repository
+
+What happens:
+- Open /search, submit an empty query, every repository is returned
+
+Expected:
+- An empty query returns no results and shows an empty state
+
+Context:
+- Reproduced on main at abc1234, likely in src/search.ts
+@@
+
+The second issue can be fixed without a conversation. That is the whole test.
+
+## Follow along
+
+- [ ] Create an issue with a reproduction, the expected behavior, and context.
+- [ ] Add a label and an assignee so ownership is explicit.
+- [ ] Create a docs issue and label it ~~good first issue~~.
+- [ ] Commit ~~.github/ISSUE_TEMPLATE/bug.yml~~ and open a new issue to see the form.
+- [ ] Open a PR that says ~~Closes #<number>~~ and confirm the issue closes on merge.`),
       exercises: [
         {
           type: "fill-blank",
@@ -729,7 +840,7 @@ A good review is specific and kind:
   differently.
 
 @@text
-Suggestion: this query runs once per row. Could we batch it with ~~in~~?
+Suggestion: this query runs once per row. Could we batch those rows into one query?
 @@
 
 ## Receiving review
@@ -752,7 +863,46 @@ A repository can require:
 - linear history
 
 These are repository rules, not personal preferences. If a check is noisy or
-wrong, fix the check rather than bypassing it repeatedly.`),
+wrong, fix the check rather than bypassing it repeatedly.
+
+## Worked example: resolve one conflict end to end
+
+@@bash
+git switch feat/repo-search
+git rebase origin/main
+# CONFLICT (content): Merge conflict in src/search.ts
+git status --short
+# UU src/search.ts
+@@
+
+Open the file. Two versions of one line, three marker lines to delete:
+
+@@ts
+const limit = 10;
+@@
+
+Keep the value that is actually correct — sometimes a combination, not a side:
+
+@@ts
+const limit = 20;
+@@
+
+@@bash
+git add src/search.ts
+git rebase --continue
+git push --force-with-lease
+@@
+
+If the resolution goes wrong, ~~git rebase --abort~~ puts the branch back where
+it started. Nothing is lost.
+
+## Follow along
+
+- [ ] Create a branch, edit the same line on ~~main~~ and on the branch, then rebase.
+- [ ] Read the conflict markers and explain which side is ~~HEAD~~.
+- [ ] Resolve the file, stage it, and run ~~git rebase --continue~~.
+- [ ] Abort a second conflict with ~~git rebase --abort~~ to see the escape hatch.
+- [ ] Push the rebased branch with ~~git push --force-with-lease~~.`),
       exercises: [
         {
           type: "quiz",
@@ -891,10 +1041,28 @@ Reproduce locally with the same command the workflow runs. “Works on my
 machine” usually means “the workflow is missing a setup step,” not “CI is
 wrong.”
 
-## Practice
+## Example: reading a red run
 
-Add CI to a scratch repo, open a PR that intentionally fails a test, watch the
-check fail, fix it, and confirm the check turns green before merging.`),
+@@text
+gh pr checks
+build   fail   1m12s   https://github.com/OWNER/REPO/actions/runs/123
+
+test    pass   48s     https://github.com/OWNER/REPO/actions/runs/123
+@@
+
+@@bash
+gh run view 123 --log-failed
+@@
+
+Start at the first error, not the last line. The last line is usually a symptom.
+
+## Follow along
+
+- [ ] Add ~~.github/workflows/ci.yml~~ with the workflow above to a scratch repo.
+- [ ] Open a PR and watch ~~gh pr checks~~ report the run.
+- [ ] Break one test on purpose, push, and read the failing log with ~~gh run view --log-failed~~.
+- [ ] Fix it locally with the same command the workflow runs, then push again.
+- [ ] Require the check on ~~main~~ under **Settings → Rules** and try to merge a red PR.`),
       exercises: [
         {
           type: "fill-blank",
@@ -998,10 +1166,28 @@ commits you are willing to support.
 - [ ] The release is not marked “latest” by accident.
 - [ ] A rollback path exists.
 
-## Practice
+## Example: release notes people can read
 
-Publish a one-page site with Pages, tag ~~v1.0.0~~, create a release, then change
-one line, tag ~~v1.0.1~~, and compare the generated notes.`),
+@@text
+v1.0.1
+
+What's Changed
+* fix: return no results for an empty search by @you in #43
+* docs: explain the local setup by @you in #44
+
+Full Changelog: v1.0.0...v1.0.1
+@@
+
+If the notes read like a diff dump, the commit subjects are the problem. Fix the
+subjects, not the notes.
+
+## Follow along
+
+- [ ] Add the Pages workflow above and set **Settings → Pages → Source** to **GitHub Actions**.
+- [ ] Push to ~~main~~ and open the published URL.
+- [ ] Tag the commit with ~~git tag -a v1.0.0 -m "First stable release"~~ and push the tag.
+- [ ] Create the release with ~~gh release create v1.0.0 --generate-notes~~.
+- [ ] Change one line, tag ~~v1.0.1~~, and compare the two sets of generated notes.`),
       exercises: [
         {
           type: "quiz",
@@ -1113,15 +1299,28 @@ gh issue list \
 
 Read the command before running it. ~~gh issue close~~ is not a dry run.
 
-## Practice
+## Example: one issue, start to finish, no browser
 
-Use only the CLI to:
+@@bash
+gh issue create --title "Empty search returns everything" --body-file issue.md
+# https://github.com/OWNER/REPO/issues/42
+gh issue develop 42 --checkout
+gh commit -m "fix: handle empty search query"
+gh pr create --fill
+gh pr checks --watch
+gh pr merge --squash --delete-branch
+@@
 
-1. Create an issue.
-2. Create a branch and PR that closes it.
-3. Watch the checks.
-4. Merge and delete the branch.
-5. List the last five workflow runs as JSON.
+Every screen you would have clicked has a command, and every command can go in
+a script.
+
+## Follow along
+
+- [ ] Create an issue with ~~gh issue create --title "..." --body-file issue.md~~.
+- [ ] Create a branch from it and commit a fix.
+- [ ] Open the PR with ~~gh pr create --fill~~ and watch ~~gh pr checks --watch~~.
+- [ ] Merge with ~~gh pr merge --squash --delete-branch~~.
+- [ ] List the last five runs as JSON with ~~gh run list --limit 5 --json status,conclusion~~.
 
 If you can do that without opening the website, you understand the CLI.`),
       exercises: [
@@ -1251,17 +1450,29 @@ jobs:
    again.
 6. Check provider logs for abuse.
 
-## Practice
+## Example: the leak, caught by a default
 
-In a scratch repository:
+@@text
+$ git push
+remote: error: GH013: Repository rule violations found
+remote: — GITHUB PUSH PROTECTION
+remote:   — Resolve the following violations before pushing again
+remote:     — Push cannot contain secrets
+@@
 
-- Add Dependabot for npm and Actions.
-- Set workflow permissions to ~~contents: read~~.
-- Add a branch rule requiring CI.
-- Commit a fake token, confirm push protection blocks it, then remove the file.
+That is the good ending. The bad ending is a working API key in a public
+repository and a bill three days later.
 
 The goal is not a perfect security score. The goal is that the next mistake is
-caught by a default instead of by a customer.`),
+caught by a default instead of by a customer.
+
+## Follow along
+
+- [ ] Add Dependabot for npm and Actions with the file above.
+- [ ] Set workflow permissions to ~~contents: read~~ and grant more only on the job that needs it.
+- [ ] Add a branch rule that requires CI and at least one review.
+- [ ] Commit a fake token, confirm push protection blocks the push, then remove the file.
+- [ ] Enable secret scanning and Dependabot alerts in **Settings → Code security**.`),
       exercises: [
         {
           type: "quiz",
@@ -1386,11 +1597,23 @@ git push origin main
 
 Or use ~~gh repo sync YOUR_USER/PROJECT~~.
 
-## Practice
+## Example: the same fix, two PRs
 
-Find a repository with a ~~good first issue~~, read its CONTRIBUTING guide, and
-open a PR that changes no more than one behavior. The first merged PR is mostly
-about communication, not clever code.`),
+@@text
+PR A: "Fix search" — 14 files, 900 lines, no description, no test
+PR B: "fix: return no results for an empty search" — 2 files, 40 lines,
+      reproduction, test, and Closes #42
+@@
+
+Both may be correct. Only one gets reviewed this week.
+
+## Follow along
+
+- [ ] Find a repository with a ~~good first issue~~ and read its CONTRIBUTING guide.
+- [ ] Fork it, clone your fork, and add the original as ~~upstream~~.
+- [ ] Branch from ~~upstream/main~~, not from a stale fork.
+- [ ] Make one small change, run the project's own test command, and push to your fork.
+- [ ] Open the PR against the original repository and answer the first review comment.`),
       exercises: [
         {
           type: "fill-blank",

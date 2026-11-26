@@ -74,7 +74,7 @@ export function useLiveRoom(code: string | null, onSignal?: (s: Signal) => void)
         if (!alive) return;
         if (res.ok) {
           const body = await res.json();
-          setRoom(body.room);
+          setRoom((prev) => (prev ? { ...prev, ...body.room } : body.room));
           setError(null);
         } else if (res.status === 404) {
           setError("Room not found");
@@ -114,8 +114,11 @@ export function useLiveRoom(code: string | null, onSignal?: (s: Signal) => void)
           // room state is shipped on every signal response too - apply it
           // here so a quiet room still refreshes from this loop when
           // events arrive.
+          // the signal response carries a PARTIAL room (phase, cursor, code
+          // buffer, lang, questions…), so merge it — replacing would drop the
+          // participants and the room code that the UI still needs.
           if (data.room) {
-            setRoom(data.room);
+            setRoom((prev) => (prev ? { ...prev, ...data.room } : prev));
             setError(null);
             refreshed = true;
           }
@@ -152,7 +155,14 @@ export function useLiveRoom(code: string | null, onSignal?: (s: Signal) => void)
     [code]
   );
 
-  /** push code buffer to the room row (sender=requesting side ignores its own echo) */
+  /**
+   * Push the shared code buffer.
+   *
+   * Persists to the room row AND emits a `code` signal, because a PATCH alone
+   * is invisible to the other participant until the slow fallback refresh —
+   * which made the editor feel one-way. The sender's own tab is filtered out
+   * by the tab id in the signal loop, so this is not an echo.
+   */
   const pushCode = useCallback(
     (text: string) => {
       if (!code) return;
@@ -161,11 +171,26 @@ export function useLiveRoom(code: string | null, onSignal?: (s: Signal) => void)
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ codeState: text }),
       }).catch(() => {});
+      send("code", { text });
     },
-    [code]
+    [code, send]
   );
 
-  return { room, error, send, pushCode };
+  /** Host picks the editor language for the room. */
+  const pushLang = useCallback(
+    (lang: string) => {
+      if (!code) return;
+      fetch(`/api/live?code=${code}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codeLang: lang }),
+      }).catch(() => {});
+      send("lang", { lang });
+    },
+    [code, send]
+  );
+
+  return { room, error, send, pushCode, pushLang };
 }
 
 export const PHASES = ["lobby", "intro", "theory", "coding", "open", "done"] as const;

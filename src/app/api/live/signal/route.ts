@@ -26,12 +26,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  // the payload must always stay parseable JSON: a blind string slice can cut a
+  // long code buffer mid-token, which used to make every GET on the room throw
+  // and stall the whole room's sync. Trim the text field instead.
+  let encoded = JSON.stringify(payload ?? {});
+  if (encoded.length > 200_000) {
+    const safe = { ...(payload ?? {}) } as Record<string, unknown>;
+    if (typeof safe.text === "string") safe.text = (safe.text as string).slice(0, 150_000);
+    encoded = JSON.stringify(safe);
+  }
+
   const signal = await prisma.signal.create({
     data: {
       roomId: room.id,
       sender: user.id,
       type: String(type).slice(0, 24),
-      payload: JSON.stringify(payload ?? {}).slice(0, 8_000),
+      payload: encoded,
     },
   });
   return NextResponse.json({ id: signal.id.toString() });
@@ -84,7 +94,14 @@ export async function GET(request: Request) {
       id: s.id.toString(),
       sender: s.sender,
       type: s.type,
-      payload: JSON.parse(s.payload),
+      payload: (() => {
+        try {
+          return JSON.parse(s.payload);
+        } catch {
+          // a legacy row written by the old slicer must not break the loop
+          return {};
+        }
+      })(),
     })),
     room: fresh,
   });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* Shared editorial building blocks used across the app shell. */
@@ -69,20 +70,65 @@ export function Stat({
   hint,
   accent = false,
   className,
+  href,
+  onClick,
+  title,
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
   hint?: React.ReactNode;
   accent?: boolean;
   className?: string;
+  /** Makes the whole cell a link to the thing it counts */
+  href?: string;
+  /** Or a button, when the count opens a panel instead */
+  onClick?: () => void;
+  title?: string;
 }) {
-  return (
-    <div className={cn("p-5", className)}>
-      <p className="mono-label">{label}</p>
+  const body = (
+    <>
+      <p className="mono-label transition-colors group-hover:text-primary">{label}</p>
       <p className={cn("kpi-num mt-3 text-[38px] text-foreground sm:text-[42px]", accent && "text-primary")}>{value}</p>
-      {hint && <p className="mt-2 text-[12px] leading-snug text-muted-foreground">{hint}</p>}
-    </div>
+      {hint && (
+        <p className="mt-2 flex items-center gap-1 text-[12px] leading-snug text-muted-foreground">
+          {hint}
+          {(href || onClick) && (
+            <ArrowRight className="size-3 shrink-0 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+          )}
+        </p>
+      )}
+    </>
   );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        title={title}
+        className={cn("group block p-5 transition-colors hover:bg-muted/40", className)}
+      >
+        {body}
+      </Link>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        title={title}
+        className={cn(
+          "group block w-full p-5 text-left transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none",
+          className
+        )}
+      >
+        {body}
+      </button>
+    );
+  }
+
+  return <div className={cn("p-5", className)}>{body}</div>;
 }
 
 export function Empty({

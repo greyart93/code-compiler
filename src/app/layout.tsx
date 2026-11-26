@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { RouteProgress } from "@/components/route-progress";
+import { AiTutor } from "@/components/ai-tutor";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 /* Portfolio typography: Inter for body text, Bricolage Grotesque for   display/headings, JetBrains Mono for code — all variable, latin subset. */
@@ -75,6 +76,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <RouteProgress />
           {children}
+          <AiTutor />
           <Toaster />
         </ThemeProvider>
       </body>

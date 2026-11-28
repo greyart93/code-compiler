@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { LANGUAGES } from "@/lib/language";
 
 /**
  * Shared two-panel shell for sign in / register / password flows.
@@ -74,13 +75,13 @@ export function AuthShell({
                 <span className="text-[#ffcb6b]">dashboard</span>().load();
                 {"\n"}
                 <span className="text-white/25">3&nbsp;&nbsp;</span>
-                <span className="text-[#6b7280]">// streak, scores, snippets — intact.</span>
+                <span className="text-[#6b7280]">{"// streak, scores, snippets — intact."}</span>
               </pre>
             </div>
 
             <div className="relative grid grid-cols-3 gap-3 border-t border-border pt-4">
               <div>
-                <p className="kpi-num text-[22px]">6</p>
+                <p className="kpi-num text-[22px]">{LANGUAGES.length}</p>
                 <p className="mono-label mt-1 !text-[8px] !text-muted-foreground">languages</p>
               </div>
               <div>

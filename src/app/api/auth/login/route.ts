@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { verifyPassword, createSession } from "@/lib/auth";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
@@ -13,6 +14,17 @@ export async function POST(request: Request) {
     }
 
     const emailNorm = String(email).toLowerCase().trim();
+
+    // 10 tries per email per address per 10 minutes: slow enough to make
+    // guessing pointless, loose enough for someone who forgot their password.
+    const gate = rateLimit(clientKey(request, "login", emailNorm), 10, 10 * 60_000);
+    if (!gate.ok) {
+      return NextResponse.json(
+        { error: "Too many attempts. Wait a few minutes and try again." },
+        { status: 429, headers: { "Retry-After": String(gate.retryAfter) } }
+      );
+    }
+
     const user = await prisma.user.findFirst({
       where: { OR: [{ email: emailNorm }, { username: emailNorm }] },
     });

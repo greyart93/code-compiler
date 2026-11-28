@@ -648,4 +648,712 @@ usually a \`Date\`, random value, or browser-only API rendering differently.`,
   ],
 };
 
-export const REACT_SECTIONS: SectionSeed[] = [REACT_BASICS, REACT_TOOLING, REACT_ADVANCED];
+export const REACT_UI: SectionSeed = {
+  id: "react-ui",
+  title: "Building Real UI",
+  lessons: [
+    {
+      id: "react-routing",
+      title: "Routing a React app",
+      minutes: 8,
+      md: `# Routing
+
+React has no router built in — a router is just a component that reads the URL and
+renders the matching page. **React Router** is the common choice on the client.
+
+## The three moving parts
+
+\`\`\`jsx
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link>
+        <Link to="/users">Users</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/users" element={<Users />} />
+        <Route path="/users/:id" element={<UserDetail />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+\`\`\`
+
+- \`<Link>\` renders an \`<a>\` but intercepts the click — no full page reload.
+- \`:id\` is a **dynamic segment**, read with \`useParams()\`.
+- \`path="*"\` is the catch-all 404.
+
+## Reading the URL
+
+\`\`\`jsx
+import { useParams, useSearchParams, useNavigate } from "react-router";
+
+function UserDetail() {
+  const { id } = useParams();                 // /users/42  →  "42"
+  const [params, setParams] = useSearchParams(); // ?tab=posts
+  const navigate = useNavigate();
+
+  return (
+    <>
+      <h1>User {id}</h1>
+      <p>Tab: {params.get("tab") ?? "profile"}</p>
+      <button onClick={() => setParams({ tab: "posts" })}>Posts</button>
+      <button onClick={() => navigate(-1)}>Back</button>
+    </>
+  );
+}
+\`\`\`
+
+## Layouts without repeating markup
+
+A parent route renders \`<Outlet />\` where its children appear:
+
+\`\`\`jsx
+<Route element={<Shell />}>
+  <Route path="/dashboard" element={<Dashboard />} />
+  <Route path="/settings" element={<Settings />} />
+</Route>
+
+function Shell() {
+  return (
+    <div className="app">
+      <Sidebar />
+      <main><Outlet /></main>
+    </div>
+  );
+}
+\`\`\`
+
+## Rules that keep routes healthy
+
+- One \`BrowserRouter\` at the top, never inside a component that re-mounts.
+- Derive everything from the URL you can: \`/users?page=2\` survives a refresh, local state does not.
+- Lazy-load route components so the first paint stays small:
+
+\`\`\`jsx
+const Settings = lazy(() => import("./Settings"));
+<Route path="/settings" element={<Suspense fallback={<Spinner />}><Settings /></Suspense>} />
+\`\`\`
+
+In Next.js the file tree is the router (\`app/users/[id]/page.tsx\`) and you use
+\`next/link\` + \`useRouter\` — same ideas, no route config file.`,
+    },
+    {
+      id: "react-css",
+      title: "Styling React components",
+      minutes: 7,
+      md: `# Styling
+
+React only gives you \`className\`. Everything else is a choice.
+
+## The four options
+
+| approach | looks like | best for |
+|---|---|---|
+| global CSS | \`import "./app.css"\` | resets, tokens, base typography |
+| CSS Modules | \`import s from "./Card.module.css"\` | component-scoped styles, no naming clashes |
+| utility CSS (Tailwind) | \`className="flex gap-2 rounded-xl"\` | fast iteration, consistent spacing |
+| CSS-in-JS | \`styled.div\` plus a template literal | dynamic themes, colocated styles |
+
+Most teams mix two: tokens globally, utilities or modules per component.
+
+## Conditional classes without string soup
+
+\`\`\`jsx
+const cls = ["btn", isActive && "btn-active", disabled && "btn-disabled"]
+  .filter(Boolean)
+  .join(" ");
+
+// or with a tiny helper (clsx / tailwind-merge)
+<button className={cn("btn", isActive && "btn-active")} />
+\`\`\`
+
+If two utilities fight (\`p-2 p-4\`), only the last one in the stylesheet wins —
+that is why projects wrap Tailwind in a \`cn()\` that merges duplicates.
+
+## Inline styles are objects
+
+\`\`\`jsx
+<div style={{ padding: 16, background: theme === "dark" ? "#111" : "#fff" }} />
+\`\`\`
+
+Handy for values computed at render time (a progress width). The catch: a fresh
+object every render is a new value, so pass it to a \`memo\` child only if it is
+stable, and remember there is no hover/media-query support inline.
+
+## Theming with data attributes
+
+One attribute on \`<html>\` switches every token — no prop drilling, no re-render:
+
+\`\`\`css
+:root { --bg: #fff; --ink: #111; }
+[data-theme="dark"] { --bg: #0b0c0f; --ink: #eee; }
+body { background: var(--bg); color: var(--ink); }
+\`\`\`
+
+\`\`\`jsx
+useEffect(() => {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("theme", theme);
+}, [theme]);
+\`\`\`
+
+Set it **before** first paint (a tiny inline script in \`<head>\`) or the page will
+flash the wrong palette.`,
+    },
+    {
+      id: "react-a11y",
+      title: "Accessibility that React makes easy",
+      minutes: 7,
+      md: `# Accessibility
+
+Accessible markup is cheaper than fixing it later, and it is what your tests
+should query anyway.
+
+## Prefer the element that already works
+
+\`\`\`jsx
+<button onClick={save}>Save</button>              // keyboard + focus for free
+<div onClick={save}>Save</div>                    // needs role, tabIndex, key handlers
+\`\`\`
+
+A button is focusable, fires on Enter/Space and is announced as a button. A div is
+none of those until you rebuild all of it by hand.
+
+## Label every input
+
+\`\`\`jsx
+<label htmlFor="email">Email</label>
+<input id="email" type="email" autoComplete="email" />
+
+// or wrap it — no id needed
+<label>Email <input type="email" /></label>
+\`\`\`
+
+Icon-only buttons need an accessible name:
+
+\`\`\`jsx
+<button aria-label="Close dialog"><XIcon aria-hidden /></button>
+\`\`\`
+
+## Announce dynamic changes
+
+A spinner swapped for content is invisible to a screen reader unless you say so:
+
+\`\`\`jsx
+<p role="status" aria-live="polite">
+  {status === "loading" ? "Saving…" : status === "saved" ? "Saved" : ""}
+</p>
+\`\`\`
+
+Keep the live region **mounted** and change its text — unmounting it means nothing
+is announced.
+
+## Focus is state you must manage
+
+- When a dialog opens, move focus into it; when it closes, return focus to the trigger.
+- Route changes should move focus to the new \`<h1>\` (or a skip link) — otherwise
+  keyboard users stay at the bottom of the old page.
+
+## Test with roles, not classes
+
+\`\`\`jsx
+expect(screen.getByRole("button", { name: /close dialog/i })).toBeVisible();
+\`\`\`
+
+If a query needs \`data-testid\` because nothing semantic fits, that is usually the
+component telling you its markup could be better.`,
+    },
+    {
+      id: "react-portals",
+      title: "Portals, modals and focus traps",
+      minutes: 6,
+      md: `# Portals
+
+A modal must escape the parent's CSS (overflow: hidden, transform, z-index) while
+staying in the React tree. That is exactly what \`createPortal\` does:
+
+\`\`\`jsx
+import { createPortal } from "react-dom";
+
+function Modal({ open, onClose, children }) {
+  if (!open) return null;
+  return createPortal(
+    <div className="backdrop" onClick={onClose}>
+      <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>,
+    document.body
+  );
+}
+\`\`\`
+
+## What the portal does *not* change
+
+- **Props and context still flow normally** — the modal is still a child of its
+  React parent.
+- **Events bubble through the React tree**, not the DOM tree, so a click inside
+  the modal can still reach an \`onClick\` on the component that rendered it.
+
+## The checklist for a real dialog
+
+1. Render into \`document.body\` (or a dedicated \`#modal-root\`).
+2. \`role="dialog" aria-modal="true"\` + \`aria-labelledby\` pointing at the title.
+3. Move focus inside on open; restore it to the trigger on close.
+4. Trap Tab inside the dialog and close on \`Escape\`.
+5. Lock background scroll (\`body { overflow: hidden }\`) and put it back on unmount.
+6. Clicking the backdrop closes; clicking the panel does not.
+
+\`\`\`jsx
+useEffect(() => {
+  const onKey = (e) => { if (e.key === "Escape") onClose(); };
+  document.addEventListener("keydown", onKey);
+  const previous = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  return () => {
+    document.removeEventListener("keydown", onKey);
+    document.body.style.overflow = previous;
+  };
+}, [onClose]);
+\`\`\`
+
+Native \`<dialog>\` with \`showModal()\` gives you focus trapping, the backdrop and
+Escape for free on modern browsers — reach for a portal when you need custom
+positioning (tooltips, popovers, toasts).`,
+    },
+    {
+      id: "react-motion",
+      title: "Motion and transitions",
+      minutes: 6,
+      md: `# Motion
+
+Animate for feedback, not decoration: a fade tells the user something changed.
+
+## Start with CSS
+
+\`\`\`css
+.card { transition: transform 200ms ease, box-shadow 200ms ease; }
+.card:hover { transform: translateY(-2px); }
+\`\`\`
+
+Most hover, focus and open/close states need nothing more. Toggle a class from
+state and let the browser interpolate.
+
+## Enter/exit needs help
+
+CSS cannot animate an element that is removed from the DOM, so either keep it
+mounted and switch classes, or hand the job to a library (Framer Motion,
+\`react-transition-group\`):
+
+\`\`\`jsx
+// Framer Motion: mount/unmount handled for you
+<AnimatePresence>
+  {open && (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 8 }}
+    />
+  )}
+</AnimatePresence>
+\`\`\`
+
+## Respect the user's settings
+
+\`\`\`css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+\`\`\`
+
+React can read it too, for JS-driven motion:
+
+\`\`\`jsx
+const reduce = useSyncExternalStore(
+  (cb) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+  () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  () => false
+);
+\`\`\`
+
+## Keep it cheap
+
+Animate **transform** and **opacity** (GPU-friendly). Animating \`width\`, \`height\`
+or \`top\` forces layout on every frame and drops frames on mid-range phones.`,
+    },
+  ],
+};
+
+export const REACT_MODERN: SectionSeed = {
+  id: "react-modern",
+  title: "Modern React (19)",
+  lessons: [
+    {
+      id: "react-reducer",
+      title: "useReducer and state machines",
+      minutes: 8,
+      md: `# useReducer
+
+When state has several fields that must change together, one \`useState\` per field
+invites impossible combinations (\`loading\` true **and** \`error\` set). A reducer
+keeps every transition in one testable function.
+
+\`\`\`jsx
+import { useReducer } from "react";
+
+const initial = { status: "idle", data: [], error: null };
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "load":    return { ...state, status: "loading", error: null };
+    case "success": return { status: "success", data: action.data, error: null };
+    case "error":   return { ...state, status: "error", error: action.error };
+    case "reset":   return initial;
+    default:        throw new Error("Unknown action: " + action.type);
+  }
+}
+
+function TodoList() {
+  const [state, dispatch] = useReducer(reducer, initial);
+  return <button onClick={async () => {
+    dispatch({ type: "load" });
+    try { dispatch({ type: "success", data: await getTodos() }); }
+    catch (error) { dispatch({ type: "error", error }); }
+  }}>Reload</button>;
+}
+\`\`\`
+
+## Reducers compose
+
+One \`useReducer\` at the top of a feature + context is a miniature store:
+
+\`\`\`jsx
+const Store = createContext(null);
+
+export function Provider({ children }) {
+  const [state, dispatch] = useReducer(reducer, initial);
+  const value = useMemo(() => ({ state, dispatch }), [state]);
+  return <Store.Provider value={value}>{children}</Store.Provider>;
+}
+\`\`\`
+
+That is enough for most apps. Reach for Zustand or Redux Toolkit when you need
+selector-level subscriptions (so one field changing does not re-render every
+consumer) or devtools time-travel.
+
+## useReducer vs useState
+
+| use useState | use useReducer |
+|---|---|
+| one value, independent toggles | several values that change together |
+| setter logic is trivial | next state depends on the previous in complex ways |
+| you want it readable inline | you want to unit-test the transitions |`,
+    },
+    {
+      id: "react-transitions",
+      title: "useTransition and useDeferredValue",
+      minutes: 7,
+      md: `# Transitions
+
+A keystroke that also re-renders 5,000 rows feels broken — but you usually cannot
+debounce a controlled input. React can render the *slow part* at a lower priority.
+
+## useTransition — mark an update as non-urgent
+
+\`\`\`jsx
+import { useTransition } from "react";
+
+function Search() {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [isPending, startTransition] = useTransition();
+
+  function onChange(e) {
+    const next = e.target.value;
+    setQuery(next);                        // urgent: keep the input responsive
+    startTransition(() => {               // non-urgent: can be interrupted
+      setResults(filterEverything(next));
+    });
+  }
+
+  return (
+    <>
+      <input value={query} onChange={onChange} />
+      {isPending && <Spinner />}
+      <Results items={results} />
+    </>
+  );
+}
+\`\`\`
+
+If a newer keystroke arrives, React **throws away** the half-finished low-priority
+render and starts over — no stale result ever paints.
+
+## useDeferredValue — same idea, no callback
+
+\`\`\`jsx
+const deferred = useDeferredValue(query);
+const list = useMemo(() => filterEverything(deferred), [deferred]);
+\`\`\`
+
+The input reads \`query\` (instant); the list follows \`deferred\` (a frame behind).
+Same component, no dispatch wiring.
+
+## Suspense variants
+
+\`startTransition\` also plays with \`<Suspense>\`: navigating to a page whose data
+is not cached shows the old screen with a pending indicator instead of a blank
+fallback — the behavior people mean by \"no layout shift navigation\".
+
+## When **not** to use it
+
+- Animations and clue-hunt input feedback should stay urgent.
+- If the render is genuinely fast, a transition adds a frame of latency for nothing.
+- Fetching is not made faster — transitions reorder *rendering*, they do not
+  cancel network requests.`,
+    },
+    {
+      id: "react-forms-actions",
+      title: "Form actions, useActionState and optimistic UI",
+      minutes: 9,
+      md: `# Actions and forms
+
+React 19 lets a \`<form>\` own its async submit lifecycle.
+
+## action prop
+
+\`\`\`jsx
+async function save(formData) {
+  const title = formData.get("title");
+  await fetch("/api/posts", { method: "POST", body: JSON.stringify({ title }) });
+}
+
+<form action={save}>
+  <input name="title" required />
+  <button>Save</button>
+</form>
+\`\`\`
+
+React calls \`save(formData)\` with the submitted fields, resets the form after a
+successful action, and keeps a server error from crashing the page.
+
+## useActionState — errors and pending without boilerplate
+
+\`\`\`jsx
+import { useActionState } from "react";
+
+async function signup(_prev, formData) {
+  const email = String(formData.get("email") || "");
+  if (!email.includes("@")) return { error: "Enter a valid email" };
+  await fetch("/api/signup", { method: "POST", body: formData });
+  return { error: null };
+}
+
+function Signup() {
+  const [state, formAction, isPending] = useActionState(signup, { error: null });
+
+  return (
+    <form action={formAction}>
+      <input name="email" />
+      {state.error && <p role="alert">{state.error}</p>}
+      <button disabled={isPending}>{isPending ? "Creating…" : "Create account"}</button>
+    </form>
+  );
+}
+\`\`\`
+
+The returned state is whatever the action returns — validation messages survive a
+re-render, and \`isPending\` replaces a hand-written loading flag.
+
+## useFormStatus — for the child that is not the form
+
+\`\`\`jsx
+import { useFormStatus } from "react-dom";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>;
+}
+// <form action={save}><SubmitButton /></form>
+\`\`\`
+
+## useOptimistic — show the result before the server answers
+
+\`\`\`jsx
+import { useOptimistic } from "react";
+
+const [optimistic, addOptimistic] = useOptimistic(messages, (list, next) => [...list, next]);
+function send(text) {
+  addOptimistic({ id: crypto.randomUUID(), text, sending: true });
+  startTransition(() => sendMessage(text));
+}
+\`\`\`
+
+The optimistic entry disappears when the transition finishes — if the request
+fails, the real list simply comes back, so always surface the error too.
+
+In the Next.js App Router the same \`action\` may be a **server action** marked
+\`"use server"\`; the client code is identical.`,
+    },
+    {
+      id: "react-use-suspense",
+      title: "use(), Suspense and error boundaries",
+      minutes: 9,
+      md: `# use() and boundaries
+
+## use() reads a promise
+
+\`\`\`jsx
+import { use, Suspense } from "react";
+
+function User({ userPromise }) {
+  const user = use(userPromise);   // suspends until the promise resolves
+  return <h1>{user.name}</h1>;
+}
+
+export function Page({ userPromise }) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <User userPromise={userPromise} />
+    </Suspense>
+  );
+}
+\`\`\`
+
+Rules: do not create the promise during render (it re-creates every render and
+suspends forever) — create it in a parent, an event handler, or on the server and
+pass it down. Unlike hooks, \`use()\` may be called inside a loop or condition.
+
+\`use()\` also reads context: \`const theme = use(ThemeContext);\`.
+
+## Error boundaries catch render failures
+
+Suspense handles \"waiting\"; an error boundary handles \"failed\". React only ships
+the class form:
+
+\`\`\`jsx
+class Boundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error, info) { report(error, info); }
+  render() {
+    if (this.state.error) return <p>Something broke: {this.state.error.message}</p>;
+    return this.props.children;
+  }
+}
+\`\`\`
+
+Use \`react-error-boundary\` to get \`<ErrorBoundary fallback={…} onReset={…}>\`
+without writing the class.
+
+## What boundaries do and do not catch
+
+| caught | not caught |
+|---|---|
+| errors thrown while rendering | errors in event handlers |
+| errors in lifecycle methods | errors in async callbacks (\`setTimeout\`) |
+| errors in \`use()\` / lazy loading | errors in the boundary itself |
+
+Event-handler errors still need \`try/catch\` plus a toast or inline message.
+
+## Where to place them
+
+One boundary per **route panel** and one around any \`<Suspense>\` that loads data —
+so one broken widget blanks its own box, not the whole page.`,
+    },
+    {
+      id: "react-typescript",
+      title: "React with TypeScript",
+      minutes: 8,
+      md: `# React + TypeScript
+
+Types turn prop mistakes into compile errors instead of blank screens.
+
+## Props
+
+\`\`\`tsx
+type ButtonProps = {
+  label: string;
+  tone?: "primary" | "ghost";        // union beats string
+  onClick?: () => void;
+  children?: React.ReactNode;
+};
+
+export function Button({ label, tone = "primary", onClick }: ButtonProps) {
+  return <button data-tone={tone} onClick={onClick}>{label}</button>;
+}
+\`\`\`
+
+Need everything a native \`<button>\` accepts? Intersect, do not retype:
+
+\`\`\`tsx
+type Props = React.ComponentProps<"button"> & { loading?: boolean };
+\`\`\`
+
+## Events
+
+\`\`\`tsx
+function Search({ onChange }: { onChange: (value: string) => void }) {
+  return <input onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} />;
+}
+function onKey(e: React.KeyboardEvent<HTMLInputElement>) {
+  if (e.key === "Enter") e.currentTarget.blur();
+}
+\`\`\`
+
+Prefer \`e.currentTarget\` over \`e.target\` — it is typed as the element the handler
+was attached to.
+
+## State as a discriminated union
+
+This is where types earn their keep — impossible states stop compiling:
+
+\`\`\`tsx
+type State =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "error"; error: string }
+  | { status: "success"; data: Post[] };
+
+if (state.status === "success") state.data.map((p) => p.id);  // narrowed, no optional chaining
+\`\`\`
+
+## Hooks and generics
+
+\`\`\`tsx
+function useLocalStorage<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : initial;
+  });
+  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)); }, [key, value]);
+  return [value, setValue] as const;
+}
+const [theme, setTheme] = useLocalStorage<"light" | "dark">("theme", "light");
+\`\`\`
+
+\`as const\` keeps the tuple from widening to an array — otherwise \`setTheme\` would
+arrive typed as \`Dispatch<SetStateAction<…>> | undefined\`.
+
+## Three habits
+
+- \`strict\` in \`tsconfig\` — half the value is gone without it.
+- Type the boundary (props, return values), let inference handle locals.
+- No \`any\` to silence a real mismatch; fix the shape instead.`,
+    },
+  ],
+};
+
+export const REACT_SECTIONS: SectionSeed[] = [
+  REACT_BASICS,
+  REACT_TOOLING,
+  REACT_ADVANCED,
+  REACT_UI,
+  REACT_MODERN,
+];

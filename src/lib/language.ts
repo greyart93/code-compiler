@@ -4,6 +4,8 @@ export const LANGUAGES = [
   { value: "javascript", label: "JavaScript", glot: "javascript", ace: "javascript" },
   { value: "typescript", label: "TypeScript", glot: "typescript", ace: "typescript" },
   { value: "react", label: "React", glot: "javascript", ace: "jsx" },
+  // HTML + CSS + JS in three editors with a live preview; not run through glot.
+  { value: "web", label: "Web", glot: "", ace: "html" },
   { value: "sql", label: "SQL", glot: "sql", ace: "sql" },
   { value: "python", label: "Python", glot: "python", ace: "python" },
   { value: "c_cpp", label: "C++", glot: "clang", ace: "c_cpp" },
@@ -98,6 +100,10 @@ export function isRunnableSnippet(
   const resolved = resolveLanguage(language);
   if (!resolved) return false;
 
+  // A web project is three files (HTML + CSS + JS); one fence cannot carry them,
+  // so a Run button would only open an empty starter.
+  if (resolved === "web") return false;
+
   if (resolved === "sql") {
     // Strip comments before looking at the first keyword so a leading
     // `-- explain ...` comment does not hide a perfectly runnable SELECT.
@@ -129,6 +135,9 @@ export function isRunnableSnippet(
 
 
 export const FILE_NAME: Record<string, string> = {
+  web: "index.html",
+  html: "index.html",
+  css: "styles.css",
   javascript: "main.js",
   typescript: "main.ts",
   react: "App.jsx",

@@ -117,27 +117,6 @@ function useParallax<T extends HTMLElement>(speed = 0.16) {
   return ref;
 }
 
-/** Dark starfield layer used by the inverse cards. */
-function StarfieldBackground() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute"
-      style={{
-        inset: "-12%",
-        backgroundImage: "url('/starfield.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        opacity: 0.72,
-        transform:
-          "translate3d(0, var(--parallax-y, 0px), 0) scale(1.06)",
-        willChange: "transform",
-      }}
-    />
-  );
-}
-
 /** ── hero: dot grid, status pill, giant headline ─────────────────────── */
 
 function Hero() {
@@ -632,7 +611,6 @@ function Community() {
           className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(10,10,11,0.16)]"
           style={{ borderColor: INVERSE_BORDER, background: INVERSE_BG }}
         >
-          <StarfieldBackground />
           <div className="relative z-10 flex flex-1 flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
@@ -671,7 +649,6 @@ function Cta() {
         className="relative flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[28px] border px-6 py-10 sm:gap-8 sm:px-14 sm:py-16"
         style={{ background: INVERSE_BG, borderColor: INVERSE_BORDER, color: INVERSE_INK }}
       >
-        <StarfieldBackground />
         <h2
           className="relative z-10 m-0 font-semibold"
           style={{ maxWidth: 620, fontSize: "clamp(34px, 4.4vw, 56px)", lineHeight: 1.02, letterSpacing: "-0.045em" }}

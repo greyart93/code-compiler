@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toaster";
 import { uploadImageFile } from "@/lib/upload-image";
 import { isVideoUrl } from "@/components/video-player";
+import { HIGHLIGHT_LANGS } from "@/lib/highlight";
 import { VideoUpload } from "@/components/video-upload";
 import { cn } from "@/lib/utils";
 
@@ -29,24 +30,8 @@ const COMMANDS: { id: SlashId; label: string; hint: string; icon: typeof ImageIc
   { id: "video", label: "Video", hint: "Upload or YouTube", icon: Video },
 ];
 
-const CODE_LANGS = [
-  "plaintext",
-  "javascript",
-  "typescript",
-  "python",
-  "html",
-  "css",
-  "json",
-  "sql",
-  "bash",
-  "java",
-  "go",
-  "rust",
-  "cpp",
-  "csharp",
-  "php",
-  "ruby",
-];
+// Same fence languages as the essay editor, so the two menus cannot drift.
+const CODE_LANGS = HIGHLIGHT_LANGS;
 
 function slashAt(value: string, caret: number): SlashState | null {
   const before = value.slice(0, caret);

@@ -357,7 +357,7 @@ export const COURSES: CourseMeta[] = [
     slug: "react",
     title: "React",
     description:
-      "A complete React course — JSX, state and hooks through context, forms, data fetching, performance, testing and Server Components.",
+      "A complete React course — JSX, state and hooks through context, forms, data fetching, routing, accessibility, performance, testing, Server Components and React 19 actions, transitions and use().",
     icon: "⚛",
     accent: "bg-sky-400/15 text-sky-400",
     load: groupedToLoader(REACT_SECTIONS_GROUP),

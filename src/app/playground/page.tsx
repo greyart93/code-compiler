@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Play,
@@ -28,9 +28,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SiteHeader } from "@/components/site-header";
+import { WebWorkspace, type WebWorkspaceHandle } from "@/components/web-workspace";
 import { SqlWorkspace, type SqlWorkspaceHandle } from "@/components/sql-workspace";
 import { useCodeStore } from "@/store/code-store";
 import { LANGUAGES, FILE_NAME, aceModeFor, resolveLanguage } from "@/lib/language";
+import { WEB_STARTER, parseWeb, serializeWeb, webLineCount } from "@/lib/web-playground";
 import { compileReactPreview } from "@/lib/react-preview";
 import { useRunShortcut } from "@/lib/use-run-shortcut";
 import codeSnippets from "../_editor/code-snippets";
@@ -210,6 +212,7 @@ function PlaygroundInner() {
   const [editorFullscreen, setEditorFullscreen] = useState(false);
   const [outputOpen, setOutputOpen] = useState(false);
   const sqlRef = useRef<SqlWorkspaceHandle | null>(null);
+  const webRef = useRef<WebWorkspaceHandle | null>(null);
 
   const handleLanguageChange = (value: string) => {
     const snippet = codeSnippets[value as keyof typeof codeSnippets];
@@ -274,6 +277,10 @@ function PlaygroundInner() {
 
   // ⌘/Ctrl + Enter runs, exactly like every other code editor
   const runCurrent = () => {
+    if (language === "web") {
+      webRef.current?.run();
+      return;
+    }
     if (language === "sql") {
       sqlRef.current?.run();
       return;
@@ -334,7 +341,15 @@ function PlaygroundInner() {
     window.localStorage.setItem("pg-split", String(Math.round(editorPct)));
   };
 
-  const lineCount = (code ?? "").split("\n").length;
+  // Web mode keeps its three files inside the store's single code string.
+  const webFiles = useMemo(() => parseWeb(code ?? "") ?? WEB_STARTER, [code]);
+  useEffect(() => {
+    if (language === "web" && !parseWeb(code ?? "")) updateCode(serializeWeb(WEB_STARTER));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language, code]);
+
+  const lineCount =
+    language === "web" ? webLineCount(webFiles) : (code ?? "").split("\n").length;
   const langLabel = LANGUAGES.find((l) => l.value === language)?.label ?? language;
 
   // Only meaningful for a snippet the viewer owns: has the editor drifted from what's saved?
@@ -530,7 +545,11 @@ function PlaygroundInner() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            <SnippetActions language={language} code={code ?? ""} />
+            <SnippetActions
+              // In web mode there is no single file: copy/download the markup.
+              language={language === "web" ? "html" : language}
+              code={language === "web" ? webFiles.html : (code ?? "")}
+            />
             <SaveButton
               snippet={ownedSnippet}
               onSaved={(title, id) => {
@@ -573,7 +592,15 @@ function PlaygroundInner() {
         </div>
 
         {/* ── the dark slab: editor + console ───────────────────────── */}
-        {language === "sql" ? (
+        {language === "web" ? (
+          <WebWorkspace
+            ref={webRef}
+            files={webFiles}
+            onChange={(next) => updateCode(serializeWeb(next))}
+            fullscreen={editorFullscreen}
+            onToggleFullscreen={() => setEditorFullscreen((value) => !value)}
+          />
+        ) : language === "sql" ? (
           <SqlWorkspace
             ref={sqlRef}
             query={code ?? ""}

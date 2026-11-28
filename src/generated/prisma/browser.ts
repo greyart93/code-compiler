@@ -56,6 +56,32 @@ export type Streak = Prisma.StreakModel
  */
 export type Note = Prisma.NoteModel
 /**
+ * Model Guide
+ * * A user-written guide: a topic (AWS, Kafka, memoisation, threads…) broken
+ *  *  into ordered sections, each a chunk of markdown. The four seeded guides
+ *  *  (AWS, Docker, Kafka, Redis) ship as content, not rows, so they cannot be
+ *  *  edited or deleted and never drift from the code that lists them.
+ */
+export type Guide = Prisma.GuideModel
+/**
+ * Model GuideSection
+ * * One chapter of a guide. `position` orders them; the reader assigns the
+ *  *  anchors from it, so a slug change never breaks a saved #section link.
+ */
+export type GuideSection = Prisma.GuideSectionModel
+/**
+ * Model TutorChat
+ * * One saved AI-tutor conversation. The widget appends a turn at a time, and
+ *  *  the learner can reopen the thread later from the panel's history.
+ */
+export type TutorChat = Prisma.TutorChatModel
+/**
+ * Model TutorMessage
+ * * One turn of a TutorChat. Images are the widget's downscaled data URLs, kept
+ *  *  so a screenshot question still reads correctly when the chat is reopened.
+ */
+export type TutorMessage = Prisma.TutorMessageModel
+/**
  * Model InterviewSession
  * * One IRIS interview session (tech interview or english warmup).
  */

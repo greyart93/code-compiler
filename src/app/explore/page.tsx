@@ -18,8 +18,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
 import { useMe } from "@/lib/use-me";
-import { languageLabel } from "@/lib/language";
-import hljs from "highlight.js/lib/common";
+import { languageLabel, LANGUAGES as PLAYGROUND_LANGUAGES } from "@/lib/language";
+import { parseWeb } from "@/lib/web-playground";
+import { hljs } from "@/lib/highlight";
 import { toast } from "@/components/ui/toaster";
 import { Avatar, Empty, Tag } from "@/components/ui/primitives";
 import { SnippetCollectButton } from "@/components/snippet-collect";
@@ -54,6 +55,11 @@ function escapeHtml(s: string) {
 /** Syntax-highlight a code slice with highlight.js */
 function highlight(code: string, language: string) {
   try {
+    // A web snippet is a JSON bundle of three files; show its markup, not the JSON.
+    if (language === "web") {
+      const files = parseWeb(code);
+      if (files) return hljs.highlight(files.html, { language: "html", ignoreIllegals: true }).value;
+    }
     if (language && language !== "plaintext" && hljs.getLanguage(language)) {
       return hljs.highlight(code, { language, ignoreIllegals: true }).value;
     }
@@ -82,18 +88,12 @@ function shortDate(value: string) {
   return new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 }
 
-const LANGUAGES = [
-  ["python", "Python"],
-  ["javascript", "JavaScript"],
-  ["typescript", "TypeScript"],
-  ["react", "React"],
-  ["java", "Java"],
-  ["cpp", "C++"],
-  ["go", "Go"],
-  ["rust", "Rust"],
-  ["csharp", "C#"],
-  ["sql", "SQL"],
-];
+// Derived from the playground catalogue: this filter used to be a hand-kept
+// list of ten, so PHP, Lua, Kotlin, Dart, Swift, Bash and Assembly were
+// unpublishable *as filters* even though snippets in them exist.
+const LANGUAGES = PLAYGROUND_LANGUAGES.map(
+  ({ value, label }) => [value, label] as const
+);
 
 export default function ExplorePage() {
   const { me } = useMe();
@@ -247,13 +247,15 @@ export default function ExplorePage() {
         ? null
         : snippets.filter(
             (s) =>
-              !q ||
-              s.title.toLowerCase().includes(q) ||
-              s.language.toLowerCase().includes(q) ||
-              s.user.username.toLowerCase().includes(q) ||
-              (s.user.name ?? "").toLowerCase().includes(q)
+              // the language select had no effect on the list before this
+              (lang === "all" || s.language === lang) &&
+              (!q ||
+                s.title.toLowerCase().includes(q) ||
+                s.language.toLowerCase().includes(q) ||
+                s.user.username.toLowerCase().includes(q) ||
+                (s.user.name ?? "").toLowerCase().includes(q))
           ),
-    [snippets, q]
+    [snippets, q, lang]
   );
 
   const featured =

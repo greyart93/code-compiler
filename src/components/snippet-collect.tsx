@@ -280,6 +280,9 @@ export function SnippetCollectButton({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  // The panel renders in place, so without this creating a
+                  // folder would also submit any form hosting this button.
+                  e.stopPropagation();
                   void createFolder();
                 }}
                 className="mt-4 flex items-center gap-2 border-t border-border pt-4"

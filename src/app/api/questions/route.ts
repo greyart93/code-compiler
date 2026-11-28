@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { sanitizeMarkdown } from "@/lib/sanitize";
 
 // GET /api/questions?tab=trending|recent|unanswered|mine&q=search
 export async function GET(request: Request) {
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
     const question = await prisma.question.create({
       data: {
         title: String(title).trim().slice(0, 200),
-        body: String(body).trim().slice(0, 10000),
+        body: sanitizeMarkdown(String(body).trim()).slice(0, 10000),
         tags: tags ? String(tags).trim().slice(0, 200) : null,
         userId: user.id,
       },

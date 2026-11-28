@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { sanitizeMarkdown } from "@/lib/sanitize";
 
 // POST /api/answers  { questionId, body }
 export async function POST(request: Request) {
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
     const answer = await prisma.answer.create({
       data: {
         questionId,
-        body: String(body).trim().slice(0, 10000),
+        body: sanitizeMarkdown(String(body).trim()).slice(0, 10000),
         userId: user.id,
       },
       select: {

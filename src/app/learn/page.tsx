@@ -182,7 +182,7 @@ export default function LearnIndex() {
                         <Sparkles className="size-3" /> Start here
                       </span>
                       <span className="mono-label !text-[var(--paper)]/45">
-                        {categoryOf(featured.slug)} · 3 sections
+                        {categoryOf(featured.slug)} · 5 sections
                       </span>
                     </div>
 

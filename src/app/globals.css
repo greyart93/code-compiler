@@ -927,6 +927,25 @@ html.light .code-test-page .ct-tag.hard {
   color: #8b949e;
   user-select: none;
 }
+/* the optional file name the writer typed, above the code */
+.rich-content pre[data-file]::before,
+.lesson-content pre[data-file]::before,
+.medium-editor pre[data-file]::before,
+.medium-article pre[data-file]::before {
+  content: attr(data-file);
+  position: absolute;
+  top: 0.45rem;
+  left: 0.8rem;
+  max-width: calc(100% - 7rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: #adbac7;
+  user-select: none;
+}
+
 /* Obsidian-style inline code */
 .rich-content code:not(pre code),
 .lesson-content code:not(pre code) {
@@ -1320,29 +1339,91 @@ html.light .code-test-page .ct-tag.hard {
   color: #fff;
   outline: none;
 }
-/* copy button, revealed on hover — same trick as the lesson Run button */
-.medium-article pre .code-copy-btn {
+/* ── code block header: file name left, language + tools right ── */
+.medium-article pre .code-block-bar,
+.rich-content pre .code-block-bar,
+.lesson-content pre .code-block-bar {
   position: absolute;
-  top: 0.35rem;
-  left: 0.5rem;
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  padding: 0.15rem 0.55rem;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.45rem 0.3rem 0.8rem;
+  pointer-events: none;
+}
+/* the header gets its own room, so the first line never sits under it */
+.medium-article pre:has(.code-block-bar),
+.rich-content pre:has(.code-block-bar),
+.lesson-content pre:has(.code-block-bar) {
+  padding-top: 2.4rem !important;
+}
+/* the CSS-only labels step aside when the real header is there */
+.medium-article pre:has(.code-block-bar)::before,
+.medium-article pre:has(.code-block-bar)::after,
+.rich-content pre:has(.code-block-bar)::before,
+.rich-content pre:has(.code-block-bar)::after,
+.lesson-content pre:has(.code-block-bar)::before,
+.lesson-content pre:has(.code-block-bar)::after {
+  display: none;
+}
+.code-block-file {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
   color: #adbac7;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  user-select: none;
+}
+.code-block-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  pointer-events: auto;
+}
+.code-block-lang {
+  margin-right: 0.4rem;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b949e;
+  user-select: none;
+}
+.code-block-tools button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #8b949e;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s, background 0.15s;
+  opacity: 0.72;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
 }
-.medium-article pre:hover .code-copy-btn,
-.medium-article pre .code-copy-btn:focus-visible {
+.code-block-tools button:hover,
+.code-block-tools button:focus-visible {
   opacity: 1;
-}
-.medium-article pre .code-copy-btn:hover {
-  background: hsl(24 70% 52% / 0.85);
+  background: rgba(255, 255, 255, 0.09);
   color: #fff;
+  outline: none;
+}
+.code-block-tools button[aria-pressed="true"] {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+/* wrap: long lines re-flow instead of scrolling sideways */
+.medium-article pre[data-wrap],
+.rich-content pre[data-wrap],
+.lesson-content pre[data-wrap] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 /* tables read as quietly as everything else */
 .medium-article table {

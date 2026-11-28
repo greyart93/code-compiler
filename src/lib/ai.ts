@@ -31,6 +31,32 @@ export type ChatMessage = {
   content: string | ChatContentPart[];
 };
 
+export type AiFailureKind = "auth" | "rate_limit" | "model" | "provider" | "network";
+
+/**
+ * A provider failure with a kind the UI can explain (bad key, rate limit,
+ * retired model, network) instead of a raw HTTP dump. The message stays
+ * server-side: routes log it and send a friendly code to the browser.
+ */
+export class AiError extends Error {
+  kind: AiFailureKind;
+  status?: number;
+
+  constructor(kind: AiFailureKind, message: string, status?: number) {
+    super(message);
+    this.name = "AiError";
+    this.kind = kind;
+    this.status = status;
+  }
+}
+
+function failureKind(status: number, detail: string): AiFailureKind {
+  if (status === 401 || status === 403) return "auth";
+  if (status === 429) return "rate_limit";
+  if (isMissingModel(status, detail)) return "model";
+  return "provider";
+}
+
 const BASE_URL = (process.env.OPENAI_BASE_URL ?? "https://api.groq.com/openai/v1").replace(/\/$/, "");
 const MODEL = process.env.OPENAI_MODEL ?? "openai/gpt-oss-120b";
 
@@ -89,28 +115,49 @@ export async function chat(
   let failure = "";
 
   for (const [index, model] of models.entries()) {
-    res = await fetch(`${BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: opts.temperature ?? 0.7,
-        max_tokens: opts.maxTokens ?? 500,
-      }),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: opts.temperature ?? 0.7,
+          max_tokens: opts.maxTokens ?? 500,
+        }),
+      });
+    } catch (error) {
+      throw new AiError(
+        "network",
+        error instanceof Error ? error.message : "AI provider unreachable"
+      );
+    }
+    res = response;
 
-    if (res.ok) break;
+    if (response.ok) break;
 
-    failure = await res.text().catch(() => "");
+    failure = await response.text().catch(() => "");
     const last = index === models.length - 1;
-    if (last || !isMissingModel(res.status, failure)) {
-      throw new Error(`AI provider error ${res.status}: ${failure.slice(0, 200)}`);
+    if (last || !isMissingModel(response.status, failure)) {
+      throw new AiError(
+        failureKind(response.status, failure),
+        `AI provider error ${response.status}: ${failure.slice(0, 200)}`,
+        response.status
+      );
     }
   }
 
-  if (!res || !res.ok) {
-    throw new Error(`AI provider error: ${failure.slice(0, 200)}`);
+  if (!res) {
+    throw new AiError("provider", `AI provider error: ${failure.slice(0, 200)}`);
+  }
+
+  if (!res.ok) {
+    throw new AiError(
+      failureKind(res.status, failure),
+      `AI provider error: ${failure.slice(0, 200)}`,
+      res.status
+    );
   }
 
   const data = await res.json();

@@ -24,6 +24,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LANGUAGES as PLAYGROUND_LANGUAGES } from "@/lib/language";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -56,24 +57,12 @@ export const CODE_LANGS = [
   "sql",
 ];
 
+// One catalogue for post topics: the playground's languages plus "general" for
+// essays that are not about code. Hand-kept lists drift (they shipped without
+// React and SQL for a while).
 const LANGUAGES = [
-  "general",
-  "javascript",
-  "typescript",
-  "python",
-  "c_cpp",
-  "java",
-  "go",
-  "rust",
-  "php",
-  "csharp",
-  "lua",
-  "kotlin",
-  "dart",
-  "swift",
-  "ruby",
-  "bash",
-  "assembly",
+  { value: "general", label: "General" },
+  ...PLAYGROUND_LANGUAGES.map(({ value, label }) => ({ value, label })),
 ];
 
 /**
@@ -132,32 +121,38 @@ function EditorWordCount({ editor, className }: { editor: Editor; className?: st
   );
 }
 
+/**
+ * The essay toolbar, and now the guide-section toolbar too. Everything that
+ * only makes sense for a whole essay (topic, cover, focus mode, the focus-mode
+ * target) is optional: pass it on the blog, leave it off in a guide section and
+ * the strip simply does not render those controls.
+ */
 interface BlogEditorToolbarProps {
   editor: Editor;
-  mode: "write" | "preview";
-  onModeChange: (mode: "write" | "preview") => void;
-  language: string;
-  onLanguageChange: (language: string) => void;
-  expanded: boolean;
-  onToggleFocus: () => void;
+  mode?: "write" | "preview";
+  onModeChange?: (mode: "write" | "preview") => void;
+  language?: string;
+  onLanguageChange?: (language: string) => void;
+  expanded?: boolean;
+  onToggleFocus?: () => void;
   onInsertImage: () => void;
   onInsertTable: () => void;
-  onEditCover: () => void;
-  hasCover: boolean;
+  onEditCover?: () => void;
+  hasCover?: boolean;
 }
 
 export function BlogEditorToolbar({
   editor,
-  mode,
+  mode = "write",
   onModeChange,
   language,
   onLanguageChange,
-  expanded,
+  expanded = false,
   onToggleFocus,
   onInsertImage,
   onInsertTable,
   onEditCover,
-  hasCover,
+  hasCover = false,
 }: BlogEditorToolbarProps) {
   const ui = useEditorState({
     editor,
@@ -172,6 +167,7 @@ export function BlogEditorToolbar({
       inlineCode: e.isActive("code"),
       codeBlock: e.isActive("codeBlock"),
       codeLang: (e.getAttributes("codeBlock")?.language as string | undefined) ?? "plaintext",
+      codeFile: (e.getAttributes("codeBlock")?.file as string | undefined) ?? "",
       inTable: e.isActive("table"),
     }),
   });
@@ -275,14 +271,16 @@ export function BlogEditorToolbar({
       <Btn label="Insert image" id="editor-insert-image" onClick={onInsertImage}>
         <ImageIcon className="size-4" />
       </Btn>
-      <Btn
-        label={hasCover ? "Change cover image" : "Add cover image"}
-        id="editor-cover-image"
-        active={hasCover}
-        onClick={onEditCover}
-      >
-        <ImagePlus className="size-4" />
-      </Btn>
+      {onEditCover && (
+        <Btn
+          label={hasCover ? "Change cover image" : "Add cover image"}
+          id="editor-cover-image"
+          active={hasCover}
+          onClick={onEditCover}
+        >
+          <ImagePlus className="size-4" />
+        </Btn>
+      )}
       <Btn label="Insert table" id="editor-insert-table" onClick={onInsertTable}>
         <Table className="size-4" />
       </Btn>
@@ -311,33 +309,58 @@ export function BlogEditorToolbar({
 
       <span className="mx-1 h-5 w-px bg-border" />
       {/* Write / Preview — see the post exactly as readers will */}
-      <div className="flex items-center gap-0.5" id="editor-preview-toggle">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => onModeChange("write")}
-          className={mode === "write" ? "bg-accent text-accent-foreground" : ""}
-        >
-          Write
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-pressed={mode === "preview"}
-          onClick={() => onModeChange("preview")}
-          className={mode === "preview" ? "bg-accent text-accent-foreground" : ""}
-        >
-          <Eye className="size-4" /> Preview
-        </Button>
-      </div>
+      {onModeChange && (
+        <div className="flex items-center gap-0.5" id="editor-preview-toggle">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onModeChange("write")}
+            className={mode === "write" ? "bg-accent text-accent-foreground" : ""}
+          >
+            Write
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={mode === "preview"}
+            onClick={() => onModeChange("preview")}
+            className={mode === "preview" ? "bg-accent text-accent-foreground" : ""}
+          >
+            <Eye className="size-4" /> Preview
+          </Button>
+        </div>
+      )}
 
       <div className="ml-auto flex items-center gap-2">
         {mode === "write" && (
           <EditorWordCount
             editor={editor}
             className="hidden text-xs text-muted-foreground sm:inline"
+          />
+        )}
+        {/* optional name for the code block the cursor is in, e.g. app/api/chat/route.ts */}
+        {mode === "write" && ui.codeBlock && (
+          <input
+            id="editor-code-file"
+            type="text"
+            value={ui.codeFile}
+            onChange={(e) =>
+              editor.commands.updateAttributes("codeBlock", {
+                file: e.target.value || null,
+              })
+            }
+            onBlur={(e) =>
+              editor.commands.updateAttributes("codeBlock", {
+                file: e.target.value.trim() || null,
+              })
+            }
+            placeholder="file name (optional)"
+            aria-label="Code block file name"
+            title="Name shown above this code block, e.g. app/api/chat/route.ts"
+            spellCheck={false}
+            className="h-8 w-[168px] rounded-md border border-border bg-background px-2 font-mono text-[11.5px] outline-none placeholder:text-muted-foreground focus:border-primary/50"
           />
         )}
         {/* language for the code block the cursor is in */}
@@ -361,23 +384,29 @@ export function BlogEditorToolbar({
           </Select>
         )}
         {/* the post's topic */}
-        <Select value={language} onValueChange={onLanguageChange}>
-          <SelectTrigger id="editor-topic" className="h-8 w-[130px] text-xs" title="Post topic">
-            <SelectValue placeholder="topic" />
-          </SelectTrigger>
-          <SelectContent>
-            {LANGUAGES.map((l) => (
-              <SelectItem key={l} value={l}>
-                {l === "general" ? "General" : l}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {language !== undefined && onLanguageChange && (
+          <Select value={language} onValueChange={onLanguageChange}>
+            <SelectTrigger id="editor-topic" className="h-8 w-[130px] text-xs" title="Post topic">
+              <SelectValue placeholder="topic" />
+            </SelectTrigger>
+            <SelectContent>
+              {LANGUAGES.map((l) => (
+                <SelectItem key={l.value} value={l.value}>
+                  {l.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
 
-        <span className="mx-1 h-5 w-px bg-border" />
-        <Btn label={expanded ? "Exit focus mode" : "Focus mode"} onClick={onToggleFocus}>
-          {expanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-        </Btn>
+        {onToggleFocus && (
+          <>
+            <span className="mx-1 h-5 w-px bg-border" />
+            <Btn label={expanded ? "Exit focus mode" : "Focus mode"} onClick={onToggleFocus}>
+              {expanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            </Btn>
+          </>
+        )}
       </div>
     </div>
   );

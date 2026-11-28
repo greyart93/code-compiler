@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { recordActivity } from "@/lib/streak";
+import { sanitizeMarkdown } from "@/lib/sanitize";
 
 // GET /api/notes → all of the signed-in user's notes (newest first)
 export async function GET() {
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
     data: {
       userId: user.id,
       title: typeof title === "string" ? title.trim().slice(0, 120) || "Untitled note" : "Untitled note",
-      body: body.slice(0, 10_000),
+      body: sanitizeMarkdown(body).slice(0, 10_000),
       courseSlug: typeof courseSlug === "string" ? courseSlug : null,
       lessonId: typeof lessonId === "string" ? lessonId : null,
     },
@@ -53,7 +54,7 @@ export async function PUT(request: Request) {
   const { title, body } = await request.json();
   const data: { title?: string; body?: string } = {};
   if (title !== undefined) data.title = String(title).trim().slice(0, 120) || "Untitled note";
-  if (body !== undefined) data.body = String(body).slice(0, 10_000);
+  if (body !== undefined) data.body = sanitizeMarkdown(String(body)).slice(0, 10_000);
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ error: "nothing to update" }, { status: 400 });
   }

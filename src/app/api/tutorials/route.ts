@@ -8,6 +8,10 @@ import {
   cloudinaryPublicIdsInHtml,
   deleteCloudinaryAssets,
 } from "@/lib/cloudinary";
+import { sanitizeRichHtml } from "@/lib/sanitize";
+
+/** A long essay is ~40k characters; anything past this is not a post. */
+const MAX_CONTENT = 200_000;
 
 function cloudinaryAssetIds(coverImage: string | null, content: string) {
   const ids = [cloudinaryPublicIdFromUrl(coverImage), ...cloudinaryPublicIdsInHtml(content)];
@@ -111,10 +115,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const cleanContent = sanitizeRichHtml(String(content));
+    if (cleanContent.length > MAX_CONTENT) {
+      return NextResponse.json(
+        { error: "That post is too long — split it into two." },
+        { status: 400 }
+      );
+    }
+
     const tutorial = await prisma.tutorial.create({
       data: {
         title: String(title).slice(0, 150),
-        content: String(content),
+        content: cleanContent,
         language: language ? String(language) : null,
         coverImage: coverImage ? String(coverImage).slice(0, 500) : null,
         published: true,
@@ -149,7 +161,14 @@ export async function PUT(request: Request) {
     }
 
     const { title, content, language, coverImage } = await request.json();
-    const nextContent = content !== undefined ? String(content) : existing.content;
+    const nextContent =
+      content !== undefined ? sanitizeRichHtml(String(content)) : existing.content;
+    if (nextContent.length > MAX_CONTENT) {
+      return NextResponse.json(
+        { error: "That post is too long — split it into two." },
+        { status: 400 }
+      );
+    }
     const nextCover =
       coverImage !== undefined
         ? coverImage

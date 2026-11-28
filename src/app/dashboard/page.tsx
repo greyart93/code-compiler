@@ -730,7 +730,7 @@ export default function Dashboard() {
                         {videoQuota.atVideoLimit ? (
                           <>
                             <p className="text-[12px] font-semibold text-destructive">
-                              Mux Free's {videoQuota.limits.storedVideos}-asset account cap reached
+                              Mux Free&apos;s {videoQuota.limits.storedVideos}-asset account cap reached
                             </p>
                             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                               Mux Free allows {videoQuota.limits.storedVideos} on-demand assets per

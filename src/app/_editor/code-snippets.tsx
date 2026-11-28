@@ -1,10 +1,12 @@
 import { DEFAULT_SQL_QUERY } from "@/lib/sql-lab";
+import { WEB_STARTER, serializeWeb } from "@/lib/web-playground";
 
 interface lang {
   text: string;
   javascript: string;
   typescript: string;
   react: string;
+  web: string;
   sql: string;
   python: string;
   c_cpp: string;
@@ -26,6 +28,7 @@ const codeSnippets: lang = {
   javascript: `console.log("ok")`,
   typescript: `const greet = (name: string): string => \`Hello, \${name}!\`;\n\nconsole.log(greet("TypeScript"));`,
   react: `function Counter() {\n  const [count, setCount] = React.useState(0);\n\n  return (\n    <button onClick={() => setCount((n) => n + 1)}>\n      Count is {count}\n    </button>\n  );\n}\n\n<Counter />`,
+  web: serializeWeb(WEB_STARTER),
   sql: DEFAULT_SQL_QUERY,
   python: `print("python")`,
   c_cpp: `#include <iostream>\nusing namespace std;\n\nint main(){\n  cout << "C++" << endl;\n  return 0;\n}`,

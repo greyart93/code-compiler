@@ -18,6 +18,7 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { DsaVisualizer } from "@/components/dsa-visualizer";
 import { LessonExercises } from "@/components/lesson-exercise";
 import { LessonNotes } from "@/components/lesson-notes";
+import { LessonAi } from "@/components/lesson-ai";
 import { VideoPlayer } from "@/components/video-player";
 import { COURSES, type Exercise } from "@/data/courses";
 import { isRunnableSnippet, resolveLanguage } from "@/lib/language";
@@ -315,19 +316,25 @@ export default function LessonPage() {
 
               {visualizer && <DsaVisualizer kind={visualizer} title={lessonTitle} />}
 
-              <MarkdownContent
-                md={lessonMd}
-                onRunCode={canRunCourse ? openInPlayground : undefined}
-                className="lesson-content rich-content prose prose-sm dark:prose-invert max-w-none prose-headings:font-semibold prose-code:before:content-none prose-code:after:content-none"
-              />
+              {/* data-ai-context: the tutor sends this text with a question, so
+                  the learner never has to paste the lesson. */}
+              <div data-ai-context>
+                <MarkdownContent
+                  md={lessonMd}
+                  onRunCode={canRunCourse ? openInPlayground : undefined}
+                  className="lesson-content rich-content prose prose-sm dark:prose-invert max-w-none prose-headings:font-semibold prose-code:before:content-none prose-code:after:content-none"
+                />
 
-              <LessonExercises
-                exercises={exercises}
-                language={exerciseLanguage}
-                solved={solvedExercises}
-                onSolved={onExerciseSolved}
-              />
+                <LessonExercises
+                  exercises={exercises}
+                  language={exerciseLanguage}
+                  solved={solvedExercises}
+                  onSolved={onExerciseSolved}
+                />
+              </div>
+
               <LessonNotes courseSlug={slug as string} lessonId={lessonId as string} />
+              <LessonAi />
             </motion.article>
 
             <aside className="hidden lg:sticky lg:top-24 lg:block">

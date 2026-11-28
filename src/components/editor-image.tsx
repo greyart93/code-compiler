@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Image as ImageIcon, Loader2, UploadCloud, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { uploadCloudinaryImage } from "@/lib/upload-image";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 function isImageSource(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return true;
@@ -34,6 +35,8 @@ export function ImageDialog({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusTrap(formRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -49,6 +52,11 @@ export function ImageDialog({
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    // The dialog is portalled and owns a <form>, but its submit still bubbles
+    // through the React tree to whatever form it was opened from (the essay or
+    // guide editor). Stop it here so confirming an image inserts the image and
+    // nothing else.
+    e.stopPropagation();
     if (mode === "upload") return;
     const clean = src.trim();
     if (!isImageSource(clean)) {
@@ -84,6 +92,7 @@ export function ImageDialog({
       className="fixed inset-0 z-[95] flex items-start justify-center bg-black/40 p-4 pt-[12vh] backdrop-blur-sm"
     >
       <form
+        ref={formRef}
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
         className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"

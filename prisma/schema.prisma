@@ -30,6 +30,8 @@ model User {
   activityDays  ActivityDay[]
 
   notes          Note[]
+  guides         Guide[]
+  tutorChats        TutorChat[]
   interviewSessions InterviewSession[]
   codeAttempts      CodeAttempt[]
   streak            Streak?
@@ -125,6 +127,83 @@ model Note {
   updatedAt DateTime @updatedAt
 
   @@index([userId, updatedAt])
+}
+
+/** A user-written guide: a topic (AWS, Kafka, memoisation, threads…) broken
+ *  into ordered sections, each a chunk of markdown. The four seeded guides
+ *  (AWS, Docker, Kafka, Redis) ship as content, not rows, so they cannot be
+ *  edited or deleted and never drift from the code that lists them. */
+model Guide {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  topic     String
+  summary   String?
+  /** When set, this guide is an alternative version of a /learn course
+   *  (e.g. "react"), so the course page can offer it as a way to learn. */
+  courseSlug String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sections GuideSection[]
+
+  @@index([createdAt])
+  @@index([userId, updatedAt])
+  @@index([courseSlug])
+}
+
+/** One chapter of a guide. `position` orders them; the reader assigns the
+ *  anchors from it, so a slug change never breaks a saved #section link. */
+model GuideSection {
+  id      String @id @default(cuid())
+  guideId String
+  guide   Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  title   String
+  body    String
+  /** Optional runnable sample shown under the prose: the language key the
+   *  playground understands plus the source. */
+  codeLang String?
+  code     String?
+  /** Optional YouTube/Vimeo URL rendered as a 16:9 embed above the prose. */
+  videoUrl String?
+  /** Optional practice: MCQ options and/or a graded coding challenge, stored
+   *  in the same shape the lesson exercises use. */
+  exercises Json?
+  position Int
+
+  @@index([guideId, position])
+}
+
+/** One saved AI-tutor conversation. The widget appends a turn at a time, and
+ *  the learner can reopen the thread later from the panel's history. */
+model TutorChat {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  page      String? // where the learner was when the chat started
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages TutorMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+/** One turn of a TutorChat. Images are the widget's downscaled data URLs, kept
+ *  so a screenshot question still reads correctly when the chat is reopened. */
+model TutorMessage {
+  id        String     @id @default(cuid())
+  chatId    String
+  chat      TutorChat  @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  role      String // "user" | "assistant"
+  content   String
+  images    Json?
+  createdAt DateTime   @default(now())
+
+  @@index([chatId, createdAt])
 }
 
 /** One IRIS interview session (tech interview or english warmup). */

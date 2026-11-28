@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 const MAX_TITLE = 120;
 
@@ -32,7 +33,9 @@ export function SnippetNameDialog({
 }) {
   const [name, setName] = useState(initialName);
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const fieldId = useId();
+  useFocusTrap(formRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -65,11 +68,15 @@ export function SnippetNameDialog({
       }}
     >
       <form
+        ref={formRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${fieldId}-heading`}
         onSubmit={(event) => {
           event.preventDefault();
+          // The dialog renders in place, so without this its submit would
+          // bubble to any form that happens to host it and submit that too.
+          event.stopPropagation();
           if (!busy && trimmed) onConfirm(trimmed);
         }}
         className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-[0_24px_60px_rgba(10,10,11,0.18)]"

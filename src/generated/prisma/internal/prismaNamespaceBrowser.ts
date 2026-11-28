@@ -58,6 +58,10 @@ export const ModelName = {
   ActivityDay: 'ActivityDay',
   Streak: 'Streak',
   Note: 'Note',
+  Guide: 'Guide',
+  GuideSection: 'GuideSection',
+  TutorChat: 'TutorChat',
+  TutorMessage: 'TutorMessage',
   InterviewSession: 'InterviewSession',
   LiveInterviewRoom: 'LiveInterviewRoom',
   Signal: 'Signal',
@@ -175,6 +179,60 @@ export const NoteScalarFieldEnum = {
 } as const
 
 export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+export const GuideScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  topic: 'topic',
+  summary: 'summary',
+  courseSlug: 'courseSlug',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GuideScalarFieldEnum = (typeof GuideScalarFieldEnum)[keyof typeof GuideScalarFieldEnum]
+
+
+export const GuideSectionScalarFieldEnum = {
+  id: 'id',
+  guideId: 'guideId',
+  title: 'title',
+  body: 'body',
+  codeLang: 'codeLang',
+  code: 'code',
+  videoUrl: 'videoUrl',
+  exercises: 'exercises',
+  position: 'position'
+} as const
+
+export type GuideSectionScalarFieldEnum = (typeof GuideSectionScalarFieldEnum)[keyof typeof GuideSectionScalarFieldEnum]
+
+
+export const TutorChatScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  page: 'page',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TutorChatScalarFieldEnum = (typeof TutorChatScalarFieldEnum)[keyof typeof TutorChatScalarFieldEnum]
+
+
+export const TutorMessageScalarFieldEnum = {
+  id: 'id',
+  chatId: 'chatId',
+  role: 'role',
+  content: 'content',
+  images: 'images',
+  createdAt: 'createdAt'
+} as const
+
+export type TutorMessageScalarFieldEnum = (typeof TutorMessageScalarFieldEnum)[keyof typeof TutorMessageScalarFieldEnum]
 
 
 export const InterviewSessionScalarFieldEnum = {
@@ -432,6 +490,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const JsonNullValueInput = {

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   ArrowUpRight,
+  BookOpen,
   Code2,
   Compass,
   FileText,
@@ -50,6 +51,7 @@ type NavItem = {
 const primaryNav: NavItem[] = [
   { href: "/playground", label: "Playground", icon: Terminal, blurb: "Write and run code in the browser" },
   { href: "/learn", label: "Learn", icon: GraduationCap, blurb: "Structured, free programming courses" },
+  { href: "/guide", label: "Guides", icon: BookOpen, blurb: "Long-form topic guides, written by the community" },
   { href: "/explore", label: "Explore", icon: Compass, blurb: "Code shared by the community" },
   { href: "/blog", label: "Blog", icon: FileText, blurb: "Tutorials and long-form writing" },
   { href: "/discuss", label: "Discuss", icon: MessagesSquare, blurb: "Ask questions, trade answers" },

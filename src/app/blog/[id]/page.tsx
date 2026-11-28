@@ -423,39 +423,57 @@ export default function TutorialPage() {
     </div>
   );
 
-  // Rows sit on hairline dividers with a trailing dash, so the list reads as
-  // one overlay panel rather than a stack of separate boxes.
+  // One line per section: the title is right-aligned and truncated against a
+  // fixed dash column, so every row reads as "title —" and the dash stack
+  // doubles as the reader's position marker. h3 titles step in from the right.
   const contentsList = (compact = false) => (
-    <ul className="grid">
-      {headings.map((heading) => (
-        // min-w-0 lets the title's truncate shrink inside the row instead of
-        // pushing the list wider than the panel.
-        <li key={heading.id} className="min-w-0 border-b border-border/60 last:border-b-0">
-          <a
-            href={`#${heading.id}`}
-            onClick={(e) => {
-              e.preventDefault();
-              goToHeading(heading.id);
-            }}
-            title={heading.text}
-            className={cn(
-              "flex min-w-0 items-center gap-2 leading-snug transition-colors",
-              compact ? "pl-3 pr-2 py-1.5 text-[11.5px]" : "pl-3 pr-2 py-2 text-[12px]",
-              heading.level === 3 && (compact ? "!pl-7" : "!pl-6"),
-              activeHeading === heading.id
-                ? "bg-primary/[0.08] font-medium text-primary"
-                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-            )}
-          >
-            <span className="min-w-0 flex-1 truncate">{heading.text}</span>
-            {!compact && (
-              <span aria-hidden className="shrink-0 text-muted-foreground/60">
-                —
+    <ul className={compact ? "grid" : "grid gap-0.5 p-1.5"}>
+      {headings.map((heading) => {
+        const active = activeHeading === heading.id;
+        return (
+          <li key={heading.id} className="min-w-0">
+            <a
+              href={`#${heading.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                goToHeading(heading.id);
+              }}
+              title={heading.text}
+              aria-current={active ? "location" : undefined}
+              className={cn(
+                "flex min-w-0 items-center gap-2.5 rounded-lg leading-snug transition-colors",
+                compact
+                  ? "py-1.5 pl-3 pr-2 text-[11.5px]"
+                  : "px-2 py-2 text-[12.5px] hover:bg-muted/50",
+                heading.level === 3 && compact && "!pl-7",
+                active
+                  ? "font-medium text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span
+                className={cn(
+                  "min-w-0 flex-1 truncate",
+                  !compact && "text-right",
+                  // nested sections stop short of the right edge
+                  !compact && heading.level === 3 && "pr-4"
+                )}
+              >
+                {heading.text}
               </span>
-            )}
-          </a>
-        </li>
-      ))}
+              {!compact && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-[2px] shrink-0 rounded-full transition-all duration-200",
+                    active ? "w-4 bg-primary" : "w-2.5 bg-muted-foreground/40"
+                  )}
+                />
+              )}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 
@@ -517,9 +535,6 @@ export default function TutorialPage() {
               as one overlay instead of a second box beside the ticks. 220px
               ends at 244px, clear of the essay column's 255px at 1280. */}
           <div className="w-[220px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_18px_50px_-24px_rgba(0,0,0,0.45)]">
-            <p className="mono-label border-b border-border/60 px-3 py-2 !text-[8px]">
-              On this page
-            </p>
             <div className="max-h-[60vh] overflow-y-auto overflow-x-hidden">
               {contentsList()}
             </div>
@@ -744,8 +759,9 @@ export default function TutorialPage() {
             </div>
           </header>
 
-          {/* A rule closes the byline so the prose starts as its own block. */}
-          <div ref={articleRef}>
+          {/* A rule closes the byline so the prose starts as its own block.
+              data-ai-context lets the tutor answer about the essay itself. */}
+          <div ref={articleRef} data-ai-context>
             <RichContent
               className={cn(
                 "medium-article mt-8 border-t border-border pt-8",

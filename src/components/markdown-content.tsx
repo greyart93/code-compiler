@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Marked } from "marked";
-import hljs from "highlight.js/lib/common";
+import { hljs } from "@/lib/highlight";
 import { isRunnableSnippet, resolveLanguage } from "@/lib/language";
 
 /**

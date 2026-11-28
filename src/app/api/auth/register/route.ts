@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPassword, createSession } from "@/lib/auth";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
@@ -22,6 +23,16 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "username must be 3-20 chars: letters, numbers, - or _" },
         { status: 400 }
+      );
+    }
+
+    // Five accounts an hour from one address is plenty for a real person and
+    // stops a script from filling the table.
+    const gate = rateLimit(clientKey(request, "register"), 5, 60 * 60_000);
+    if (!gate.ok) {
+      return NextResponse.json(
+        { error: "Too many sign-ups from here. Try again later." },
+        { status: 429, headers: { "Retry-After": String(gate.retryAfter) } }
       );
     }
 

@@ -21,6 +21,7 @@ import { QUIZZES } from "@/data/quiz";
 import { readProgress, saveLessonProgress } from "@/lib/course-progress";
 import { Ring } from "@/components/ui/data-viz";
 import { cn } from "@/lib/utils";
+import type { GuideSummary } from "@/lib/guide-types";
 
 export default function CoursePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -30,6 +31,9 @@ export default function CoursePage() {
   const [lessons, setLessons] = useState<Record<string, LessonData>>({});
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState<Record<string, boolean>>({});
+  // Guides that declare themselves a version of this track. A failure just
+  // hides the row: the CodeVit syllabus is always the default path.
+  const [versions, setVersions] = useState<GuideSummary[]>([]);
 
   useEffect(() => {
     if (!course) return;
@@ -40,6 +44,22 @@ export default function CoursePage() {
     });
     setDone(readProgress(slug));
   }, [course, slug]);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/guides")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { guides: GuideSummary[] } | null) => {
+        if (!live || !data) return;
+        setVersions((data.guides ?? []).filter((guide) => guide.courseSlug === slug));
+      })
+      .catch(() => {
+        /* offline: the default syllabus still works */
+      });
+    return () => {
+      live = false;
+    };
+  }, [slug]);
 
   if (!course) {
     return (
@@ -151,6 +171,59 @@ export default function CoursePage() {
             </div>
           </div>
         </header>
+
+        {versions.length > 0 && (
+          <section className="reveal reveal-2 mt-6 rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2.5">
+                <span className="mono-label">Versions</span>
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
+                  Learn {course.title} your way
+                </h2>
+              </div>
+              <p className="text-[11.5px] text-muted-foreground">
+                Same track, a different path through it — read, run the code, answer the questions.
+              </p>
+            </div>
+
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="rounded-xl border border-primary/40 bg-primary/[0.06] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[13px] font-semibold">CodeVit · default</p>
+                  <span className="mono-label !text-[8.5px] text-primary">current</span>
+                </div>
+                <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
+                  {allLessonIds.length || "—"} lessons across {sections?.length ?? "—"} sections,
+                  written and kept current by CodeVit.
+                </p>
+              </div>
+
+              {versions.map((version) => (
+                <Link
+                  key={version.slug}
+                  href={`/guide/${version.slug}`}
+                  className="group rounded-xl border border-border p-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="min-w-0 truncate text-[13px] font-semibold group-hover:text-primary">
+                      {version.builtIn
+                        ? "CodeVit"
+                        : (version.author?.name ?? version.author?.username ?? "Community")}{" "}
+                      · version
+                    </p>
+                    <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground">
+                    {version.summary ?? version.title}
+                  </p>
+                  <p className="mono-label mt-1.5 !text-[8.5px]">
+                    {version.sectionCount} sections · {version.minutes} min
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
           {/* ── syllabus ──────────────────────────────────────────────── */}

@@ -475,6 +475,9 @@ function OutputExercise({
 
 // ─── free-text quiz: type a value, get graded ───────────────────────────────
 
+/** After this many wrong attempts the accepted answer is shown. */
+const MAX_QUIZ_ATTEMPTS = 3;
+
 function QuizExercise({
   exercise,
   solved,
@@ -488,8 +491,11 @@ function QuizExercise({
   const [answer, setAnswer] = useState(() => (solved ? exercise.answers[0] : ""));
   const [checked, setChecked] = useState(solved);
   const [showHint, setShowHint] = useState(false);
+  const [attempts, setAttempts] = useState(0);
 
   const right = checked && solved;
+  const revealed = solved ? false : attempts >= MAX_QUIZ_ATTEMPTS;
+  const triesLeft = Math.max(0, MAX_QUIZ_ATTEMPTS - attempts);
 
   const check = () => {
     if (!answer.trim()) return;
@@ -498,6 +504,7 @@ function QuizExercise({
       (a) => normalizeAnswer(a) === normalizeAnswer(answer)
     );
     if (accepted) onSolved();
+    else setAttempts((count) => count + 1);
   };
 
   return (
@@ -552,8 +559,34 @@ function QuizExercise({
             )}
           </div>
         ) : checked && !solved ? (
-          <Verdict tone="fail">Not quite — check the spelling and try again.</Verdict>
+          <Verdict tone="fail">
+            {revealed
+              ? "Not quite — the accepted answer is below."
+              : `Not quite — check the spelling and try again. ${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left before the answer is shown.`}
+          </Verdict>
         ) : null}
+
+        {/* Three misses is enough: show the answer so the lesson does not
+            become a guessing game. It stays visible while the learner types. */}
+        {revealed && (
+          <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/[0.06] px-3 py-2.5 text-sm">
+            <p className="font-medium text-amber-700 dark:text-amber-400">
+              Accepted answer{exercise.answers.length > 1 ? "s" : ""}
+            </p>
+            <ul className="mt-1.5 space-y-1">
+              {exercise.answers.map((accepted) => (
+                <li key={accepted}>
+                  <code className="whitespace-pre-wrap rounded bg-background/70 px-1.5 py-0.5 font-mono text-[12.5px]">
+                    {accepted}
+                  </code>
+                </li>
+              ))}
+            </ul>
+            {exercise.explanation && (
+              <p className="mt-2 text-muted-foreground">{exercise.explanation}</p>
+            )}
+          </div>
+        )}
 
         <div className="mt-3 flex items-center gap-2">
           {exercise.hint && !right && (

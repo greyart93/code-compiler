@@ -5,22 +5,30 @@ import { createPortal } from "react-dom";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { Check, X } from "lucide-react";
 import StarterKit from "@tiptap/starter-kit";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
+import { CodeBlockWithFile } from "@/lib/code-block-with-file";
 import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
-import { common, createLowlight } from "lowlight";
 import { Button } from "@/components/ui/button";
+import { lowlight } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 import { RichContent } from "@/components/rich-content";
 import { SlashCommandMenu } from "@/components/editor-slash";
 import { BlogEditorToolbar, CODE_LANGS } from "@/components/blog-editor-toolbar";
 import { ImageDialog } from "@/components/editor-image";
 import { CodeLangTag, codeLangLabel } from "@/lib/code-lang-tag";
-
-const lowlight = createLowlight(common);
+import { clearDraft, draftAge, readDraft, writeDraft, type StoredDraft } from "@/lib/drafts";
 
 /** a fresh post starts as one empty paragraph */
 const STARTER_HTML = "<p></p>";
+
+const DRAFT_KEY = "codevit.blog.draft";
+
+type SavedDraft = {
+  title: string;
+  language: string;
+  coverImage: string | null;
+  content: string;
+};
 
 export interface TutorialFormData {
   title: string;
@@ -76,6 +84,38 @@ export function TutorialForm({
     left: number;
     current: string;
   } | null>(null);
+
+  // New posts only: editing an old post must not resurrect a stale draft.
+  const isNewPost = !initialTitle;
+  const [restorable, setRestorable] = useState<StoredDraft<SavedDraft> | null>(null);
+  const draftTimer = useRef<number | null>(null);
+  // the editor is created once, so the saver reads the latest values from here
+  const draftDataRef = useRef({ title, language, coverImage });
+  draftDataRef.current = { title, language, coverImage };
+
+  useEffect(() => {
+    if (!isNewPost) return;
+    const saved = readDraft<SavedDraft>(DRAFT_KEY);
+    if (saved) setRestorable(saved);
+  }, [isNewPost]);
+
+  /** Debounced: typing should not hit localStorage on every keystroke. */
+  const queueDraft = (html: string) => {
+    if (!isNewPost) return;
+    if (draftTimer.current) window.clearTimeout(draftTimer.current);
+    draftTimer.current = window.setTimeout(() => {
+      const { title: draftTitle, language: draftLanguage, coverImage: draftCover } =
+        draftDataRef.current;
+      const hasProse = html.replace(/<[^>]+>/g, " ").trim().length > 0;
+      if (!draftTitle.trim() && !hasProse && !draftCover) return;
+      writeDraft<SavedDraft>(DRAFT_KEY, {
+        title: draftTitle,
+        language: draftLanguage,
+        coverImage: draftCover,
+        content: html,
+      });
+    }, 800);
+  };
 
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -178,7 +218,7 @@ export function TutorialForm({
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ codeBlock: false }),
-      CodeBlockLowlight.configure({ lowlight, defaultLanguage: "plaintext" }),
+      CodeBlockWithFile.configure({ lowlight, defaultLanguage: "plaintext" }),
       // URL/path images in essays; discuss posts use the separate media upload
       Image.configure({ inline: false, allowBase64: true }),
       TableKit.configure({ table: { resizable: false } }),
@@ -198,6 +238,7 @@ export function TutorialForm({
     // no React state in here: the placeholder is pure CSS, so just flag emptiness
     onUpdate: ({ editor: e }) => {
       e.view.dom.setAttribute("data-empty", String(e.isEmpty));
+      queueDraft(e.getHTML());
     },
     onCreate: ({ editor: e }) => {
       e.view.dom.setAttribute("data-empty", String(e.isEmpty));
@@ -299,6 +340,7 @@ export function TutorialForm({
     e.preventDefault();
     if (!editor) return;
     if (!title.trim() || !editor.getText().trim()) return;
+    clearDraft(DRAFT_KEY);
     onSubmit({
       title,
       content: editor.getHTML(),
@@ -324,6 +366,36 @@ export function TutorialForm({
           "fixed inset-0 z-[60] overflow-hidden bg-background p-3 sm:p-5",
       )}
     >
+      {restorable && (
+        <div className="mb-3 flex flex-wrap items-center gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/[0.08] px-3.5 py-2.5 text-[12.5px]">
+          <span className="font-medium">Unsent draft — {draftAge(restorable.savedAt)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const saved = restorable.data;
+              setTitle(saved.title);
+              setLanguage(saved.language);
+              setCoverImage(saved.coverImage);
+              editor?.commands.setContent(saved.content || STARTER_HTML);
+              setRestorable(null);
+            }}
+            className="btn btn-outline !h-7 !px-2.5 !text-[12px]"
+          >
+            Restore it
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              clearDraft(DRAFT_KEY);
+              setRestorable(null);
+            }}
+            className="text-[12px] font-medium text-muted-foreground underline-offset-2 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* the toolbar subscribes to the editor itself; this component does not */}
       {editor ? (
         <BlogEditorToolbar
@@ -398,7 +470,10 @@ export function TutorialForm({
           <textarea
             ref={titleRef}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              queueDraft(editor?.getHTML() ?? "");
+            }}
             rows={1}
             placeholder="Title"
             aria-label="Post title"
@@ -534,7 +609,7 @@ export function TutorialForm({
           </Button>
         )}
         <span className="ml-auto hidden text-[11px] text-muted-foreground sm:inline">
-          {expanded ? "Esc leaves focus mode" : "Autosaved to your account when you publish"}
+          {expanded ? "Esc leaves focus mode" : "Draft kept in this browser · published to your account"}
         </span>
       </div>
     </form>

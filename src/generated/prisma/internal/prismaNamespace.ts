@@ -404,6 +404,10 @@ export const ModelName = {
   ActivityDay: 'ActivityDay',
   Streak: 'Streak',
   Note: 'Note',
+  Guide: 'Guide',
+  GuideSection: 'GuideSection',
+  TutorChat: 'TutorChat',
+  TutorMessage: 'TutorMessage',
   InterviewSession: 'InterviewSession',
   LiveInterviewRoom: 'LiveInterviewRoom',
   Signal: 'Signal',
@@ -438,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "follow" | "collection" | "collectionItem" | "activityDay" | "streak" | "note" | "interviewSession" | "liveInterviewRoom" | "signal" | "codeAttempt" | "courseProgress" | "snippet" | "like" | "comment" | "media" | "video" | "playlist" | "playlistItem" | "tutorial" | "question" | "answer" | "reply" | "vote" | "transcriptionLog" | "passwordResetToken"
+    modelProps: "user" | "follow" | "collection" | "collectionItem" | "activityDay" | "streak" | "note" | "guide" | "guideSection" | "tutorChat" | "tutorMessage" | "interviewSession" | "liveInterviewRoom" | "signal" | "codeAttempt" | "courseProgress" | "snippet" | "like" | "comment" | "media" | "video" | "playlist" | "playlistItem" | "tutorial" | "question" | "answer" | "reply" | "vote" | "transcriptionLog" | "passwordResetToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -957,6 +961,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.NoteCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.NoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    Guide: {
+      payload: Prisma.$GuidePayload<ExtArgs>
+      fields: Prisma.GuideFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GuideFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GuideFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>
+        }
+        findFirst: {
+          args: Prisma.GuideFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GuideFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>
+        }
+        findMany: {
+          args: Prisma.GuideFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>[]
+        }
+        create: {
+          args: Prisma.GuideCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>
+        }
+        createMany: {
+          args: Prisma.GuideCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GuideCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>[]
+        }
+        delete: {
+          args: Prisma.GuideDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>
+        }
+        update: {
+          args: Prisma.GuideUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>
+        }
+        deleteMany: {
+          args: Prisma.GuideDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GuideUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GuideUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>[]
+        }
+        upsert: {
+          args: Prisma.GuideUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuidePayload>
+        }
+        aggregate: {
+          args: Prisma.GuideAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGuide>
+        }
+        groupBy: {
+          args: Prisma.GuideGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GuideGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GuideCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GuideCountAggregateOutputType> | number
+        }
+      }
+    }
+    GuideSection: {
+      payload: Prisma.$GuideSectionPayload<ExtArgs>
+      fields: Prisma.GuideSectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GuideSectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GuideSectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>
+        }
+        findFirst: {
+          args: Prisma.GuideSectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GuideSectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>
+        }
+        findMany: {
+          args: Prisma.GuideSectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>[]
+        }
+        create: {
+          args: Prisma.GuideSectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>
+        }
+        createMany: {
+          args: Prisma.GuideSectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GuideSectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>[]
+        }
+        delete: {
+          args: Prisma.GuideSectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>
+        }
+        update: {
+          args: Prisma.GuideSectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.GuideSectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GuideSectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GuideSectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.GuideSectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuideSectionPayload>
+        }
+        aggregate: {
+          args: Prisma.GuideSectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGuideSection>
+        }
+        groupBy: {
+          args: Prisma.GuideSectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GuideSectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GuideSectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GuideSectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    TutorChat: {
+      payload: Prisma.$TutorChatPayload<ExtArgs>
+      fields: Prisma.TutorChatFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TutorChatFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TutorChatFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>
+        }
+        findFirst: {
+          args: Prisma.TutorChatFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TutorChatFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>
+        }
+        findMany: {
+          args: Prisma.TutorChatFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>[]
+        }
+        create: {
+          args: Prisma.TutorChatCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>
+        }
+        createMany: {
+          args: Prisma.TutorChatCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TutorChatCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>[]
+        }
+        delete: {
+          args: Prisma.TutorChatDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>
+        }
+        update: {
+          args: Prisma.TutorChatUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>
+        }
+        deleteMany: {
+          args: Prisma.TutorChatDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TutorChatUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TutorChatUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>[]
+        }
+        upsert: {
+          args: Prisma.TutorChatUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorChatPayload>
+        }
+        aggregate: {
+          args: Prisma.TutorChatAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTutorChat>
+        }
+        groupBy: {
+          args: Prisma.TutorChatGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TutorChatGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TutorChatCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TutorChatCountAggregateOutputType> | number
+        }
+      }
+    }
+    TutorMessage: {
+      payload: Prisma.$TutorMessagePayload<ExtArgs>
+      fields: Prisma.TutorMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TutorMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TutorMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.TutorMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TutorMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>
+        }
+        findMany: {
+          args: Prisma.TutorMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>[]
+        }
+        create: {
+          args: Prisma.TutorMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>
+        }
+        createMany: {
+          args: Prisma.TutorMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TutorMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.TutorMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>
+        }
+        update: {
+          args: Prisma.TutorMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.TutorMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TutorMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TutorMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.TutorMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.TutorMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTutorMessage>
+        }
+        groupBy: {
+          args: Prisma.TutorMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TutorMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TutorMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TutorMessageCountAggregateOutputType> | number
         }
       }
     }
@@ -2487,6 +2787,60 @@ export const NoteScalarFieldEnum = {
 export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
 
 
+export const GuideScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  topic: 'topic',
+  summary: 'summary',
+  courseSlug: 'courseSlug',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GuideScalarFieldEnum = (typeof GuideScalarFieldEnum)[keyof typeof GuideScalarFieldEnum]
+
+
+export const GuideSectionScalarFieldEnum = {
+  id: 'id',
+  guideId: 'guideId',
+  title: 'title',
+  body: 'body',
+  codeLang: 'codeLang',
+  code: 'code',
+  videoUrl: 'videoUrl',
+  exercises: 'exercises',
+  position: 'position'
+} as const
+
+export type GuideSectionScalarFieldEnum = (typeof GuideSectionScalarFieldEnum)[keyof typeof GuideSectionScalarFieldEnum]
+
+
+export const TutorChatScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  page: 'page',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TutorChatScalarFieldEnum = (typeof TutorChatScalarFieldEnum)[keyof typeof TutorChatScalarFieldEnum]
+
+
+export const TutorMessageScalarFieldEnum = {
+  id: 'id',
+  chatId: 'chatId',
+  role: 'role',
+  content: 'content',
+  images: 'images',
+  createdAt: 'createdAt'
+} as const
+
+export type TutorMessageScalarFieldEnum = (typeof TutorMessageScalarFieldEnum)[keyof typeof TutorMessageScalarFieldEnum]
+
+
 export const InterviewSessionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2742,6 +3096,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const JsonNullValueInput = {
@@ -3044,6 +3406,10 @@ export type GlobalOmitConfig = {
   activityDay?: Prisma.ActivityDayOmit
   streak?: Prisma.StreakOmit
   note?: Prisma.NoteOmit
+  guide?: Prisma.GuideOmit
+  guideSection?: Prisma.GuideSectionOmit
+  tutorChat?: Prisma.TutorChatOmit
+  tutorMessage?: Prisma.TutorMessageOmit
   interviewSession?: Prisma.InterviewSessionOmit
   liveInterviewRoom?: Prisma.LiveInterviewRoomOmit
   signal?: Prisma.SignalOmit

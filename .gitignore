@@ -58,6 +58,7 @@ open-next.config.ts
 next.config.mjs
 *.png
 !public/og-blog.png
+# !public/blog/*.png
 !src/app/icon.png
 
 # local databases

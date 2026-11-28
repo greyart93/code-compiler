@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, ViewTransition } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
+  ChevronDown,
   Loader2,
   Pencil,
   PanelLeftClose,
@@ -65,6 +66,32 @@ function longDate(value: string) {
   });
 }
 
+/* Reading preferences. "large" is the default — the size the essay reference
+   reads at — and the choice is remembered across posts. */
+const READER_SIZES = [
+  { id: "small", label: "Small text", sample: 11 },
+  { id: "standard", label: "Standard text", sample: 13 },
+  { id: "large", label: "Large text", sample: 15 },
+] as const;
+
+type ReaderSize = (typeof READER_SIZES)[number]["id"];
+
+const READER_SIZE_KEY = "codevit:blog-reader-size";
+
+type Heading = { id: string; text: string; level: 2 | 3 };
+
+/** stable anchor for a heading, e.g. "Why the animation feels smooth" */
+function headingSlug(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .slice(0, 48) || "section"
+  );
+}
+
 export default function TutorialPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -80,6 +107,13 @@ export default function TutorialPage() {
   const [showDetails, setShowDetails] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [readerSize, setReaderSize] = useState<ReaderSize>("large");
+  const [headings, setHeadings] = useState<Heading[]>([]);
+  const [activeHeading, setActiveHeading] = useState<string | null>(null);
+  const [contentsOpen, setContentsOpen] = useState(false);
+  const openedByHover = useRef(false);
+  const articleRef = useRef<HTMLDivElement>(null);
+  const contentsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -142,6 +176,117 @@ export default function TutorialPage() {
       window.removeEventListener("resize", onScroll);
     };
   }, [tutorial]);
+
+  // restore the reader's text-size choice
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(READER_SIZE_KEY);
+      if (stored === "small" || stored === "standard" || stored === "large") {
+        setReaderSize(stored);
+      }
+    } catch {
+      // storage blocked — the default size still applies
+    }
+  }, []);
+
+  const chooseReaderSize = (size: ReaderSize) => {
+    setReaderSize(size);
+    try {
+      localStorage.setItem(READER_SIZE_KEY, size);
+    } catch {
+      // ignore
+    }
+  };
+
+  // Build the travelling contents from what actually rendered, so headings
+  // written in the editor, pasted HTML and old markdown posts all get anchors.
+  useEffect(() => {
+    const root = articleRef.current;
+    if (!root) return;
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>("h2, h3"));
+    const used = new Set<string>();
+    const next: Heading[] = [];
+    for (const node of nodes) {
+      const text = (node.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (!text) continue;
+      const base = node.id || headingSlug(text);
+      let id = base;
+      let n = 2;
+      while (used.has(id)) id = `${base}-${n++}`;
+      used.add(id);
+      node.id = id;
+      next.push({ id, text, level: node.tagName === "H3" ? 3 : 2 });
+    }
+    setHeadings(next);
+    setActiveHeading((current) =>
+      current && next.some((h) => h.id === current) ? current : next[0]?.id ?? null
+    );
+  }, [tutorial?.content]);
+
+  // Scroll spy: the last heading that has passed the top of the viewport is
+  // the section being read.
+  useEffect(() => {
+    if (headings.length === 0) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      // a short essay never scrolls its later headings past the top, so at the
+      // end of the page the last section is the one being read
+      if (
+        doc.scrollHeight > window.innerHeight + 8 &&
+        window.innerHeight + window.scrollY >= doc.scrollHeight - 8
+      ) {
+        setActiveHeading(headings[headings.length - 1].id);
+        return;
+      }
+      let current = headings[0].id;
+      for (const heading of headings) {
+        const el = document.getElementById(heading.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= 140) current = heading.id;
+        else break;
+      }
+      setActiveHeading(current);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [headings]);
+
+  // close the contents popover on an outside click or Escape
+  useEffect(() => {
+    if (!contentsOpen) return;
+    const onPointer = (e: MouseEvent) => {
+      if (!contentsRef.current?.contains(e.target as Node)) setContentsOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setContentsOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [contentsOpen]);
+
+  const goToHeading = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveHeading(id);
+    setContentsOpen(false);
+  };
 
   // The browser's back button restores the previous route outside any tagged
   // navigation, so React never starts a view transition and the cover snaps
@@ -249,6 +394,158 @@ export default function TutorialPage() {
   const minutes = readTime(tutorial.content);
   const authorName = tutorial.user.name ?? tutorial.user.username;
 
+  // Reader text size: three steps, remembered for the next essay.
+  const readerControl = (
+    <div
+      role="group"
+      aria-label="Reading text size"
+      className="flex w-fit items-center gap-0.5 rounded-full border border-border bg-card/80 p-0.5 backdrop-blur"
+    >
+      {READER_SIZES.map((size) => (
+        <button
+          key={size.id}
+          type="button"
+          onClick={() => chooseReaderSize(size.id)}
+          aria-pressed={readerSize === size.id}
+          aria-label={size.label}
+          title={size.label}
+          className={cn(
+            "grid size-7 place-items-center rounded-full font-semibold leading-none transition-colors",
+            readerSize === size.id
+              ? "bg-[var(--ink)] text-[var(--paper)]"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          )}
+          style={{ fontSize: size.sample }}
+        >
+          A
+        </button>
+      ))}
+    </div>
+  );
+
+  // Rows sit on hairline dividers with a trailing dash, so the list reads as
+  // one overlay panel rather than a stack of separate boxes.
+  const contentsList = (compact = false) => (
+    <ul className="grid">
+      {headings.map((heading) => (
+        // min-w-0 lets the title's truncate shrink inside the row instead of
+        // pushing the list wider than the panel.
+        <li key={heading.id} className="min-w-0 border-b border-border/60 last:border-b-0">
+          <a
+            href={`#${heading.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              goToHeading(heading.id);
+            }}
+            title={heading.text}
+            className={cn(
+              "flex min-w-0 items-center gap-2 leading-snug transition-colors",
+              compact ? "pl-3 pr-2 py-1.5 text-[11.5px]" : "pl-3 pr-2 py-2 text-[12px]",
+              heading.level === 3 && (compact ? "!pl-7" : "!pl-6"),
+              activeHeading === heading.id
+                ? "bg-primary/[0.08] font-medium text-primary"
+                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+            )}
+          >
+            <span className="min-w-0 flex-1 truncate">{heading.text}</span>
+            {!compact && (
+              <span aria-hidden className="shrink-0 text-muted-foreground/60">
+                —
+              </span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+
+  // The travelling contents: a column of section ticks that stays in the
+  // gutter, with the section list on hover/click — the reader can jump
+  // anywhere in a long essay without scrolling back to the top. w-fit keeps
+  // the popover anchored to the rail (36px) instead of the stretched column,
+  // so it opens just right of the ticks rather than over the essay.
+  const contentsRail = headings.length > 1 && (
+    <div
+      ref={contentsRef}
+      className="relative hidden w-fit xl:block"
+      onMouseEnter={() => {
+        openedByHover.current = true;
+        setContentsOpen(true);
+      }}
+      onMouseLeave={() => {
+        openedByHover.current = false;
+        setContentsOpen(false);
+      }}
+    >
+      {/* Caption sits above the ticks instead of inside the 36px button,
+          where it used to clip to "CONTEN". */}
+      <span className="mono-label pointer-events-none absolute -top-5 left-0 whitespace-nowrap !text-[8px] text-muted-foreground">
+        Contents
+      </span>
+      <button
+        type="button"
+        onClick={() =>
+          // A tap fires mouseenter before click, so toggling would open and
+          // immediately close the panel; keep a hover-opened panel open.
+          setContentsOpen((open) => (openedByHover.current ? true : !open))
+        }
+        aria-label="Article contents"
+        aria-expanded={contentsOpen}
+        className={cn(
+          "flex max-h-[calc(100vh-12rem)] w-9 flex-col items-start gap-[5px] overflow-y-auto overflow-x-hidden rounded-md py-1 transition-opacity duration-150",
+          // hidden under the open overlay, so no tick sliver pokes past its
+          // rounded corner
+          contentsOpen ? "opacity-0" : "opacity-100"
+        )}
+      >
+        {headings.map((heading) => (
+          <span
+            key={heading.id}
+            aria-hidden
+            className={cn(
+              "block h-[2px] rounded-full transition-all duration-200",
+              heading.level === 3 ? "ml-1.5 w-3" : "w-5",
+              activeHeading === heading.id ? "w-7 bg-primary" : "bg-border"
+            )}
+          />
+        ))}
+      </button>
+
+      {contentsOpen && (
+        <div className="absolute left-0 top-0 z-50">
+          {/* Aligned with the rail and the controls above (24px), so it reads
+              as one overlay instead of a second box beside the ticks. 220px
+              ends at 244px, clear of the essay column's 255px at 1280. */}
+          <div className="w-[220px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_18px_50px_-24px_rgba(0,0,0,0.45)]">
+            <p className="mono-label border-b border-border/60 px-3 py-2 !text-[8px]">
+              On this page
+            </p>
+            <div className="max-h-[60vh] overflow-y-auto overflow-x-hidden">
+              {contentsList()}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  // Narrow screens have no gutter, so the same list folds into a disclosure
+  // above the essay.
+  const contentsMobile = headings.length > 1 && (
+    <details className="mb-1 overflow-hidden rounded-2xl border border-border bg-card/80 backdrop-blur xl:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+        <span className="mono-label !text-[9px]">On this page</span>
+        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          {headings.length} sections
+          <ChevronDown className="size-3.5" />
+        </span>
+      </summary>
+      <div className="max-h-[45vh] overflow-y-auto border-t border-border">
+        {contentsList(true)}
+      </div>
+    </details>
+  );
+
   // Back and details sit in the empty gutter beside the column (fixed), so the
   // essay opens straight on the artwork instead of a toolbar row.
   const controls = (vertical: boolean) => (
@@ -285,6 +582,8 @@ export default function TutorialPage() {
           {showDetails ? "Hide details" : "Show details"}
         </span>
       </Button>
+
+      {readerControl}
 
       {isAuthor && (
         <div className="flex items-center gap-1.5">
@@ -385,8 +684,13 @@ export default function TutorialPage() {
       <main className="page-wrap pb-24 pt-4 sm:pt-6">
         {/* Fixed in the gutter on wide screens; above the artwork where the
             gutter disappears. Sharing lives at the end, where a reader finishes. */}
-        <div className="pointer-events-none fixed inset-y-0 left-0 z-40 hidden w-[210px] items-center pl-6 xl:flex">
-          <div className="pointer-events-auto">{controls(true)}</div>
+        {/* No overflow here: the contents popover is absolutely positioned and
+            must be able to escape the 210px gutter. */}
+        <div className="pointer-events-none fixed inset-y-0 left-0 z-40 hidden w-[210px] py-20 pl-6 xl:block">
+          <div className="pointer-events-auto flex flex-col gap-6">
+            {controls(true)}
+            {contentsRail}
+          </div>
         </div>
 
         <div className="pointer-events-none fixed inset-y-0 right-0 z-40 hidden w-[248px] items-center pr-6 xl:flex">
@@ -395,6 +699,7 @@ export default function TutorialPage() {
 
         <div className="mx-auto flex max-w-[760px] flex-col gap-3 xl:hidden">
           {controls(false)}
+          {contentsMobile}
           {details("mb-3")}
         </div>
 
@@ -440,10 +745,15 @@ export default function TutorialPage() {
           </header>
 
           {/* A rule closes the byline so the prose starts as its own block. */}
-          <RichContent
-            className="medium-article mt-8 border-t border-border pt-8"
-            html={tutorial.content}
-          />
+          <div ref={articleRef}>
+            <RichContent
+              className={cn(
+                "medium-article mt-8 border-t border-border pt-8",
+                `reader-${readerSize}`
+              )}
+              html={tutorial.content}
+            />
+          </div>
 
           <footer className="mt-12 border-t border-border pt-7">
             <div className="card-surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">

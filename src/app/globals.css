@@ -1057,11 +1057,23 @@ html.light .code-test-page .ct-tag.hard {
    and code blocks that read like Medium's.
    ──────────────────────────────────────────────────────────────── */
 .medium-article {
-  /* 15.2px body rather than Medium's oversized 19px: technical essays are
-     read, not skimmed, and this is the size the reference blog uses. */
-  font-size: 0.95rem;
+  /* The body is large by default — the size the reference blog reads at — and
+     the reader can step it down or up from the article's text-size control
+     (the chosen class sets --reader-size). Everything below is in em, so
+     headings, spacing and tables travel with the reader's preference. */
+  --reader-size: 1.25rem;
+  font-size: var(--reader-size);
   line-height: 1.7;
   color: hsl(var(--foreground));
+}
+.medium-article.reader-small {
+  --reader-size: 1.05rem;
+}
+.medium-article.reader-standard {
+  --reader-size: 1.15rem;
+}
+.medium-article.reader-large {
+  --reader-size: 1.25rem;
 }
 .medium-article > *:first-child {
   margin-top: 0;
@@ -1069,22 +1081,27 @@ html.light .code-test-page .ct-tag.hard {
 .medium-article p {
   margin: 0 0 1.1em;
 }
+.medium-article :is(h1, h2, h3, h4)[id] {
+  /* the floating header owns the top of the viewport when a contents link
+     jumps to a section */
+  scroll-margin-top: 96px;
+}
 .medium-article h1 {
-  font-size: 2.1rem;
+  font-size: 2.1em;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.025em;
   margin: 0 0 0.4em;
 }
 .medium-article h2 {
-  font-size: 1.4rem;
-  line-height: 1.3;
+  font-size: 1.6em;
+  line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.015em;
   margin: 1.9em 0 0.5em;
 }
 .medium-article h3 {
-  font-size: 1.15rem;
+  font-size: 1.2em;
   font-weight: 700;
   margin: 1.6em 0 0.4em;
 }
@@ -1332,7 +1349,7 @@ html.light .code-test-page .ct-tag.hard {
   width: 100%;
   border-collapse: collapse;
   margin: 1.6em 0;
-  font-size: 0.9rem;
+  font-size: 0.9em;
   display: block;
   overflow-x: auto;
 }

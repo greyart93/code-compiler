@@ -419,6 +419,22 @@ starts at the current shape and every change after it is a reviewed SQL file —
 
 The API token is server-side (`GLOT_API_TOKEN`); the browser never sees it.
 
+The **SQL lab** (`src/components/sql-workspace.tsx`) is its own workspace, because
+Postgres runs in the tab through PGlite:
+
+- **Panels are windows.** Schema, data, query and result are docked in a 2×2 grid by
+default; the title bar drags a panel out into a floating window, the corner grip
+resizes it, and each header maximizes it over the lab or closes it. Closed panels are
+reopened from chips in the lab header, and a grid button docks everything again. The
+layout (open/position/size/maximized) is saved with the rest of the lab in
+`codevit-sql-layout-v1`, so it survives a reload.
+- **Run history.** Every completed run is stored newest-first in
+`codevit-sql-history-v1` (`src/lib/sql-history.ts`): the SQL, engine, time, whether it
+worked and a one-line result. The query panel's History strip loads any entry back into
+the editor and its play button runs it again (a run from another engine switches to
+that engine instead of executing blindly). Re-running identical SQL moves its entry to
+the top rather than duplicating it, and the list is capped at 40.
+
 ### 8.2 The judge (practice and interview coding round)
 
 The judge is **two layers**: a pure program builder and one grading loop.

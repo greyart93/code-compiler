@@ -9,22 +9,30 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type DragEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { useTheme } from "next-themes";
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   Database,
   Download,
+  History,
+  LayoutGrid,
   Loader2,
+  Maximize2,
+  Minimize2,
   Play,
   Plus,
   RotateCcw,
   Table2,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -63,9 +71,93 @@ import {
   type SqlTable,
 } from "@/lib/sql-lab";
 import { runLocalSql, sqlCommand } from "@/lib/sql-local";
+import {
+  SQL_HISTORY_STORAGE_KEY,
+  addSqlHistoryEntry,
+  formatHistoryTime,
+  historyPreview,
+  parseSqlHistory,
+  type SqlHistoryEntry,
+} from "@/lib/sql-history";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "codevit-sql-lab-v1";
+const LAYOUT_KEY = "codevit-sql-layout-v1";
+
+/* ── panel windows ──────────────────────────────────────────────────────────
+ * Each panel can be docked (the default grid), floating (a dragged/resized
+ * window) or maximized over the lab. Geometry is kept in the lab body's
+ * padding box, in pixels, and saved with the rest of the lab.
+ */
+type PanelId = "schema" | "data" | "query" | "result";
+type PanelRect = { x: number; y: number; w: number; h: number };
+type PanelState = { open: boolean; maximized: boolean; rect: PanelRect | null };
+type PanelLayout = Record<PanelId, PanelState>;
+
+const PANEL_IDS: PanelId[] = ["schema", "data", "query", "result"];
+const PANEL_LABELS: Record<PanelId, string> = {
+  schema: "Schema",
+  data: "Data",
+  query: "Query",
+  result: "Result",
+};
+const MIN_PANEL_W = 260;
+const MIN_PANEL_H = 180;
+
+const defaultPanels = (): PanelLayout => ({
+  schema: { open: true, maximized: false, rect: null },
+  data: { open: true, maximized: false, rect: null },
+  query: { open: true, maximized: false, rect: null },
+  result: { open: true, maximized: false, rect: null },
+});
+
+function isPanelRect(value: unknown): value is PanelRect {
+  if (!value || typeof value !== "object") return false;
+  const rect = value as PanelRect;
+  return (
+    [rect.x, rect.y, rect.w, rect.h].every((n) => typeof n === "number" && Number.isFinite(n)) &&
+    rect.w >= MIN_PANEL_W &&
+    rect.h >= MIN_PANEL_H
+  );
+}
+
+function parsePanelLayout(raw: string | null): PanelLayout | null {
+  if (!raw) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+
+  const saved = parsed as Record<string, unknown>;
+  const layout = defaultPanels();
+  for (const id of PANEL_IDS) {
+    const item = saved[id];
+    if (!item || typeof item !== "object") continue;
+    const state = item as Partial<PanelState>;
+    layout[id] = {
+      open: typeof state.open === "boolean" ? state.open : true,
+      maximized: state.maximized === true,
+      rect: isPanelRect(state.rect) ? state.rect : null,
+    };
+  }
+  return layout;
+}
+
+function summarizeStatements(statements: SqlStatementResult[]): string {
+  const sets = statements.filter((statement) => statement.fields.length > 0);
+  if (!sets.length) {
+    return `${statements.length} ${statements.length === 1 ? "statement" : "statements"}`;
+  }
+  const rows = sets.reduce((total, statement) => total + statement.rows.length, 0);
+  return `${rows} ${rows === 1 ? "row" : "rows"}`;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
 
 /** Snapshot of the grid rows per table, used to report unrun changes. */
 function baselinesFrom(tables: SqlTable[]): Record<string, string[]> {
@@ -115,14 +207,29 @@ function PanelHeader({
   title,
   badge,
   aside,
+  maximized,
+  onPointerDown,
+  onToggleMaximize,
+  onClose,
 }: {
   number: number;
   title: string;
   badge?: string;
   aside?: ReactNode;
+  /** Title bar drags the panel into a floating window. */
+  onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
+  maximized: boolean;
+  onToggleMaximize: () => void;
+  onClose: () => void;
 }) {
   return (
-    <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-secondary/45 px-3">
+    <header
+      onPointerDown={onPointerDown}
+      className={cn(
+        "flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-secondary/45 px-3",
+        onPointerDown && "cursor-grab touch-none select-none active:cursor-grabbing"
+      )}
+    >
       <div className="flex min-w-0 items-center gap-2">
         <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary font-mono text-[10px] font-semibold text-primary-foreground">
           {number}
@@ -130,7 +237,29 @@ function PanelHeader({
         <h2 className="truncate text-[12.5px] font-semibold tracking-tight">{title}</h2>
         {badge && <span className="mono-label shrink-0 !text-[8px]">{badge}</span>}
       </div>
-      {aside && <div className="flex shrink-0 items-center gap-1.5">{aside}</div>}
+      <div className="flex shrink-0 items-center gap-1.5">
+        {aside}
+        <div className="ml-0.5 flex items-center gap-0.5 border-l border-border pl-1.5">
+          <button
+            type="button"
+            onClick={onToggleMaximize}
+            title={maximized ? "Restore panel" : "Full screen"}
+            aria-label={maximized ? `Restore ${title}` : `Maximize ${title}`}
+            className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            {maximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            title="Close panel"
+            aria-label={`Close ${title}`}
+            className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+      </div>
     </header>
   );
 }
@@ -280,7 +409,11 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
     const [baselines, setBaselines] = useState<Record<string, string[]>>(() =>
       baselinesFrom(DEFAULT_SQL_TABLES)
     );
+    const [panels, setPanels] = useState<PanelLayout>(defaultPanels);
+    const [historyEntries, setHistoryEntries] = useState<SqlHistoryEntry[]>([]);
+    const [historyOpen, setHistoryOpen] = useState(false);
 
+    const labBodyRef = useRef<HTMLDivElement | null>(null);
     const runningRef = useRef(false);
     const abortRef = useRef<AbortController | null>(null);
     const runIdRef = useRef(0);
@@ -345,12 +478,31 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
           if (isSqlEngine(saved.engine)) setEngine(saved.engine);
           if (typeof saved.activeTable === "string") setActiveTable(saved.activeTable);
         }
+
+        const savedHistory = parseSqlHistory(
+          window.localStorage.getItem(SQL_HISTORY_STORAGE_KEY),
+          SQL_ENGINES.map((item) => item.value)
+        );
+        if (savedHistory.length) setHistoryEntries(savedHistory);
+
+        const savedLayout = parsePanelLayout(window.localStorage.getItem(LAYOUT_KEY));
+        if (savedLayout) setPanels(savedLayout);
       } catch {
         // A corrupt local draft should never stop the lab from opening.
       } finally {
         setHydrated(true);
       }
     }, []);
+
+    // Remember the panel layout (docked/floating/maximized, positions, sizes).
+    useEffect(() => {
+      if (!hydrated) return;
+      try {
+        window.localStorage.setItem(LAYOUT_KEY, JSON.stringify(panels));
+      } catch {
+        // Storage can be unavailable in private mode.
+      }
+    }, [hydrated, panels]);
 
     useEffect(() => {
       if (!hydrated) return;
@@ -546,10 +698,28 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
       void importCsv(file);
     };
 
-    const run = useCallback(async () => {
+    /** Keep the run in the local history, newest first. */
+    const remember = useCallback(
+      (sql: string, ok: boolean, summary: string) => {
+        setHistoryEntries((previous) => {
+          const next = addSqlHistoryEntry(previous, { sql, engine, ok, summary });
+          try {
+            window.localStorage.setItem(SQL_HISTORY_STORAGE_KEY, JSON.stringify(next));
+          } catch {
+            // Storage can be unavailable in private mode.
+          }
+          return next;
+        });
+      },
+      [engine]
+    );
+
+    const run = useCallback(async (overrideQuery?: string) => {
       if (runningRef.current) return;
 
-      if (!query.trim()) {
+      const sql = (overrideQuery ?? query).trim();
+
+      if (!sql) {
         setRanOnce(true);
         setResult(null);
         setError("Write a query first.");
@@ -639,16 +809,18 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
         // Postgres runs locally in the browser, so DDL and DML are allowed.
         // The database is rebuilt from the schema + data grid on every run.
         if (engine === "postgres-16") {
-          const local = await runLocalSql(query, runTables, parseDbmlRefs(schema));
+          const local = await runLocalSql(sql, runTables, parseDbmlRefs(schema));
           if (runIdRef.current !== runId) return;
 
           if (!local.ok) {
             setError(local.error);
             setErrorStage(local.stage);
+            remember(sql, false, local.error);
             return;
           }
 
           setResult({ statements: local.statements, totalTimeInMs: local.totalTimeInMs });
+          remember(sql, true, summarizeStatements(local.statements));
           commitBaselines();
           return;
         }
@@ -659,7 +831,7 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
           body: JSON.stringify({
             dbml: schema,
             dataSample: buildDataSample(runTables),
-            query,
+            query: sql,
             databaseType: engine,
           }),
           signal: controller.signal,
@@ -671,12 +843,13 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
         if (runIdRef.current !== runId) return;
 
         if (!response.ok) {
-          setError(
+          const message =
             typeof payload?.error === "string"
               ? payload.error
-              : "The query could not be executed."
-          );
+              : "The query could not be executed.";
+          setError(message);
           setErrorStage(typeof payload?.stage === "string" ? payload.stage : null);
+          remember(sql, false, message);
           return;
         }
 
@@ -691,24 +864,24 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
           cell === null || cell === undefined ? `column_${index + 1}` : String(cell)
         );
 
-        setResult({
-          statements: [
-            {
-              sql: query.trim(),
-              command: sqlCommand(query),
-              fields,
-              rows: fields.length ? rows.slice(1) : [],
-              affectedRows: null,
-              elapsedMs: totalTimeInMs ?? 0,
-            },
-          ],
-          totalTimeInMs: totalTimeInMs ?? 0,
-        });
+        const statements: SqlStatementResult[] = [
+          {
+            sql,
+            command: sqlCommand(sql),
+            fields,
+            rows: fields.length ? rows.slice(1) : [],
+            affectedRows: null,
+            elapsedMs: totalTimeInMs ?? 0,
+          },
+        ];
+        setResult({ statements, totalTimeInMs: totalTimeInMs ?? 0 });
+        remember(sql, true, summarizeStatements(statements));
         commitBaselines();
       } catch (runError) {
         if (runError instanceof Error && runError.name === "AbortError") return;
         setError("Could not reach the SQL lab. Check your connection and try again.");
         setErrorStage("network");
+        remember(sql, false, "network error");
       } finally {
         if (runIdRef.current === runId) {
           if (abortRef.current === controller) abortRef.current = null;
@@ -716,7 +889,7 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
           setRunning(false);
         }
       }
-    }, [activeTable, engine, query, schema, tables]);
+    }, [activeTable, engine, query, remember, schema, tables]);
 
     const reset = useCallback(() => {
       runIdRef.current += 1;
@@ -772,6 +945,171 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
       setRanOnce(false);
     };
 
+    /* ── panel windows ─────────────────────────────────────────────────── */
+
+    const setPanel = (id: PanelId, patch: Partial<PanelState>) =>
+      setPanels((previous) => ({ ...previous, [id]: { ...previous[id], ...patch } }));
+
+    const toggleMaximize = (id: PanelId) =>
+      setPanels((previous) => ({
+        ...previous,
+        [id]: { ...previous[id], open: true, maximized: !previous[id].maximized },
+      }));
+
+    const resetPanelLayout = () => setPanels(defaultPanels());
+
+    /**
+     * Drag a panel by its title bar. The first press turns a docked panel into
+     * a window at its current box, so nothing jumps under the pointer.
+     */
+    const beginDrag = (id: PanelId) => (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button, a, input, select, textarea")) return;
+
+      const body = labBodyRef.current;
+      const panel = (event.currentTarget as HTMLElement).closest<HTMLElement>("section[data-panel]");
+      if (!body || !panel) return;
+      event.preventDefault();
+
+      const bodyRect = body.getBoundingClientRect();
+      const panelRect = panel.getBoundingClientRect();
+      const startRect: PanelRect = {
+        x: panelRect.left - bodyRect.left,
+        y: panelRect.top - bodyRect.top,
+        w: panelRect.width,
+        h: panelRect.height,
+      };
+      setPanel(id, { maximized: false, rect: startRect });
+
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const pointerId = event.pointerId;
+
+      const onMove = (move: PointerEvent) => {
+        if (move.pointerId !== pointerId) return;
+        const maxX = Math.max(0, body.clientWidth - 160);
+        const maxY = Math.max(0, body.clientHeight - 44);
+        setPanels((previous) => ({
+          ...previous,
+          [id]: {
+            ...previous[id],
+            maximized: false,
+            rect: {
+              ...startRect,
+              x: clamp(startRect.x + move.clientX - startX, -startRect.w + 160, maxX),
+              y: clamp(startRect.y + move.clientY - startY, 0, maxY),
+            },
+          },
+        }));
+      };
+
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    };
+
+    /** Resize from the bottom-right grip (floating panels only). */
+    const beginResize = (id: PanelId) => (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0) return;
+      const body = labBodyRef.current;
+      const panel = (event.currentTarget as HTMLElement).closest<HTMLElement>("section[data-panel]");
+      if (!body || !panel) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      const bodyRect = body.getBoundingClientRect();
+      const panelRect = panel.getBoundingClientRect();
+      const startRect: PanelRect = {
+        x: panelRect.left - bodyRect.left,
+        y: panelRect.top - bodyRect.top,
+        w: panelRect.width,
+        h: panelRect.height,
+      };
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const pointerId = event.pointerId;
+
+      const onMove = (move: PointerEvent) => {
+        if (move.pointerId !== pointerId) return;
+        setPanels((previous) => ({
+          ...previous,
+          [id]: {
+            ...previous[id],
+            maximized: false,
+            rect: {
+              ...startRect,
+              w: clamp(startRect.w + move.clientX - startX, MIN_PANEL_W, body.clientWidth - startRect.x),
+              h: clamp(startRect.h + move.clientY - startY, MIN_PANEL_H, body.clientHeight - startRect.y),
+            },
+          },
+        }));
+      };
+
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    };
+
+    const windowStyle = (state: PanelState): CSSProperties | undefined => {
+      if (!state.open) return undefined;
+      if (state.maximized) return { position: "absolute", inset: 8, zIndex: 40 };
+      if (state.rect) {
+        return {
+          position: "absolute",
+          left: state.rect.x,
+          top: state.rect.y,
+          width: state.rect.w,
+          height: state.rect.h,
+          zIndex: 30,
+        };
+      }
+      return undefined;
+    };
+
+    const isWindowed = (state: PanelState): boolean =>
+      Boolean(state.rect) || state.maximized;
+
+    /* ── history ──────────────────────────────────────────────────────── */
+
+    const clearHistory = () => {
+      setHistoryEntries([]);
+      try {
+        window.localStorage.removeItem(SQL_HISTORY_STORAGE_KEY);
+      } catch {
+        // Storage can be unavailable in private mode.
+      }
+    };
+
+    /** Put a past query back in the editor and run it on this engine. */
+    const replayHistory = (entry: SqlHistoryEntry) => {
+      onQueryChange(entry.sql);
+      if (entry.engine !== engine) {
+        handleEngineChange(entry.engine);
+        return;
+      }
+      void run(entry.sql);
+    };
+
+    const closedPanels = PANEL_IDS.filter((id) => !panels[id].open);
+    const anyWindowed = PANEL_IDS.some((id) => panels[id].open && isWindowed(panels[id]));
+    const dockedCount = (ids: PanelId[]) =>
+      ids.filter((id) => panels[id].open && !isWindowed(panels[id])).length;
+    const leftDocked = dockedCount(["schema", "data"]);
+    const rightDocked = dockedCount(["query", "result"]);
+
     const resultSets = (result?.statements ?? []).filter((statement) => statement.fields.length > 0);
     const statementCount = result?.statements.length ?? 0;
     const totalRows = resultSets.reduce((sum, statement) => sum + statement.rows.length, 0);
@@ -799,6 +1137,28 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {closedPanels.map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setPanel(id, { open: true })}
+                title={`Reopen the ${PANEL_LABELS[id].toLowerCase()} panel`}
+                className="flex h-7 items-center gap-1 rounded-md border border-dashed border-border px-1.5 text-[9.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Plus className="size-3" /> {PANEL_LABELS[id]}
+              </button>
+            ))}
+            {(anyWindowed || closedPanels.length > 0) && (
+              <button
+                type="button"
+                onClick={resetPanelLayout}
+                title="Dock every panel back into the grid"
+                aria-label="Reset panel layout"
+                className="grid size-8 place-items-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <LayoutGrid className="size-3.5" />
+              </button>
+            )}
             <Select value={engine} onValueChange={handleEngineChange}>
               <SelectTrigger className="h-8 w-[172px] rounded-full border-border bg-background text-[11px]" aria-label="SQL engine">
                 <SelectValue />
@@ -823,15 +1183,46 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-auto p-2 sm:p-3 lg:overflow-hidden">
-          <div className="grid gap-2 lg:h-full lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-            <div className="grid gap-2 lg:min-h-0 lg:grid-rows-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div
+          ref={labBodyRef}
+          className="relative min-h-0 flex-1 overflow-auto p-2 sm:p-3 lg:overflow-hidden"
+        >
+          <div
+            className={cn(
+              "grid gap-2 lg:h-full",
+              leftDocked > 0 && rightDocked > 0
+                ? "lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]"
+                : "lg:grid-cols-1"
+            )}
+          >
+            <div
+              className="grid gap-2 lg:min-h-0"
+              style={{
+                gridTemplateRows: leftDocked
+                  ? `repeat(${leftDocked}, minmax(0, 1fr))`
+                  : undefined,
+              }}
+            >
               {/* ── 1 · schema ─────────────────────────────────────── */}
-              <section className="flex min-h-[300px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:min-h-0">
+              <section
+                data-panel="schema"
+                style={windowStyle(panels.schema)}
+                className={cn(
+                  "relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+                  isWindowed(panels.schema)
+                    ? "z-30 shadow-2xl shadow-black/25 ring-1 ring-black/5"
+                    : "min-h-[300px] lg:min-h-0",
+                  !panels.schema.open && "hidden"
+                )}
+              >
                 <PanelHeader
                   number={1}
                   title="Define schema"
                   badge="DBML"
+                  maximized={panels.schema.maximized}
+                  onPointerDown={beginDrag("schema")}
+                  onToggleMaximize={() => toggleMaximize("schema")}
+                  onClose={() => setPanel("schema", { open: false })}
                   aside={
                     <span className="mono-label !text-[8px] text-muted-foreground">
                       {parsedTables.length} tables
@@ -863,6 +1254,13 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                     {parsedTables.length ? "parsed" : "needs a table"}
                   </span>
                 </div>
+                {panels.schema.rect && !panels.schema.maximized && (
+                  <span
+                    onPointerDown={beginResize("schema")}
+                    title="Drag to resize"
+                    className="absolute bottom-0 right-0 z-10 size-4 cursor-nwse-resize touch-none"
+                  />
+                )}
               </section>
 
               {/* ── 2 · data ───────────────────────────────────────── */}
@@ -871,9 +1269,15 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
+                data-panel="data"
+                style={windowStyle(panels.data)}
                 className={cn(
-                  "relative flex min-h-[320px] flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors lg:min-h-0",
-                  dragActive ? "border-primary ring-1 ring-inset ring-primary/35" : "border-border"
+                  "relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors",
+                  dragActive ? "border-primary ring-1 ring-inset ring-primary/35" : "border-border",
+                  isWindowed(panels.data)
+                    ? "z-30 shadow-2xl shadow-black/25 ring-1 ring-black/5"
+                    : "min-h-[320px] lg:min-h-0",
+                  !panels.data.open && "hidden"
                 )}
               >
                 {dragActive && (
@@ -894,6 +1298,10 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                 <PanelHeader
                   number={2}
                   title="Define data"
+                  maximized={panels.data.maximized}
+                  onPointerDown={beginDrag("data")}
+                  onToggleMaximize={() => toggleMaximize("data")}
+                  onClose={() => setPanel("data", { open: false })}
                   aside={
                     <div className="flex items-center gap-1.5">
                       <span className="mono-label !text-[8px] text-muted-foreground">
@@ -1212,22 +1620,135 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                     </div>
                   )}
                 </div>
+                {panels.data.rect && !panels.data.maximized && (
+                  <span
+                    onPointerDown={beginResize("data")}
+                    title="Drag to resize"
+                    className="absolute bottom-0 right-0 z-10 size-4 cursor-nwse-resize touch-none"
+                  />
+                )}
               </section>
             </div>
 
-            <div className="grid gap-2 lg:min-h-0 lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div
+              className="grid gap-2 lg:min-h-0"
+              style={{
+                gridTemplateRows: rightDocked
+                  ? `repeat(${rightDocked}, minmax(0, 1fr))`
+                  : undefined,
+              }}
+            >
               {/* ── 3 · query ──────────────────────────────────────── */}
-              <section className="flex min-h-[300px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:min-h-0">
+              <section
+                data-panel="query"
+                style={windowStyle(panels.query)}
+                className={cn(
+                  "relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+                  isWindowed(panels.query)
+                    ? "z-30 shadow-2xl shadow-black/25 ring-1 ring-black/5"
+                    : "min-h-[300px] lg:min-h-0",
+                  !panels.query.open && "hidden"
+                )}
+              >
                 <PanelHeader
                   number={3}
                   title="Write query"
                   badge="SQL"
+                  maximized={panels.query.maximized}
+                  onPointerDown={beginDrag("query")}
+                  onToggleMaximize={() => toggleMaximize("query")}
+                  onClose={() => setPanel("query", { open: false })}
                   aside={
                     <span className="mono-label !text-[8px] text-muted-foreground">
                       Ctrl + Enter
                     </span>
                   }
                 />
+                <div className="shrink-0 border-b border-border bg-card">
+                  <div className="flex h-8 items-center justify-between gap-2 px-3">
+                    <button
+                      type="button"
+                      onClick={() => setHistoryOpen((open) => !open)}
+                      aria-expanded={historyOpen}
+                      className="flex min-w-0 items-center gap-1.5 text-[10.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <History className="size-3" />
+                      History
+                      <span className="rounded bg-secondary px-1 font-mono text-[8.5px] tabular-nums text-muted-foreground">
+                        {historyEntries.length}
+                      </span>
+                      <ChevronDown
+                        className={cn(
+                          "size-3 transition-transform",
+                          historyOpen && "rotate-180"
+                        )}
+                      />
+                    </button>
+                    {historyEntries.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={clearHistory}
+                        className="mono-label !text-[8px] text-muted-foreground/70 transition-colors hover:text-destructive"
+                      >
+                        clear
+                      </button>
+                    )}
+                  </div>
+                  {historyOpen && (
+                    <div className="max-h-[190px] overflow-auto border-t border-border">
+                      {historyEntries.length === 0 ? (
+                        <p className="px-3 py-3 text-[10.5px] text-muted-foreground">
+                          Run a query and it lands here — click one to load it, or press play to
+                          run it again.
+                        </p>
+                      ) : (
+                        historyEntries.map((entry) => (
+                          <div
+                            key={entry.id}
+                            className="flex items-center gap-1 border-b border-border/50 pr-1.5 last:border-0"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => onQueryChange(entry.sql)}
+                              title="Load this query into the editor"
+                              className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-1.5 text-left transition-colors hover:bg-secondary/50"
+                            >
+                              <span
+                                aria-hidden
+                                className={cn(
+                                  "size-1.5 shrink-0 rounded-full",
+                                  entry.ok ? "bg-emerald-500" : "bg-destructive"
+                                )}
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate font-mono text-[10px] text-foreground/85">
+                                  {historyPreview(entry.sql)}
+                                </span>
+                                <span className="mono-label block truncate !text-[8px] text-muted-foreground">
+                                  {formatHistoryTime(entry.at)} · {engineLabel(entry.engine)} ·{" "}
+                                  {entry.summary}
+                                </span>
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => replayHistory(entry)}
+                              title={
+                                entry.engine === engine
+                                  ? "Run this query again"
+                                  : "Load this query and switch engine"
+                              }
+                              aria-label={`Run the history entry ${historyPreview(entry.sql, 40)}`}
+                              className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground/60 transition-colors hover:bg-secondary hover:text-foreground"
+                            >
+                              <Play className="size-3" />
+                            </button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
                 <div className="relative min-h-0 flex-1 bg-[#fbfaf7] dark:bg-[#0b0c0f]">
                   <AceEditor
                     language="sql"
@@ -1284,13 +1805,34 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                     {engineLabel(engine)} · {engine === "postgres-16" ? "ddl + dml" : "read-only"}
                   </span>
                 </div>
+                {panels.query.rect && !panels.query.maximized && (
+                  <span
+                    onPointerDown={beginResize("query")}
+                    title="Drag to resize"
+                    className="absolute bottom-0 right-0 z-10 size-4 cursor-nwse-resize touch-none"
+                  />
+                )}
               </section>
 
               {/* ── 4 · result ─────────────────────────────────────── */}
-              <section className="flex min-h-[320px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:min-h-0">
+              <section
+                data-panel="result"
+                style={windowStyle(panels.result)}
+                className={cn(
+                  "relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+                  isWindowed(panels.result)
+                    ? "z-30 shadow-2xl shadow-black/25 ring-1 ring-black/5"
+                    : "min-h-[320px] lg:min-h-0",
+                  !panels.result.open && "hidden"
+                )}
+              >
                 <PanelHeader
                   number={4}
                   title="Query result"
+                  maximized={panels.result.maximized}
+                  onPointerDown={beginDrag("result")}
+                  onToggleMaximize={() => toggleMaximize("result")}
+                  onClose={() => setPanel("result", { open: false })}
                   aside={
                     <div className="flex items-center gap-1.5">
                       {result && (
@@ -1388,6 +1930,13 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                           : "read-only sandbox"}
                   </span>
                 </div>
+                {panels.result.rect && !panels.result.maximized && (
+                  <span
+                    onPointerDown={beginResize("result")}
+                    title="Drag to resize"
+                    className="absolute bottom-0 right-0 z-10 size-4 cursor-nwse-resize touch-none"
+                  />
+                )}
               </section>
             </div>
           </div>

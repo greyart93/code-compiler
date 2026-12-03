@@ -3,8 +3,60 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { recordActivity } from "@/lib/streak";
 import { sanitizeMarkdown } from "@/lib/sanitize";
+import { COURSES, type LessonData } from "@/data/courses";
 
-// GET /api/notes → all of the signed-in user's notes (newest first)
+/**
+ * Where a note was written, so a list of notes can link back to that lesson.
+ * The titles are resolved here rather than in the browser, because labelling a
+ * link should not pull every course in the catalog into the dashboard bundle.
+ */
+type NoteSource = {
+  href: string;
+  courseSlug: string;
+  courseTitle: string;
+  lessonId: string | null;
+  lessonTitle: string | null;
+};
+
+const courseLessons = new Map<string, Record<string, LessonData>>();
+
+async function noteSource(note: {
+  courseSlug: string | null;
+  lessonId: string | null;
+}): Promise<NoteSource | null> {
+  if (!note.courseSlug) return null;
+  const course = COURSES.find((entry) => entry.slug === note.courseSlug);
+  // A note can outlive the track it was written in; it still reads fine, it
+  // just has nowhere to link to.
+  if (!course) return null;
+
+  if (!note.lessonId) {
+    return {
+      href: `/learn/${course.slug}`,
+      courseSlug: course.slug,
+      courseTitle: course.title,
+      lessonId: null,
+      lessonTitle: null,
+    };
+  }
+
+  let lessons = courseLessons.get(course.slug);
+  if (!lessons) {
+    lessons = (await course.load()).lessons;
+    courseLessons.set(course.slug, lessons);
+  }
+
+  return {
+    href: `/learn/${course.slug}/${note.lessonId}`,
+    courseSlug: course.slug,
+    courseTitle: course.title,
+    lessonId: note.lessonId,
+    lessonTitle: lessons[note.lessonId]?.title ?? null,
+  };
+}
+
+// GET /api/notes → all of the signed-in user's notes (newest first), each with
+// the lesson it was written in
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -13,7 +65,11 @@ export async function GET() {
     where: { userId: user.id },
     orderBy: { updatedAt: "desc" },
   });
-  return NextResponse.json({ notes });
+  return NextResponse.json({
+    notes: await Promise.all(
+      notes.map(async (note) => ({ ...note, source: await noteSource(note) }))
+    ),
+  });
 }
 
 // POST /api/notes { title, body, courseSlug?, lessonId? } → create a note

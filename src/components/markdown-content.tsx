@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Marked } from "marked";
 import { hljs } from "@/lib/highlight";
 import { isRunnableSnippet, resolveLanguage } from "@/lib/language";
+import { colabCardHtml, parseColabDirective } from "@/lib/colab";
 
 /**
  * Obsidian-style markdown renderer for Learn lessons.
@@ -14,6 +15,29 @@ import { isRunnableSnippet, resolveLanguage } from "@/lib/language";
 
 // marked is sync + single-threaded; hand the renderer the current block list
 let renderCtx: { blocks: string[] } | null = null;
+
+const COLAB_LINE = /^\s*:::\s*colab\b/i;
+
+/**
+ * `:::colab <notebook> [name]` on its own line becomes the hand-off card.
+ * Colab refuses to be framed, so this is a link, not an iframe (see
+ * src/lib/colab.ts). An unusable target drops the line instead of printing it.
+ * The blank lines around the card keep marked reading it as an HTML block.
+ */
+function expandDirectives(md: string): string {
+  if (!md.includes(":::colab")) return md;
+  const out: string[] = [];
+  for (const line of md.split("\n")) {
+    if (!COLAB_LINE.test(line)) {
+      out.push(line);
+      continue;
+    }
+    const link = parseColabDirective(line);
+    if (!link) continue;
+    out.push("", colabCardHtml(link), "");
+  }
+  return out.join("\n");
+}
 
 function renderMarkdown(md: string): { html: string; blocks: string[] } {
   const blocks: string[] = [];
@@ -56,7 +80,7 @@ function renderMarkdown(md: string): { html: string; blocks: string[] } {
   renderCtx = { blocks };
   let html: string;
   try {
-    html = instance.parse(md) as string;
+    html = instance.parse(expandDirectives(md)) as string;
   } finally {
     renderCtx = null;
   }

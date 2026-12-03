@@ -9,6 +9,7 @@ import {
   Code2,
   Copy,
   Loader2,
+  Flag,
   MessageSquare,
   Mic,
   MicOff,
@@ -39,14 +40,48 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toaster";
 
-import { LiveWhiteboard } from "@/components/live-collab";
-import { useLiveRoom, PHASES, PHASE_LABEL } from "@/lib/use-live-room";
+import {
+  applyBoardOp,
+  boardFingerprint,
+  isBoardElement,
+  LiveWhiteboard,
+  type BoardElement,
+  type BoardOp,
+} from "@/components/live-collab";
+import { useLiveRoom, PHASES, PHASE_LABEL, type StoredChat } from "@/lib/use-live-room";
+import type { PresenceMap } from "@/lib/live-presence";
+import { applySplice, diffSplice, type TextSplice } from "@/lib/text-op";
 import { useLiveAV } from "@/lib/use-live-av";
 
 type Side = "Interviewer" | "Candidate";
 type Role = "interviewer" | "candidate";
 
-type StrokePayload = { points: { x: number; y: number }[]; color: string; erase?: boolean };
+
+
+/** one chat line; `mine` decides which side of the thread it sits on */
+export type RoomChat = {
+  sender: string;
+  text: string;
+  mine?: boolean;
+  at?: number;
+  /** the id behind the message, so a rehydrated thread still knows who typed */
+  fromId?: string;
+};
+
+/** what a host keeps when the room closes */
+export type RecapPayload = {
+  phase: string;
+  questions: { kind: string; q: string; minutes?: number }[];
+  code: string;
+  lang: string;
+  board: BoardElement[];
+  chat: RoomChat[];
+  rubric: Record<string, number>;
+  notes: string;
+  durationSec: number;
+};
+
+const RUBRIC = ["Communication", "Problem solving", "Code quality", "Role fit"];
 
 const PHASE_TABS: { id: typeof PHASES[number]; label: string }[] = [
   { id: "intro", label: "Introductions" },
@@ -126,11 +161,19 @@ export function LiveWorkspace({
   room,
   strokes,
   setStrokes,
+  boardReady,
+  saveBoard,
   chat,
   setChat,
+  chatReady,
+  myId,
+  presence,
   send,
   pushCode,
   pushLang,
+  saveChat,
+  resyncBoard,
+  boardError,
   remoteRun,
   remoteCode,
   codeOpenSignal,
@@ -146,49 +189,140 @@ export function LiveWorkspace({
   side: Side;
   code: string | null;
   room: ReturnType<typeof useLiveRoom>["room"];
-  strokes: StrokePayload[];
-  setStrokes: React.Dispatch<React.SetStateAction<StrokePayload[]>>;
-  chat: { sender: string; text: string }[];
-  setChat: React.Dispatch<React.SetStateAction<{ sender: string; text: string }[]>>;
+  strokes: BoardElement[];
+  setStrokes: React.Dispatch<React.SetStateAction<BoardElement[]>>;
+  /** the saved board has been painted; safe to persist changes */
+  boardReady: boolean;
+  /** debounced `PATCH /api/live { board }` */
+  saveBoard: (elements: BoardElement[]) => void;
+  chat: RoomChat[];
+  setChat: React.Dispatch<React.SetStateAction<RoomChat[]>>;
+  /** the saved thread has been applied; safe to persist new messages */
+  chatReady: boolean;
+  /** signed-in user id, used to label rehydrated messages as yours */
+  myId: string | null;
+  /** live tabs per seat (server-side presence, TTL'd) */
+  presence: PresenceMap;
   send: (type: string, payload?: Record<string, unknown>) => void;
-  pushCode: (text: string) => void;
+  pushCode: (text: string, splice?: TextSplice | null) => void;
+  /** debounced `PATCH /api/live { chat }` */
+  saveChat: (messages: StoredChat[]) => void;
+  /** re-read the saved board to repair a tab that missed signals */
+  resyncBoard: () => Promise<unknown>;
+  boardError: string | null;
   /** host-only: persist the editor language for both sides */
   pushLang: (lang: string) => void;
   /** output the other participant just produced */
   remoteRun: { text: string; ok: boolean; name: string } | null;
   /** buffer the other participant just typed (delivered as a `code` signal) */
-  remoteCode: { text: string; at: number } | null;
+  remoteCode: { text?: string; splice?: TextSplice; at: number } | null;
   /** increments when the interviewer opens the shared coding screen */
   codeOpenSignal: number;
   av: ReturnType<typeof useLiveAV>;
   role: Role;
   setRole: (r: Role) => void;
-  currentQuestion: { kind: string; q: string } | null;
+  currentQuestion: { kind: string; q: string; minutes?: number } | null;
   onAdvance: () => void;
   advanceLabel: string;
   canAdvance: boolean;
-  /** called once the user confirms leaving the room */
-  onLeave: () => void;
+  /** called once the user confirms leaving the room (host gets the record) */
+  onLeave: (recap?: RecapPayload) => void;
 }) {
   const [view, setView] = useState<"video" | "code" | "board">("video");
+
+  // keep the room's saved board in step with what is on screen so a reload or
+  // rejoin paints it again (the signal cursor deliberately skips history)
+  useEffect(() => {
+    if (!boardReady) return;
+    saveBoard(strokes);
+  }, [strokes, boardReady, saveBoard]);
+
+  /** apply a board op locally and relay it to the other side */
+  const applyBoard = (op: BoardOp) => {
+    boardDirty.current = true;
+    setStrokes((prev) => applyBoardOp(prev, op));
+    if (op.op === "clear") send("board", { op: "clear" });
+    else if (op.op === "set") send("board", { op: "set", elements: op.elements });
+    else if (op.op === "remove") send("board", { op: "remove", id: op.id });
+    else if (op.op === "batch") send("board", { op: "batch", ops: op.ops });
+    else send("board", { op: op.op, el: op.el });
+  };
 
   // the interviewer opened the coding screen for the room → look at it too
   useEffect(() => {
     if (codeOpenSignal > 0) setView("code");
   }, [codeOpenSignal]);
 
+  /** board writes we have not persisted yet — never adopt a snapshot over them */
+  const boardDirty = useRef(false);
+  const strokesRef = useRef(strokes);
+  strokesRef.current = strokes;
+  useEffect(() => {
+    if (!boardReady) return;
+    boardDirty.current = true;
+    const t = setTimeout(() => {
+      boardDirty.current = false;
+    }, 1_500);
+    return () => clearTimeout(t);
+  }, [strokes, boardReady]);
+
+  /**
+   * A tab that was hidden, offline or backing off `401` misses board signals and
+   * silently drifts: both sides think they are drawing on the same diagram.
+   * Coming back to the tab (or back online) compares the saved board with ours
+   * and adopts it if they disagree — only when nothing local is in flight.
+   */
+  useEffect(() => {
+    if (!boardReady || !room?.code) return;
+    let busy = false;
+    const repair = async () => {
+      if (busy || document.visibilityState === "hidden" || boardDirty.current) return;
+      busy = true;
+      try {
+        const snapshot = await resyncBoard();
+        if (!Array.isArray(snapshot) || boardDirty.current) return;
+        const saved = snapshot.filter(isBoardElement);
+        if (boardFingerprint(saved) === boardFingerprint(strokesRef.current)) return;
+        setStrokes(saved);
+        toast("Board re-synced with the room", { variant: "default" });
+      } finally {
+        busy = false;
+      }
+    };
+    const onOnline = () => void repair();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void repair();
+    };
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [boardReady, room?.code, resyncBoard, setStrokes]);
+
   // someone started presenting → bring the stage to the front, like Meet does
   useEffect(() => {
     if (av.remotePresenting) setView("video");
   }, [av.remotePresenting]);
-  const participants = room?.candidateId || role === "interviewer" ? 2 : 1;
+  // you + the other side, and nobody else until they actually join
+  const participants = 1 + (room?.candidateId ? 1 : 0);
+  /** host side, before anyone has taken the candidate seat */
+  const waitingForPeer = role === "interviewer" && !room?.candidateId;
+  /**
+   * The seat can be claimed while the tab is gone (closed laptop, lost Wi-Fi).
+   * Presence comes from the server, so the header can say so instead of
+   * pretending the other person is still listening.
+   */
+  const peerOnline = role === "interviewer" ? presence.candidate : presence.interviewer;
+  const peerAway = !!room?.candidateId && !peerOnline;
   // the panel floats over the stage on narrow screens, so start it closed there
   const [panelOpen, setPanelOpen] = useState(
     () => typeof window === "undefined" || window.innerWidth >= 1024
   );
-  const [sideTab, setSideTab] = useState<"questions" | "notes" | "score" | "current" | "chat">(
-    role === "interviewer" ? "questions" : "current"
-  );
+  const [sideTab, setSideTab] = useState<
+    "questions" | "notes" | "score" | "scratch" | "current" | "chat"
+  >(role === "interviewer" ? "questions" : "current");
   const [lang, setLang] = useState<string>(room?.codeLang ?? "javascript");
   /**
    * The editor is UNCONTROLLED here on purpose. react-ace re-checks on every
@@ -207,11 +341,13 @@ export function LiveWorkspace({
   const lastPushed = useRef<string | null>(null);
   /** peer text that arrived while we were mid-keystroke; applied after our push */
   const pendingRemote = useRef<string | null>(null);
+  /** buffer as it was when the current burst of keystrokes started */
+  const pendingFrom = useRef<string | null>(null);
   const [running, setRunning] = useState(false);
   const [localRun, setLocalRun] = useState<{ text: string; ok: boolean } | null>(null);
   const sentLangRef = useRef<string | null>(null);
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [log, setLog] = useState<{ sender: string; text: string; mine: boolean }[]>([]);
+  const log = chat;
   const logEnd = useRef<HTMLDivElement>(null);
   const [joined, setJoined] = useState(false);
 
@@ -229,19 +365,6 @@ export function LiveWorkspace({
       send("hello", {});
     }
   }, [room, joined, send]);
-
-  useEffect(() => {
-    setLog((prev) => {
-      const merged = [...prev];
-      for (const m of chat) {
-        if (!m.sender) continue;
-        const key = m.sender + "\n" + m.text;
-        if (!merged.some((x) => x.sender + "\n" + x.text === key))
-          merged.push({ sender: m.sender, text: m.text, mine: false });
-      }
-      return merged;
-    });
-  }, [chat]);
 
   useEffect(() => {
     if (!logEnd.current) return;
@@ -263,30 +386,80 @@ export function LiveWorkspace({
 
   // ── shared buffer sync ────────────────────────────────────────────────────
   // Adopt the room's buffer once, when it first arrives (join / refresh).
+  // This effect is declared *after* the splice handler on purpose: when the
+  // first poll carries both the room snapshot and a live `code-op`, the splice
+  // has already put the text in place and adopting it again duplicated it.
   const adoptedRef = useRef(false);
-  useEffect(() => {
-    if (adoptedRef.current) return;
-    if (room?.codeState == null) return;
-    adoptedRef.current = true;
-    localCode.current = room.codeState;
-    writeToEditor(room.codeState);
-  }, [room?.codeState]);
+  const lastRemoteAt = useRef(0);
+  const lastLocalEditAt = useRef(0);
+  const convergeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // After that, only apply text that arrived as a `code` signal from the
   // other tab. Re-reading room.codeState on every poll re-applied our own
   // echoed buffer a beat later and yanked the caret back.
   useEffect(() => {
     if (!remoteCode) return;
-    if (remoteCode.text === localCode.current) return;
+    // a splice is the common path: apply it in place so the other person's
+    // keystrokes land at their own offsets instead of replacing the buffer
+    if (remoteCode.splice) {
+      // no base yet (we only just joined): the room snapshot is the truth and
+      // the adoption effect below will put it in place
+      if (!localCode.current) return;
+      adoptedRef.current = true;
+      lastRemoteAt.current = Date.now();
+      const next = applySplice(localCode.current, remoteCode.splice);
+      if (next === localCode.current) return;
+      localCode.current = next;
+      lastPushed.current = next;
+      applyRemoteSplice(remoteCode.splice);
+      return;
+    }
+    // legacy/full-text signal (opening the screen, first buffer)
+    if (remoteCode.text == null || remoteCode.text === localCode.current) return;
     if (pendingPush.current) {
       // our own edit is still settling; adopt theirs once it lands so neither
       // side is silently left behind
       pendingRemote.current = remoteCode.text;
       return;
     }
+    adoptedRef.current = true;
+    lastRemoteAt.current = Date.now();
     localCode.current = remoteCode.text;
     writeToEditor(remoteCode.text);
   }, [remoteCode]);
+
+  useEffect(() => {
+    if (adoptedRef.current) return;
+    // a live splice arrived first; the snapshot describes an older buffer
+    if (lastRemoteAt.current > 0) return;
+    if (room?.codeState == null) return;
+    adoptedRef.current = true;
+    localCode.current = room.codeState;
+    writeToEditor(room.codeState);
+  }, [room?.codeState]);
+
+  /**
+   * Both sides typing at the same offset can order their splices differently:
+   * nothing is lost, but the two buffers disagree. When both have been quiet
+   * for a moment, the room's buffer (the last writer's own text) becomes the
+   * shared one, so the next keystroke starts from the same base.
+   */
+  useEffect(() => {
+    if (!adoptedRef.current || room?.codeState == null) return;
+    const roomText = room.codeState;
+    if (convergeTimer.current) clearTimeout(convergeTimer.current);
+    convergeTimer.current = setTimeout(() => {
+      if (pendingPush.current || applyingRemote.current) return;
+      if (Date.now() - lastLocalEditAt.current < 900) return;
+      if (roomText === localCode.current) return;
+      localCode.current = roomText;
+      lastPushed.current = roomText;
+      writeToEditor(roomText);
+    }, 900);
+    return () => {
+      if (convergeTimer.current) clearTimeout(convergeTimer.current);
+    };
+  }, [room?.codeState]);
 
   useEffect(() => {
     // the interviewer publishes the language; the candidate follows it
@@ -317,18 +490,41 @@ export function LiveWorkspace({
     lastPushed.current = text;
   }
 
+  /** apply a peer's splice through Ace so our caret stays where it was */
+  function applyRemoteSplice(splice: TextSplice) {
+    const editor = editorRef.current;
+    const doc = editor?.session?.getDocument?.();
+    if (!doc?.indexToPosition) {
+      writeToEditor(localCode.current);
+      return;
+    }
+    applyingRemote.current = true;
+    try {
+      const start = doc.indexToPosition(splice.index, 0);
+      const end = doc.indexToPosition(splice.index + splice.remove, 0);
+      editor.session.replace({ start, end }, splice.insert);
+    } finally {
+      applyingRemote.current = false;
+    }
+  }
+
   const handleCodeChange = (value: string) => {
+    const before = localCode.current;
     localCode.current = value;
+    lastLocalEditAt.current = Date.now();
     if (applyingRemote.current) return; // remote edit, already accounted for
     if (value === lastPushed.current) return; // nothing new to send
-    // coalesce keystrokes, then push once to the room + the other tab
+    // coalesce keystrokes, then push one splice for the whole burst
     if (pushTimer.current) clearTimeout(pushTimer.current);
+    if (pendingFrom.current == null) pendingFrom.current = before;
     pendingPush.current = true;
     pushTimer.current = setTimeout(() => {
       pendingPush.current = false;
+      const from = pendingFrom.current ?? value;
+      pendingFrom.current = null;
       if (value === lastPushed.current) return;
       lastPushed.current = value;
-      pushCode(value);
+      pushCode(value, diffSplice(from, value));
       const buffered = pendingRemote.current;
       pendingRemote.current = null;
       if (buffered != null && buffered !== value && !pendingPush.current) {
@@ -372,22 +568,129 @@ export function LiveWorkspace({
     }
   };
 
-  const noteValue = useMemo(() => {
+  /** private notes: this browser only, never sent to the room */
+  const [notes, setNotes] = useState("");
+  useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("live-notes-" + room?.code);
-      return saved ?? "";
+      setNotes(localStorage.getItem("live-notes-" + room?.code) ?? "");
     } catch {
-      return "";
+      setNotes("");
     }
   }, [room?.code]);
 
+  const saveNotes = (value: string) => {
+    setNotes(value);
+    try {
+      localStorage.setItem("live-notes-" + room?.code, value);
+    } catch {
+      // storage blocked — the notes still work for this session
+    }
+  };
+
+  /** rubric scores for this interview (host only, kept locally + in the recap) */
+  const [rubric, setRubric] = useState<Record<string, number>>({});
   useEffect(() => {
     try {
-      sessionStorage.setItem("live-notes-" + room?.code, noteValue);
+      const raw = localStorage.getItem(`live-rubric-${room?.code}`);
+      setRubric(raw ? (JSON.parse(raw) as Record<string, number>) : {});
+    } catch {
+      setRubric({});
+    }
+  }, [room?.code]);
+
+  const setScore = (label: string, value: number) => {
+    setRubric((prev) => {
+      const next = { ...prev, [label]: value };
+      try {
+        localStorage.setItem(`live-rubric-${room?.code}`, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  /** private scratch pad, per room per seat */
+  const [scratch, setScratch] = useState("");
+  useEffect(() => {
+    try {
+      setScratch(localStorage.getItem(`live-scratch-${room?.code}-${role}`) ?? "");
+    } catch {
+      setScratch("");
+    }
+  }, [room?.code, role]);
+
+  const saveScratch = (value: string) => {
+    setScratch(value);
+    try {
+      localStorage.setItem(`live-scratch-${room?.code}-${role}`, value);
     } catch {
       // ignore
     }
-  }, [noteValue, room?.code]);
+  };
+
+  // keep the thread with the room: reloading or rejoining used to wipe the
+  // conversation, which is where the clarifications live
+  useEffect(() => {
+    if (!chatReady) return;
+    saveChat(
+      chat.slice(-200).map((m) => ({
+        fromId: m.fromId ?? "",
+        name: m.sender,
+        text: m.text,
+        at: m.at ?? Date.now(),
+      }))
+    );
+  }, [chat, chatReady, saveChat]);
+
+  // per-question clock. The host sets a budget in the builder; the start time
+  // lives on the room (`questionStartedAt` + the `questionKey` it belongs to),
+  // so both seats count to the SAME deadline and a reload resumes it instead
+  // of restarting. A tab that started its own clock was the old bug: host and
+  // candidate drifted apart by however long each took to receive the question.
+  const [clockTick, setClockTick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setClockTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const questionKey = `${room?.phase ?? ""}:${room?.cursor ?? 0}`;
+  const questionMinutes = currentQuestion?.minutes ?? 0;
+  const sharedStart =
+    room?.questionKey === questionKey && room?.questionStartedAt
+      ? Date.parse(room.questionStartedAt)
+      : null;
+  const warned = useRef<string | null>(null);
+
+  // A question that predates the shared clock (or a room that moved on while
+  // nobody was watching) has no start yet. The interviewer claims it once —
+  // the candidate never stamps its own, that is how the drift came back.
+  const claimed = useRef<string | null>(null);
+  useEffect(() => {
+    if (role !== "interviewer" || !room?.code) return;
+    if (questionMinutes <= 0 || sharedStart != null) return;
+    if (claimed.current === questionKey) return;
+    claimed.current = questionKey;
+    fetch(`/api/live?code=${room.code}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ questionKey }),
+    }).catch(() => {
+      /* the next room read tries again */
+    });
+  }, [role, room?.code, questionMinutes, sharedStart, questionKey]);
+
+  // `clockTick` is the dependency that re-runs this every second; the value is
+  // read from the clock, never from the tick itself.
+  const remaining = useMemo(() => {
+    if (sharedStart == null || questionMinutes <= 0) return null;
+    return Math.round((sharedStart + questionMinutes * 60_000 - Date.now()) / 1000);
+  }, [sharedStart, questionMinutes, clockTick]);
+
+  useEffect(() => {
+    if (remaining == null || remaining > 0 || warned.current === questionKey) return;
+    warned.current = questionKey;
+    toast("You are over the time budget for this question", { variant: "default" });
+  }, [remaining, questionKey]);
 
   // keep the latest onLeave for the popstate handler without re-binding it
   const onLeaveRef = useRef(onLeave);
@@ -414,9 +717,29 @@ export function LiveWorkspace({
    * forward jump back to this URL cannot silently resume it), stop the call and
    * hand control back to the page which decides where to go.
    */
+  /** the record the host keeps when the room closes (built fresh on demand) */
+  const recapRef = useRef<() => RecapPayload>(() => ({ phase: "done", questions: [], code: "", lang: "", board: [], chat: [], rubric: {}, notes: "", durationSec: 0 }));
+  recapRef.current = () => ({
+    phase: room?.phase ?? "done",
+    questions: (room?.questions ?? []).map((q) => ({ kind: q.kind, q: q.q, minutes: q.minutes })),
+    code: localCode.current,
+    lang,
+    board: strokes,
+    chat,
+    rubric,
+    notes,
+    durationSec: elapsed,
+  });
+
+  /**
+   * Leaving is not ending. The room keeps its board, chat and code, and the
+   * host can walk back in with the same code — only "End interview" closes it.
+   */
   const leaveRoom = useCallback(() => {
     const ok = window.confirm(
-      "Leave the interview room?\n\nYou will need the room code to join again."
+      role === "interviewer"
+        ? "Leave the interview room?\n\nThe room stays open with everything in it. Use \"End interview\" when you are done for good."
+        : "Leave the interview room?\n\nYou will need the room code to join again."
     );
     if (!ok) return false;
     if (code) {
@@ -429,7 +752,18 @@ export function LiveWorkspace({
     av.stop();
     onLeave();
     return true;
-  }, [av, code, onLeave]);
+  }, [av, code, onLeave, role]);
+
+  /** the explicit end-of-interview step: writes the recap and closes the room */
+  const endInterview = useCallback(() => {
+    const ok = window.confirm(
+      "End the interview for both of you?\n\nThe recap is saved and the room closes. The board, chat and code stay readable in the recap."
+    );
+    if (!ok) return false;
+    av.stop();
+    onLeave(recapRef.current());
+    return true;
+  }, [av, onLeave]);
 
   // Back button / tab close guard.
   useEffect(() => {
@@ -454,6 +788,8 @@ export function LiveWorkspace({
           // ignore
         }
       }
+      // backing out of the room is not ending it: the recap is only written
+      // by the explicit End interview step
       av.stop();
       onLeaveRef.current();
     };
@@ -479,6 +815,12 @@ export function LiveWorkspace({
   }, [room?.code, code, av, onLeaveRef]);
 
   const tabDisabled = !room ? true : false;
+  const remainingLabel =
+    remaining == null
+      ? null
+      : `${remaining < 0 ? "+" : ""}${Math.floor(Math.abs(remaining) / 60)}:${String(
+          Math.abs(remaining) % 60
+        ).padStart(2, "0")}`;
   const shownRun = localRun ?? remoteRun;
   const outputOwner = localRun ? null : remoteRun?.name ?? null;
 
@@ -513,14 +855,36 @@ export function LiveWorkspace({
             {clock}
           </span>
 
+          {remainingLabel && (
+            <span
+              className={`chip hidden gap-1.5 tabular-nums sm:inline-flex ${
+                remaining != null && remaining < 0 ? "!text-destructive" : ""
+              }`}
+              title="Time left for this question"
+            >
+              {remaining != null && remaining < 0 ? "over" : "left"} {remainingLabel}
+            </span>
+          )}
+
           <span className="chip hidden gap-1.5 sm:inline-flex">
             <Users className="size-3.5 opacity-60" />
             {participants}
+            <span
+              aria-hidden
+              className={`size-1.5 rounded-full ${peerAway ? "bg-amber-500" : "bg-emerald-500"}`}
+            />
           </span>
 
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-[12.5px] text-muted-foreground md:inline">
-              with <span className="font-medium text-foreground">{remoteName}</span>
+              {waitingForPeer ? (
+                "waiting for the candidate"
+              ) : (
+                <>
+                  with <span className="font-medium text-foreground">{remoteName}</span>
+                  {peerAway && <span className="text-amber-600"> · reconnecting…</span>}
+                </>
+              )}
             </span>
             <Button variant="outline" size="sm" className="gap-1.5 text-destructive" onClick={() => void leaveRoom()}>
               <PhoneOff className="size-3.5" />
@@ -592,13 +956,35 @@ export function LiveWorkspace({
                       av.remoteStream ? "bg-black" : "dot-grid bg-muted/40"
                     }`}
                   >
-                    <CameraTile
-                      stream={av.remoteStream}
-                      muted={false}
-                      name={remoteName}
-                      presenting={av.remotePresenting}
-                      className="size-full"
-                    />
+                    {waitingForPeer ? (
+                      <div className="grid size-full place-items-center p-6 text-center">
+                        <div>
+                          <span className="mx-auto grid size-14 place-items-center rounded-full border border-dashed border-border text-muted-foreground">
+                            <Users className="size-6" />
+                          </span>
+                          <p className="mt-3 text-[14px] font-semibold">Waiting for the candidate</p>
+                          <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                            Share room code{" "}
+                            <button
+                              type="button"
+                              onClick={copyCode}
+                              className="font-mono font-semibold tracking-[0.12em] text-foreground underline-offset-2 hover:underline"
+                            >
+                              {code}
+                            </button>{" "}
+                            or the join link — they appear here the moment they join.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <CameraTile
+                        stream={av.remoteStream}
+                        muted={false}
+                        name={remoteName}
+                        presenting={av.remotePresenting}
+                        className="size-full"
+                      />
+                    )}
 
                     <div
                       className={`absolute bottom-3 right-3 w-[min(38%,180px)] overflow-hidden rounded-lg border shadow-sm ${
@@ -654,14 +1040,20 @@ export function LiveWorkspace({
                 <div className="p-3 sm:p-4">
                   <div className="mb-3 flex gap-2">
                     <div className="h-20 w-32 overflow-hidden rounded-lg border border-border">
-                      <CameraTile
-                        stream={av.remoteStream}
-                        muted={false}
-                        name={remoteName}
-                        size="sm"
-                        presenting={av.remotePresenting}
-                        className="size-full"
-                      />
+                      {waitingForPeer ? (
+                        <div className="grid size-full place-items-center px-2 text-center text-[10.5px] leading-snug text-muted-foreground">
+                          Waiting for the candidate
+                        </div>
+                      ) : (
+                        <CameraTile
+                          stream={av.remoteStream}
+                          muted={false}
+                          name={remoteName}
+                          size="sm"
+                          presenting={av.remotePresenting}
+                          className="size-full"
+                        />
+                      )}
                     </div>
                     <div className="h-20 w-32 overflow-hidden rounded-lg border border-border">
                       <CameraTile stream={av.localStream} muted name={side} self camOn={av.camOn} size="sm" className="size-full" />
@@ -744,20 +1136,15 @@ export function LiveWorkspace({
                         </div>
                       </>
                     ) : (
-                      <div className="relative h-[clamp(300px,44vh,520px)] w-full bg-muted/20">
-                        <LiveWhiteboard
-                          isHost={role === "interviewer"}
-                          strokes={strokes}
-                          onStroke={(s: StrokePayload) => {
-                            if (s.color === "CLEAR") {
-                              setStrokes([]);
-                              send("clear", {});
-                              return;
-                            }
-                            setStrokes((prev) => [...prev, s]);
-                            send("stroke", { stroke: s });
-                          }}
-                        />
+                      <div className="w-full bg-muted/20 p-2">
+                        <div className="h-[clamp(340px,48vh,560px)]">
+                          <LiveWhiteboard
+                            isHost={role === "interviewer"}
+                            elements={strokes}
+                            onOp={applyBoard}
+                            boardError={boardError}
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
@@ -841,14 +1228,26 @@ export function LiveWorkspace({
                   </Button>
                 )}
 
+                {role === "interviewer" && (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="ml-auto gap-1.5"
+                    onClick={() => void endInterview()}
+                  >
+                    <Flag className="size-3.5" />
+                    <span className="hidden sm:inline">End interview</span>
+                  </Button>
+                )}
                 <Button
-                  variant="destructive"
+                  variant="outline"
                   size="sm"
-                  className="ml-auto gap-1.5"
+                  className={role === "interviewer" ? "gap-1.5" : "ml-auto gap-1.5"}
                   onClick={() => void leaveRoom()}
+                  title="Leaves the room open — the code still works"
                 >
                   <PhoneOff className="size-3.5" />
-                  Leave room
+                  <span className="hidden sm:inline">Leave room</span>
                 </Button>
               </div>
             </div>
@@ -864,10 +1263,12 @@ export function LiveWorkspace({
                         ["questions", "Questions"],
                         ["notes", "Notes"],
                         ["score", "Score"],
+                        ["scratch", "Scratch"],
                         ["chat", "Chat"],
                       ] as const)
                     : ([
                         ["current", "Question"],
+                        ["scratch", "Scratch"],
                         ["chat", "Chat"],
                       ] as const)
                   ).map(([id, label]) => (
@@ -952,46 +1353,73 @@ export function LiveWorkspace({
                 )}
 
                 {role === "interviewer" && sideTab === "notes" && (
-                  <textarea
-                    placeholder="Private notes. The candidate can't see these."
-                    value={noteValue}
-                    onChange={(e) => {
-                      try {
-                        sessionStorage.setItem("live-notes-" + room?.code, e.target.value);
-                      } catch {
-                        // ignore
+                  <div className="flex min-h-0 flex-1 flex-col gap-2">
+                    <p className="mono-label !text-[8.5px] text-muted-foreground">
+                      Private · this browser only
+                    </p>
+                    <textarea
+                      placeholder="Private notes. The candidate can't see these."
+                      value={notes}
+                      onChange={(e) => saveNotes(e.target.value)}
+                      disabled={tabDisabled}
+                      className="min-h-56 w-full flex-1 resize-none rounded-xl border border-border bg-card p-3 text-[13px] leading-relaxed outline-none placeholder:text-muted-foreground focus:border-foreground/30"
+                    />
+                  </div>
+                )}
+
+                {sideTab === "scratch" && (
+                  <div className="flex min-h-0 flex-1 flex-col gap-2">
+                    <p className="mono-label !text-[8.5px] text-muted-foreground">
+                      Private scratch pad · never sent to the room
+                    </p>
+                    <textarea
+                      aria-label="Private scratch pad"
+                      placeholder={
+                        role === "interviewer"
+                          ? "Jot the answer you expect, follow-ups, red flags…"
+                          : "Think out loud here — your interviewer can't see this."
                       }
-                    }}
-                    disabled={tabDisabled}
-                    className="h-full min-h-56 w-full resize-none rounded-xl border border-border bg-card p-3 text-[13px] leading-relaxed outline-none placeholder:text-muted-foreground focus:border-foreground/30"
-                  />
+                      value={scratch}
+                      onChange={(e) => saveScratch(e.target.value)}
+                      disabled={tabDisabled}
+                      className="min-h-56 w-full flex-1 resize-none rounded-xl border border-dashed border-border bg-muted/20 p-3 text-[13px] leading-relaxed outline-none placeholder:text-muted-foreground focus:border-foreground/30"
+                    />
+                  </div>
                 )}
 
                 {role === "interviewer" && sideTab === "score" && (
                   <div className="grid gap-3">
-                    {["Communication", "Problem solving", "Code quality"].map((label) => (
-                      <div key={label} className="rounded-xl border border-border bg-card px-3 py-2.5">
-                        <p className="text-[12.5px] font-medium">{label}</p>
-                        <div className="mt-1 flex gap-0.5" data-label={label}>
-                          {Array.from({ length: 5 }, (_, i) => (
-                            <button
-                              key={i}
-                              aria-label={`${label} ${i + 1}`}
-                              onClick={(e) => {
-                                const row = e.currentTarget.parentElement;
-                                if (!row) return;
-                                [...row.querySelectorAll<HTMLButtonElement>(".star")].forEach(
-                                  (s, j) => s.classList.toggle("on", j <= i)
-                                );
-                              }}
-                              className="star text-[18px] leading-none text-border transition-colors hover:text-primary aria-pressed:text-primary [&.on]:text-primary"
-                            >
-                              ★
-                            </button>
-                          ))}
+                    <p className="mono-label !text-[8.5px] text-muted-foreground">
+                      Rubric · saved with the recap
+                    </p>
+                    {RUBRIC.map((label) => {
+                      const value = rubric[label] ?? 0;
+                      return (
+                        <div key={label} className="rounded-xl border border-border bg-card px-3 py-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[12.5px] font-medium">{label}</p>
+                            <span className="mono-label !text-[8.5px] text-muted-foreground">
+                              {value > 0 ? `${value}/5` : "—"}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex gap-0.5">
+                            {Array.from({ length: 5 }, (_, i) => (
+                              <button
+                                key={i}
+                                aria-label={`${label} ${i + 1}`}
+                                aria-pressed={value === i + 1}
+                                onClick={() => setScore(label, value === i + 1 ? 0 : i + 1)}
+                                className={`text-[18px] leading-none transition-colors ${
+                                  i < value ? "text-primary" : "text-border hover:text-primary/60"
+                                }`}
+                              >
+                                ★
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 
@@ -1013,23 +1441,65 @@ export function LiveWorkspace({
                   <div className="flex min-h-0 flex-1 flex-col">
                     <div className="flex-1 space-y-2 overflow-auto pb-3">
                       {log.length === 0 && (
-                        <p className="px-1 py-6 text-center text-[12px] text-muted-foreground">
-                          Messages here reach everyone in the room.
-                        </p>
-                      )}
-                      {log.map((m, i) => (
-                        <div
-                          key={i}
-                          className={`max-w-[88%] rounded-2xl px-3 py-2 text-[12.5px] leading-snug ${
-                            m.mine ? "ml-auto bg-primary/10" : "bg-muted"
-                          }`}
-                        >
-                          {!m.mine && (
-                            <p className="mono-label !text-[8.5px]">{m.sender}</p>
-                          )}
-                          {m.text}
+                        <div className="mx-auto mt-10 max-w-[220px] text-center">
+                          <span className="mx-auto grid size-10 place-items-center rounded-full bg-muted/60 text-muted-foreground">
+                            <MessageSquare className="size-4" />
+                          </span>
+                          <p className="mt-2.5 text-[12.5px] font-medium">No messages yet</p>
+                          <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
+                            Everything you send here reaches both sides of the room.
+                          </p>
                         </div>
-                      ))}
+                      )}
+                      {log.map((m, i) => {
+                        // a rehydrated line has no `mine` flag, only the sender id
+                        const mine = m.mine ?? (!!m.fromId && m.fromId === myId);
+                        const prev = log[i - 1];
+                        const grouped = !!prev && !!prev.mine === mine && prev.sender === m.sender;
+                        const initials = m.sender
+                          .split(/\s+/)
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((w) => w[0]?.toUpperCase())
+                          .join("");
+                        return (
+                          <div
+                            key={i}
+                            className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : "flex-row"}`}
+                          >
+                            <span
+                              aria-hidden
+                              className={`grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${
+                                mine
+                                  ? "bg-primary/15 text-primary"
+                                  : "bg-muted text-foreground/70"
+                              } ${grouped ? "invisible" : ""}`}
+                            >
+                              {initials || "?"}
+                            </span>
+                            <div
+                              className={`flex min-w-0 max-w-[80%] flex-col ${
+                                mine ? "items-end" : "items-start"
+                              }`}
+                            >
+                              {!grouped && (
+                                <p className="mono-label mb-1 px-1 !text-[8px]">
+                                  {mine ? "You" : m.sender}
+                                </p>
+                              )}
+                              <div
+                                className={`whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-[12.5px] leading-snug ${
+                                  mine
+                                    ? "rounded-br-md bg-primary text-primary-foreground"
+                                    : "rounded-bl-md border border-border bg-muted/60"
+                                }`}
+                              >
+                                {m.text}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                       <div ref={logEnd} />
                     </div>
                     <div className="flex items-center gap-2 border-t border-border pt-3">
@@ -1044,8 +1514,14 @@ export function LiveWorkspace({
                           const el = e.currentTarget;
                           const v = el.value.trim();
                           if (!v) return;
-                          send("chat", { text: v, name: side });
-                          setChat((prev) => [...prev, { sender: side, text: v }]);
+                          // the timestamp travels with the message: it is part of
+                          // the line's identity, so both tabs must agree on it
+                          const at = Date.now();
+                          send("chat", { text: v, name: side, at });
+                          setChat((prev) => [
+                            ...prev,
+                            { sender: side, text: v, mine: true, at, fromId: myId ?? "" },
+                          ]);
                           el.value = "";
                         }}
                       />
@@ -1056,8 +1532,12 @@ export function LiveWorkspace({
                           if (!el) return;
                           const v = el.value.trim();
                           if (!v) return;
-                          send("chat", { text: v, name: side });
-                          setChat((prev) => [...prev, { sender: side, text: v }]);
+                          const at = Date.now();
+                          send("chat", { text: v, name: side, at });
+                          setChat((prev) => [
+                            ...prev,
+                            { sender: side, text: v, mine: true, at, fromId: myId ?? "" },
+                          ]);
                           el.value = "";
                         }}
                         aria-label="Send message"

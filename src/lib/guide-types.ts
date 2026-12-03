@@ -1,32 +1,17 @@
 /** Shapes shared by the guide pages, the editor and the API. Keeping them in
  *  one module means the client never has to guess what the server returns. */
 
+import type { Exercise } from "@/data/course-types";
+
 /** A runnable sample that sits under a section's prose, like the code block a
  *  lesson hands to the playground. `language` is a playground key. */
 export type GuideCode = { language: string; source: string };
 
-/** A coding challenge a reader can run: the starter code plus visible tests. */
-export type GuideChallenge = {
-  type: "challenge";
-  prompt: string;
-  language: string;
-  starterCode: string;
-  tests: { input?: string; expected: string; label?: string }[];
-  hint?: string;
-};
-
-/** Practice at the end of a section. MCQ is graded in the browser; a challenge
- *  is graded by running the code, the same way lesson exercises are. */
-export type GuideQuestion =
-  | {
-      type: "mcq";
-      prompt: string;
-      options: string[];
-      /** index into `options` */
-      answer: number;
-      explanation?: string;
-    }
-  | GuideChallenge;
+/** Practice at the end of a section, in exactly the shape a lesson uses: an MCQ
+ *  graded in the browser, or a coding challenge whose tests run through
+ *  /api/runCode. Reusing `Exercise` is what lets the guide reader render with
+ *  the lesson component instead of a parallel set of cards. */
+export type GuideQuestion = Extract<Exercise, { type: "mcq" } | { type: "challenge" }>;
 
 export type GuideSection = {
   id: string;

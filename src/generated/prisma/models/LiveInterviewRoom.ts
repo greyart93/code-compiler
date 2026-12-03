@@ -44,6 +44,8 @@ export type LiveInterviewRoomMinAggregateOutputType = {
   cursor: number | null
   codeState: string | null
   codeLang: string | null
+  questionStartedAt: Date | null
+  questionKey: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -57,6 +59,8 @@ export type LiveInterviewRoomMaxAggregateOutputType = {
   cursor: number | null
   codeState: string | null
   codeLang: string | null
+  questionStartedAt: Date | null
+  questionKey: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -71,6 +75,8 @@ export type LiveInterviewRoomCountAggregateOutputType = {
   questions: number
   codeState: number
   codeLang: number
+  questionStartedAt: number
+  questionKey: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -94,6 +100,8 @@ export type LiveInterviewRoomMinAggregateInputType = {
   cursor?: true
   codeState?: true
   codeLang?: true
+  questionStartedAt?: true
+  questionKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -107,6 +115,8 @@ export type LiveInterviewRoomMaxAggregateInputType = {
   cursor?: true
   codeState?: true
   codeLang?: true
+  questionStartedAt?: true
+  questionKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -121,6 +131,8 @@ export type LiveInterviewRoomCountAggregateInputType = {
   questions?: true
   codeState?: true
   codeLang?: true
+  questionStartedAt?: true
+  questionKey?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -222,6 +234,8 @@ export type LiveInterviewRoomGroupByOutputType = {
   questions: runtime.JsonValue
   codeState: string | null
   codeLang: string | null
+  questionStartedAt: Date | null
+  questionKey: string | null
   createdAt: Date
   updatedAt: Date
   _count: LiveInterviewRoomCountAggregateOutputType | null
@@ -259,6 +273,8 @@ export type LiveInterviewRoomWhereInput = {
   questions?: Prisma.JsonFilter<"LiveInterviewRoom">
   codeState?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
   codeLang?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
+  questionStartedAt?: Prisma.DateTimeNullableFilter<"LiveInterviewRoom"> | Date | string | null
+  questionKey?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LiveInterviewRoom"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LiveInterviewRoom"> | Date | string
   interviewer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -276,6 +292,8 @@ export type LiveInterviewRoomOrderByWithRelationInput = {
   questions?: Prisma.SortOrder
   codeState?: Prisma.SortOrderInput | Prisma.SortOrder
   codeLang?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   interviewer?: Prisma.UserOrderByWithRelationInput
@@ -296,6 +314,8 @@ export type LiveInterviewRoomWhereUniqueInput = Prisma.AtLeast<{
   questions?: Prisma.JsonFilter<"LiveInterviewRoom">
   codeState?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
   codeLang?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
+  questionStartedAt?: Prisma.DateTimeNullableFilter<"LiveInterviewRoom"> | Date | string | null
+  questionKey?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LiveInterviewRoom"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LiveInterviewRoom"> | Date | string
   interviewer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -313,6 +333,8 @@ export type LiveInterviewRoomOrderByWithAggregationInput = {
   questions?: Prisma.SortOrder
   codeState?: Prisma.SortOrderInput | Prisma.SortOrder
   codeLang?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LiveInterviewRoomCountOrderByAggregateInput
@@ -335,6 +357,8 @@ export type LiveInterviewRoomScalarWhereWithAggregatesInput = {
   questions?: Prisma.JsonWithAggregatesFilter<"LiveInterviewRoom">
   codeState?: Prisma.StringNullableWithAggregatesFilter<"LiveInterviewRoom"> | string | null
   codeLang?: Prisma.StringNullableWithAggregatesFilter<"LiveInterviewRoom"> | string | null
+  questionStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LiveInterviewRoom"> | Date | string | null
+  questionKey?: Prisma.StringNullableWithAggregatesFilter<"LiveInterviewRoom"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LiveInterviewRoom"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LiveInterviewRoom"> | Date | string
 }
@@ -347,6 +371,8 @@ export type LiveInterviewRoomCreateInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   interviewer: Prisma.UserCreateNestedOneWithoutLiveInterviewsHostedInput
@@ -364,6 +390,8 @@ export type LiveInterviewRoomUncheckedCreateInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   signals?: Prisma.SignalUncheckedCreateNestedManyWithoutRoomInput
@@ -377,6 +405,8 @@ export type LiveInterviewRoomUpdateInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   interviewer?: Prisma.UserUpdateOneRequiredWithoutLiveInterviewsHostedNestedInput
@@ -394,6 +424,8 @@ export type LiveInterviewRoomUncheckedUpdateInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   signals?: Prisma.SignalUncheckedUpdateManyWithoutRoomNestedInput
@@ -409,6 +441,8 @@ export type LiveInterviewRoomCreateManyInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -421,6 +455,8 @@ export type LiveInterviewRoomUpdateManyMutationInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -435,6 +471,8 @@ export type LiveInterviewRoomUncheckedUpdateManyInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -459,6 +497,8 @@ export type LiveInterviewRoomCountOrderByAggregateInput = {
   questions?: Prisma.SortOrder
   codeState?: Prisma.SortOrder
   codeLang?: Prisma.SortOrder
+  questionStartedAt?: Prisma.SortOrder
+  questionKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -476,6 +516,8 @@ export type LiveInterviewRoomMaxOrderByAggregateInput = {
   cursor?: Prisma.SortOrder
   codeState?: Prisma.SortOrder
   codeLang?: Prisma.SortOrder
+  questionStartedAt?: Prisma.SortOrder
+  questionKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -489,6 +531,8 @@ export type LiveInterviewRoomMinOrderByAggregateInput = {
   cursor?: Prisma.SortOrder
   codeState?: Prisma.SortOrder
   codeLang?: Prisma.SortOrder
+  questionStartedAt?: Prisma.SortOrder
+  questionKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -608,6 +652,8 @@ export type LiveInterviewRoomCreateWithoutInterviewerInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   candidate?: Prisma.UserCreateNestedOneWithoutLiveInterviewsTakenInput
@@ -623,6 +669,8 @@ export type LiveInterviewRoomUncheckedCreateWithoutInterviewerInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   signals?: Prisma.SignalUncheckedCreateNestedManyWithoutRoomInput
@@ -646,6 +694,8 @@ export type LiveInterviewRoomCreateWithoutCandidateInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   interviewer: Prisma.UserCreateNestedOneWithoutLiveInterviewsHostedInput
@@ -661,6 +711,8 @@ export type LiveInterviewRoomUncheckedCreateWithoutCandidateInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   signals?: Prisma.SignalUncheckedCreateNestedManyWithoutRoomInput
@@ -705,6 +757,8 @@ export type LiveInterviewRoomScalarWhereInput = {
   questions?: Prisma.JsonFilter<"LiveInterviewRoom">
   codeState?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
   codeLang?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
+  questionStartedAt?: Prisma.DateTimeNullableFilter<"LiveInterviewRoom"> | Date | string | null
+  questionKey?: Prisma.StringNullableFilter<"LiveInterviewRoom"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LiveInterviewRoom"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LiveInterviewRoom"> | Date | string
 }
@@ -733,6 +787,8 @@ export type LiveInterviewRoomCreateWithoutSignalsInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   interviewer: Prisma.UserCreateNestedOneWithoutLiveInterviewsHostedInput
@@ -749,6 +805,8 @@ export type LiveInterviewRoomUncheckedCreateWithoutSignalsInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -777,6 +835,8 @@ export type LiveInterviewRoomUpdateWithoutSignalsInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   interviewer?: Prisma.UserUpdateOneRequiredWithoutLiveInterviewsHostedNestedInput
@@ -793,6 +853,8 @@ export type LiveInterviewRoomUncheckedUpdateWithoutSignalsInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -806,6 +868,8 @@ export type LiveInterviewRoomCreateManyInterviewerInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -819,6 +883,8 @@ export type LiveInterviewRoomCreateManyCandidateInput = {
   questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: string | null
   codeLang?: string | null
+  questionStartedAt?: Date | string | null
+  questionKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -831,6 +897,8 @@ export type LiveInterviewRoomUpdateWithoutInterviewerInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   candidate?: Prisma.UserUpdateOneWithoutLiveInterviewsTakenNestedInput
@@ -846,6 +914,8 @@ export type LiveInterviewRoomUncheckedUpdateWithoutInterviewerInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   signals?: Prisma.SignalUncheckedUpdateManyWithoutRoomNestedInput
@@ -860,6 +930,8 @@ export type LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -872,6 +944,8 @@ export type LiveInterviewRoomUpdateWithoutCandidateInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   interviewer?: Prisma.UserUpdateOneRequiredWithoutLiveInterviewsHostedNestedInput
@@ -887,6 +961,8 @@ export type LiveInterviewRoomUncheckedUpdateWithoutCandidateInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   signals?: Prisma.SignalUncheckedUpdateManyWithoutRoomNestedInput
@@ -901,6 +977,8 @@ export type LiveInterviewRoomUncheckedUpdateManyWithoutCandidateInput = {
   questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   codeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questionStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -946,6 +1024,8 @@ export type LiveInterviewRoomSelect<ExtArgs extends runtime.Types.Extensions.Int
   questions?: boolean
   codeState?: boolean
   codeLang?: boolean
+  questionStartedAt?: boolean
+  questionKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   interviewer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -964,6 +1044,8 @@ export type LiveInterviewRoomSelectCreateManyAndReturn<ExtArgs extends runtime.T
   questions?: boolean
   codeState?: boolean
   codeLang?: boolean
+  questionStartedAt?: boolean
+  questionKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   interviewer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -980,6 +1062,8 @@ export type LiveInterviewRoomSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   questions?: boolean
   codeState?: boolean
   codeLang?: boolean
+  questionStartedAt?: boolean
+  questionKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   interviewer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -996,11 +1080,13 @@ export type LiveInterviewRoomSelectScalar = {
   questions?: boolean
   codeState?: boolean
   codeLang?: boolean
+  questionStartedAt?: boolean
+  questionKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LiveInterviewRoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "interviewerId" | "candidateId" | "phase" | "cursor" | "questions" | "codeState" | "codeLang" | "createdAt" | "updatedAt", ExtArgs["result"]["liveInterviewRoom"]>
+export type LiveInterviewRoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "interviewerId" | "candidateId" | "phase" | "cursor" | "questions" | "codeState" | "codeLang" | "questionStartedAt" | "questionKey" | "createdAt" | "updatedAt", ExtArgs["result"]["liveInterviewRoom"]>
 export type LiveInterviewRoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   interviewer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidate?: boolean | Prisma.LiveInterviewRoom$candidateArgs<ExtArgs>
@@ -1033,6 +1119,14 @@ export type $LiveInterviewRoomPayload<ExtArgs extends runtime.Types.Extensions.I
     questions: runtime.JsonValue
     codeState: string | null
     codeLang: string | null
+    /**
+     * * when the current question's clock started — one deadline for both seats
+     */
+    questionStartedAt: Date | null
+    /**
+     * * `${phase}:${cursor}` the start belongs to, so a stale one is ignored
+     */
+    questionKey: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["liveInterviewRoom"]>
@@ -1470,6 +1564,8 @@ export interface LiveInterviewRoomFieldRefs {
   readonly questions: Prisma.FieldRef<"LiveInterviewRoom", 'Json'>
   readonly codeState: Prisma.FieldRef<"LiveInterviewRoom", 'String'>
   readonly codeLang: Prisma.FieldRef<"LiveInterviewRoom", 'String'>
+  readonly questionStartedAt: Prisma.FieldRef<"LiveInterviewRoom", 'DateTime'>
+  readonly questionKey: Prisma.FieldRef<"LiveInterviewRoom", 'String'>
   readonly createdAt: Prisma.FieldRef<"LiveInterviewRoom", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LiveInterviewRoom", 'DateTime'>
 }

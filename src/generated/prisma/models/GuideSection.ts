@@ -40,8 +40,6 @@ export type GuideSectionMinAggregateOutputType = {
   guideId: string | null
   title: string | null
   body: string | null
-  codeLang: string | null
-  code: string | null
   videoUrl: string | null
   position: number | null
 }
@@ -51,8 +49,6 @@ export type GuideSectionMaxAggregateOutputType = {
   guideId: string | null
   title: string | null
   body: string | null
-  codeLang: string | null
-  code: string | null
   videoUrl: string | null
   position: number | null
 }
@@ -62,7 +58,6 @@ export type GuideSectionCountAggregateOutputType = {
   guideId: number
   title: number
   body: number
-  codeLang: number
   code: number
   videoUrl: number
   exercises: number
@@ -84,8 +79,6 @@ export type GuideSectionMinAggregateInputType = {
   guideId?: true
   title?: true
   body?: true
-  codeLang?: true
-  code?: true
   videoUrl?: true
   position?: true
 }
@@ -95,8 +88,6 @@ export type GuideSectionMaxAggregateInputType = {
   guideId?: true
   title?: true
   body?: true
-  codeLang?: true
-  code?: true
   videoUrl?: true
   position?: true
 }
@@ -106,7 +97,6 @@ export type GuideSectionCountAggregateInputType = {
   guideId?: true
   title?: true
   body?: true
-  codeLang?: true
   code?: true
   videoUrl?: true
   exercises?: true
@@ -205,8 +195,7 @@ export type GuideSectionGroupByOutputType = {
   guideId: string
   title: string
   body: string
-  codeLang: string | null
-  code: string | null
+  code: runtime.JsonValue | null
   videoUrl: string | null
   exercises: runtime.JsonValue | null
   position: number
@@ -240,8 +229,7 @@ export type GuideSectionWhereInput = {
   guideId?: Prisma.StringFilter<"GuideSection"> | string
   title?: Prisma.StringFilter<"GuideSection"> | string
   body?: Prisma.StringFilter<"GuideSection"> | string
-  codeLang?: Prisma.StringNullableFilter<"GuideSection"> | string | null
-  code?: Prisma.StringNullableFilter<"GuideSection"> | string | null
+  code?: Prisma.JsonNullableFilter<"GuideSection">
   videoUrl?: Prisma.StringNullableFilter<"GuideSection"> | string | null
   exercises?: Prisma.JsonNullableFilter<"GuideSection">
   position?: Prisma.IntFilter<"GuideSection"> | number
@@ -253,7 +241,6 @@ export type GuideSectionOrderByWithRelationInput = {
   guideId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
-  codeLang?: Prisma.SortOrderInput | Prisma.SortOrder
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   exercises?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -269,8 +256,7 @@ export type GuideSectionWhereUniqueInput = Prisma.AtLeast<{
   guideId?: Prisma.StringFilter<"GuideSection"> | string
   title?: Prisma.StringFilter<"GuideSection"> | string
   body?: Prisma.StringFilter<"GuideSection"> | string
-  codeLang?: Prisma.StringNullableFilter<"GuideSection"> | string | null
-  code?: Prisma.StringNullableFilter<"GuideSection"> | string | null
+  code?: Prisma.JsonNullableFilter<"GuideSection">
   videoUrl?: Prisma.StringNullableFilter<"GuideSection"> | string | null
   exercises?: Prisma.JsonNullableFilter<"GuideSection">
   position?: Prisma.IntFilter<"GuideSection"> | number
@@ -282,7 +268,6 @@ export type GuideSectionOrderByWithAggregationInput = {
   guideId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
-  codeLang?: Prisma.SortOrderInput | Prisma.SortOrder
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   exercises?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -302,8 +287,7 @@ export type GuideSectionScalarWhereWithAggregatesInput = {
   guideId?: Prisma.StringWithAggregatesFilter<"GuideSection"> | string
   title?: Prisma.StringWithAggregatesFilter<"GuideSection"> | string
   body?: Prisma.StringWithAggregatesFilter<"GuideSection"> | string
-  codeLang?: Prisma.StringNullableWithAggregatesFilter<"GuideSection"> | string | null
-  code?: Prisma.StringNullableWithAggregatesFilter<"GuideSection"> | string | null
+  code?: Prisma.JsonNullableWithAggregatesFilter<"GuideSection">
   videoUrl?: Prisma.StringNullableWithAggregatesFilter<"GuideSection"> | string | null
   exercises?: Prisma.JsonNullableWithAggregatesFilter<"GuideSection">
   position?: Prisma.IntWithAggregatesFilter<"GuideSection"> | number
@@ -313,8 +297,7 @@ export type GuideSectionCreateInput = {
   id?: string
   title: string
   body: string
-  codeLang?: string | null
-  code?: string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position: number
@@ -326,8 +309,7 @@ export type GuideSectionUncheckedCreateInput = {
   guideId: string
   title: string
   body: string
-  codeLang?: string | null
-  code?: string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position: number
@@ -337,8 +319,7 @@ export type GuideSectionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
-  codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -350,8 +331,7 @@ export type GuideSectionUncheckedUpdateInput = {
   guideId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
-  codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -362,8 +342,7 @@ export type GuideSectionCreateManyInput = {
   guideId: string
   title: string
   body: string
-  codeLang?: string | null
-  code?: string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position: number
@@ -373,8 +352,7 @@ export type GuideSectionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
-  codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -385,8 +363,7 @@ export type GuideSectionUncheckedUpdateManyInput = {
   guideId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
-  codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -407,7 +384,6 @@ export type GuideSectionCountOrderByAggregateInput = {
   guideId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
-  codeLang?: Prisma.SortOrder
   code?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
   exercises?: Prisma.SortOrder
@@ -423,8 +399,6 @@ export type GuideSectionMaxOrderByAggregateInput = {
   guideId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
-  codeLang?: Prisma.SortOrder
-  code?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
   position?: Prisma.SortOrder
 }
@@ -434,8 +408,6 @@ export type GuideSectionMinOrderByAggregateInput = {
   guideId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   body?: Prisma.SortOrder
-  codeLang?: Prisma.SortOrder
-  code?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
   position?: Prisma.SortOrder
 }
@@ -490,8 +462,7 @@ export type GuideSectionCreateWithoutGuideInput = {
   id?: string
   title: string
   body: string
-  codeLang?: string | null
-  code?: string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position: number
@@ -501,8 +472,7 @@ export type GuideSectionUncheckedCreateWithoutGuideInput = {
   id?: string
   title: string
   body: string
-  codeLang?: string | null
-  code?: string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position: number
@@ -542,8 +512,7 @@ export type GuideSectionScalarWhereInput = {
   guideId?: Prisma.StringFilter<"GuideSection"> | string
   title?: Prisma.StringFilter<"GuideSection"> | string
   body?: Prisma.StringFilter<"GuideSection"> | string
-  codeLang?: Prisma.StringNullableFilter<"GuideSection"> | string | null
-  code?: Prisma.StringNullableFilter<"GuideSection"> | string | null
+  code?: Prisma.JsonNullableFilter<"GuideSection">
   videoUrl?: Prisma.StringNullableFilter<"GuideSection"> | string | null
   exercises?: Prisma.JsonNullableFilter<"GuideSection">
   position?: Prisma.IntFilter<"GuideSection"> | number
@@ -553,8 +522,7 @@ export type GuideSectionCreateManyGuideInput = {
   id?: string
   title: string
   body: string
-  codeLang?: string | null
-  code?: string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position: number
@@ -564,8 +532,7 @@ export type GuideSectionUpdateWithoutGuideInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
-  codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -575,8 +542,7 @@ export type GuideSectionUncheckedUpdateWithoutGuideInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
-  codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -586,8 +552,7 @@ export type GuideSectionUncheckedUpdateManyWithoutGuideInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
-  codeLang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exercises?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -600,7 +565,6 @@ export type GuideSectionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   guideId?: boolean
   title?: boolean
   body?: boolean
-  codeLang?: boolean
   code?: boolean
   videoUrl?: boolean
   exercises?: boolean
@@ -613,7 +577,6 @@ export type GuideSectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   guideId?: boolean
   title?: boolean
   body?: boolean
-  codeLang?: boolean
   code?: boolean
   videoUrl?: boolean
   exercises?: boolean
@@ -626,7 +589,6 @@ export type GuideSectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   guideId?: boolean
   title?: boolean
   body?: boolean
-  codeLang?: boolean
   code?: boolean
   videoUrl?: boolean
   exercises?: boolean
@@ -639,14 +601,13 @@ export type GuideSectionSelectScalar = {
   guideId?: boolean
   title?: boolean
   body?: boolean
-  codeLang?: boolean
   code?: boolean
   videoUrl?: boolean
   exercises?: boolean
   position?: boolean
 }
 
-export type GuideSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "guideId" | "title" | "body" | "codeLang" | "code" | "videoUrl" | "exercises" | "position", ExtArgs["result"]["guideSection"]>
+export type GuideSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "guideId" | "title" | "body" | "code" | "videoUrl" | "exercises" | "position", ExtArgs["result"]["guideSection"]>
 export type GuideSectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   guide?: boolean | Prisma.GuideDefaultArgs<ExtArgs>
 }
@@ -668,11 +629,11 @@ export type $GuideSectionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     title: string
     body: string
     /**
-     * * Optional runnable sample shown under the prose: the language key the
-     *    *  playground understands plus the source.
+     * * Optional runnable sample shown under the prose, stored as one JSON value
+     *    *  `{ language, source }`: the language key the playground understands and
+     *    *  the source only ever exist together, so they get one column, not two.
      */
-    codeLang: string | null
-    code: string | null
+    code: runtime.JsonValue | null
     /**
      * * Optional YouTube/Vimeo URL rendered as a 16:9 embed above the prose.
      */
@@ -1111,8 +1072,7 @@ export interface GuideSectionFieldRefs {
   readonly guideId: Prisma.FieldRef<"GuideSection", 'String'>
   readonly title: Prisma.FieldRef<"GuideSection", 'String'>
   readonly body: Prisma.FieldRef<"GuideSection", 'String'>
-  readonly codeLang: Prisma.FieldRef<"GuideSection", 'String'>
-  readonly code: Prisma.FieldRef<"GuideSection", 'String'>
+  readonly code: Prisma.FieldRef<"GuideSection", 'Json'>
   readonly videoUrl: Prisma.FieldRef<"GuideSection", 'String'>
   readonly exercises: Prisma.FieldRef<"GuideSection", 'Json'>
   readonly position: Prisma.FieldRef<"GuideSection", 'Int'>

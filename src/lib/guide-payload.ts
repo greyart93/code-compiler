@@ -6,7 +6,7 @@
  */
 
 import { sanitizeRichHtml } from "@/lib/sanitize";
-import { COURSES } from "@/data/courses";
+import { isCourseSlug } from "@/data/course-slugs";
 import {
   GUIDE_LIMITS,
   parseEmbed,
@@ -14,8 +14,6 @@ import {
   type GuideQuestion,
 } from "@/lib/guide-types";
 import { resolveLanguage } from "@/lib/language";
-
-const COURSE_SLUGS = new Set(COURSES.map((course) => course.slug));
 
 export type GuideSectionPayload = {
   title: string;
@@ -52,13 +50,13 @@ function parseQuestions(
   for (const [index, entry] of value.entries()) {
     const where = `${label}, question ${index + 1}`;
     const row = (entry ?? {}) as Record<string, unknown>;
-    const prompt = typeof row.prompt === "string" ? row.prompt.trim() : "";
-    if (!prompt) return { error: `${where} needs a prompt` };
-    if (prompt.length > GUIDE_LIMITS.questionPrompt) {
-      return { error: `${where}'s prompt is too long` };
-    }
 
     if (row.type === "mcq") {
+      const prompt = typeof row.prompt === "string" ? row.prompt.trim() : "";
+      if (!prompt) return { error: `${where} needs a prompt` };
+      if (prompt.length > GUIDE_LIMITS.questionPrompt) {
+        return { error: `${where}'s prompt is too long` };
+      }
       const options = Array.isArray(row.options)
         ? row.options.map((option) => (typeof option === "string" ? option.trim() : "")).filter(Boolean)
         : [];
@@ -82,6 +80,13 @@ function parseQuestions(
     }
 
     if (row.type === "challenge") {
+      // `problem` is the field name every lesson challenge already uses, so a
+      // guide challenge is literally the same object as a lesson one.
+      const problem = typeof row.problem === "string" ? row.problem.trim() : "";
+      if (!problem) return { error: `${where} needs a problem statement` };
+      if (problem.length > GUIDE_LIMITS.questionPrompt) {
+        return { error: `${where}'s problem is too long` };
+      }
       const language = resolveLanguage(typeof row.language === "string" ? row.language : "");
       if (!language) return { error: `${where} needs a language the playground can run` };
       const starterCode = typeof row.starterCode === "string" ? row.starterCode.slice(0, GUIDE_LIMITS.codeSource) : "";
@@ -103,7 +108,7 @@ function parseQuestions(
       const hint = typeof row.hint === "string" ? row.hint.trim() : "";
       questions.push({
         type: "challenge",
-        prompt,
+        problem,
         language,
         starterCode,
         tests,
@@ -141,7 +146,7 @@ export function parseGuidePayload(body: unknown): { data: GuidePayload } | { err
 
   // A guide can stand in for a course, so the slug has to be a real course.
   const courseSlug = typeof input.courseSlug === "string" ? input.courseSlug.trim() : "";
-  if (courseSlug && !COURSE_SLUGS.has(courseSlug)) {
+  if (courseSlug && !isCourseSlug(courseSlug)) {
     return { error: "That course does not exist" };
   }
 

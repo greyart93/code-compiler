@@ -44,7 +44,7 @@ export function GuideSectionExtras({
       ...questions,
       {
         type: "challenge",
-        prompt: "",
+        problem: "",
         language: "javascript",
         starterCode: "",
         tests: [{ input: "", expected: "", label: "" }],
@@ -153,9 +153,18 @@ export function GuideSectionExtras({
               </button>
             </div>
 
+            {/* mcq has a `prompt`; a challenge has `problem`, the same field a
+                lesson challenge uses (this is one shared `Exercise` now). */}
             <input
-              value={question.prompt}
-              onChange={(event) => patchQuestion(index, { ...question, prompt: event.target.value })}
+              value={question.type === "mcq" ? question.prompt : question.problem}
+              onChange={(event) =>
+                patchQuestion(
+                  index,
+                  question.type === "mcq"
+                    ? { ...question, prompt: event.target.value }
+                    : { ...question, problem: event.target.value }
+                )
+              }
               maxLength={GUIDE_LIMITS.questionPrompt}
               placeholder={
                 question.type === "mcq" ? "What does this snippet print?" : "Write a function that…"

@@ -10,6 +10,7 @@ import {
   ArrowUpRight,
   Check,
   Clock,
+  ExternalLink,
   Loader2,
   Play,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import { LessonAi } from "@/components/lesson-ai";
 import { VideoPlayer } from "@/components/video-player";
 import { COURSES, type Exercise } from "@/data/courses";
 import { isRunnableSnippet, resolveLanguage } from "@/lib/language";
+import { colabHref } from "@/lib/colab";
 import { toast } from "@/components/ui/toaster";
 import { readProgress, saveLessonProgress } from "@/lib/course-progress";
 import {
@@ -64,6 +66,8 @@ export default function LessonPage() {
   const [minutes, setMinutes] = useState(0);
   const [lessonVideo, setLessonVideo] = useState<string | null>(null);
   const [visualizer, setVisualizer] = useState<string | null>(null);
+  // resolved Colab URL for this lesson, when it ships a notebook
+  const [colabUrl, setColabUrl] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
@@ -90,6 +94,7 @@ export default function LessonPage() {
       setMinutes(l.minutes);
       setLessonVideo(l.videoUrl ?? null);
       setVisualizer(l.visualizer ?? null);
+      setColabUrl(colabHref(l.colab));
       setLessonMd(l.md);
       setExercises(l.exercises?.length ? l.exercises : l.exercise ? [l.exercise] : []);
       const restored = readSolvedExercises(slug, lessonId as string);
@@ -283,6 +288,17 @@ export default function LessonPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {/* Colab refuses framing, so the notebook opens in its own tab */}
+                {colabUrl && (
+                  <a
+                    href={colabUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline"
+                  >
+                    <ExternalLink className="size-3.5" /> Open in Colab
+                  </a>
+                )}
                 {playgroundHref && (
                   <Link href={playgroundHref} className="btn btn-outline">
                     <Play className="size-3.5" /> Run code

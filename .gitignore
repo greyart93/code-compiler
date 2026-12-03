@@ -95,3 +95,6 @@ opencode.json
 !.dev.vars.example
 /.open-next/
 /.wrangler/
+
+# local database backups / restore drills
+/backups

@@ -25,7 +25,7 @@ const fullBody = {
         },
         {
           type: "challenge",
-          prompt: "Print the sum of the numbers.",
+          problem: "Print the sum of the numbers.",
           language: "javascript",
           starterCode: "const nums = [1, 2, 3];\n// print the sum\n",
           tests: [{ input: "1 2 3", expected: "6", label: "1 2 3 → 6" }],
@@ -80,7 +80,7 @@ describe("parseGuidePayload — the fields a guide adds on top of prose", () => 
             },
             {
               type: "challenge",
-              prompt: "Print the sum of the numbers.",
+              problem: "Print the sum of the numbers.",
               language: "javascript",
               starterCode: "const nums = [1, 2, 3];\n// print the sum\n",
               tests: [{ input: "1 2 3", expected: "6", label: "1 2 3 → 6" }],
@@ -219,7 +219,7 @@ describe("parseGuidePayload — MCQ validation", () => {
 describe("parseGuidePayload — coding challenge validation", () => {
   const challenge = {
     type: "challenge",
-    prompt: "Print 6",
+    problem: "Print 6",
     language: "javascript",
     starterCode: "// here",
     tests: [{ input: "", expected: "6" }],
@@ -249,6 +249,12 @@ describe("parseGuidePayload — coding challenge validation", () => {
     );
     expect(error(withQuestions([{ ...challenge, tests: "6" }]))).toBe(
       "Section 1, question 1 needs at least one test case"
+    );
+  });
+
+  it("refuses a challenge with no problem statement", () => {
+    expect(error(withQuestions([{ ...challenge, problem: "  " }]))).toBe(
+      "Section 1, question 1 needs a problem statement"
     );
   });
 

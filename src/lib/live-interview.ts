@@ -6,6 +6,8 @@ export type RoomQuestion = {
   kind: "intro" | "theory" | "code" | "open";
   q: string;
   snippetId?: string;
+  /** how long this question is meant to take, in minutes (drives the room timer) */
+  minutes?: number;
 };
 
 export const PHASES = ["lobby", "intro", "theory", "coding", "open", "done"] as const;

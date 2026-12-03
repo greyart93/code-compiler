@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
+import { SnippetLink } from "@/components/snippet-link";
+import { BlogPostLink } from "@/components/blog-post-link";
+import { getJson, peek } from "@/lib/api-cache";
+import { languageLabel } from "@/lib/language";
 
 /**
  * The redesigned landing page (editorial workshop).
@@ -374,19 +378,171 @@ function KeyFeatures() {
   );
 }
 
-/** ── showcase content (static, no navigation) ────────────────────────── */
+/** ── showcase: the newest real snippets and tutorials ────────────────────
+ *
+ * These two tabs used to be hand-written fixtures (`fib.py`, `main.cpp`,
+ * "Arrays in JavaScript — chapter 3") that existed nowhere on the site. They
+ * now read the same endpoints the explore and blog pages read, so a card is a
+ * real snippet or essay and its link opens the real thing.
+ */
 
-const SHOWCASE_SNIPPETS: Array<{ title: string; lang: string; code: string }> = [
-  { title: "fib.py", lang: "python", code: "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        print(a)\n        a, b = b, a + b" },
-  { title: "main.cpp", lang: "C++", code: 'int main() {\n  std::cout << "Hello, C++" << std::endl;\n  return 0;\n}' },
-  { title: "server.js", lang: "javascript", code: 'const run = (n) => [...Array(n)].map((_, i) => i > 1);\nconsole.log("ready");\nrun(4);' },
-];
+/** The public-snippet list — the same URL /explore uses. */
+const SNIPPET_URL = "/api/snippets?explore=1&sort=new";
+const TUTORIAL_URL = "/api/tutorials";
 
-const SHOWCASE_TUTORIALS: Array<{ title: string; meta: string; excerpt: string }> = [
-  { title: "Arrays in JavaScript — chapter 3", meta: "JavaScript · Learn course", excerpt: "map, filter, reduce and friends, with runnable examples for each." },
-  { title: "Objects in JavaScript — chapter 3", meta: "JavaScript · Learn course", excerpt: "Destructuring, spread and the always-surprising `this`." },
-  { title: "Your first Python script", meta: "Python · Quick start", excerpt: "From print() to writing a small utility in twenty minutes." },
-];
+/** Cards the landing page borrows from each list. */
+const SHOWCASE_LIMIT = 3;
+
+/** Preview lines in a snippet card, so a long file cannot stretch the grid. */
+const PREVIEW_LINES = 7;
+
+type HomeSnippet = {
+  id: string;
+  title: string;
+  language: string;
+  code: string;
+  user: { username: string; name: string | null };
+  _count: { likes: number; comments: number };
+};
+
+type HomeTutorial = {
+  id: string;
+  title: string;
+  language: string | null;
+  createdAt: string;
+  excerpt: string;
+  minutes: number;
+  user: { username: string; name: string | null };
+};
+
+const cardCls =
+  "block rounded-2xl border bg-[var(--home-surface)] p-4 transition-colors hover:border-[var(--home-border-2)]";
+
+function ShowcaseSkeleton() {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" aria-hidden>
+      {Array.from({ length: SHOWCASE_LIMIT }, (_, i) => (
+        <div
+          key={i}
+          className="h-[164px] animate-pulse rounded-2xl border"
+          style={{ borderColor: BORDER, background: SURFACE }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ShowcaseEmpty({ text, href, cta }: { text: string; href: string; cta: string }) {
+  return (
+    <div className="rounded-2xl border p-6 text-center" style={{ borderColor: BORDER, background: SURFACE }}>
+      <p className="text-[15px]" style={{ color: TEXT_2 }}>
+        {text}
+      </p>
+      <Link href={href} className="group mt-3 inline-flex items-center gap-2 text-[15px] font-medium" style={{ color: ACCENT }}>
+        {cta}
+        <ArrowIcon size={15} />
+      </Link>
+    </div>
+  );
+}
+
+function ShowcaseSnippets() {
+  const [snippets, setSnippets] = useState<HomeSnippet[] | null>(
+    () => peek<{ snippets: HomeSnippet[] }>(SNIPPET_URL)?.snippets ?? null
+  );
+
+  useEffect(() => {
+    let live = true;
+    getJson<{ snippets: HomeSnippet[] }>(SNIPPET_URL)
+      .then((d) => live && setSnippets(d.snippets ?? []))
+      .catch(() => live && setSnippets((prev) => prev ?? []));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (snippets === null) return <ShowcaseSkeleton />;
+  if (snippets.length === 0)
+    return <ShowcaseEmpty text="No public snippets yet — be the first to share one." href="/playground" cta="Open the Playground" />;
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {snippets.slice(0, SHOWCASE_LIMIT).map((s) => (
+        <SnippetLink key={s.id} id={s.id} className={cardCls} ariaLabel={`Open ${s.title} in the Playground`}>
+          <div className="flex items-center justify-between gap-3">
+            <span className="truncate" style={{ ...mono, fontSize: 13, color: INK }}>
+              {s.title || "Untitled"}
+            </span>
+            <span
+              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+              style={{ background: "var(--home-accent-badge)", color: ACCENT }}
+            >
+              {languageLabel(s.language)}
+            </span>
+          </div>
+          <pre
+            className="mt-3 overflow-hidden rounded-lg p-3 text-[12px] leading-relaxed"
+            style={{ ...mono, background: "#0F1013", color: "#D6D7DE" }}
+          >
+            {s.code.split("\n").slice(0, PREVIEW_LINES).join("\n")}
+          </pre>
+          <div className="mt-2.5 flex items-center justify-between gap-3 text-[12px]" style={{ color: TEXT_3 }}>
+            <span className="truncate">@{s.user.username}</span>
+            <span className="shrink-0">
+              {s._count.likes} likes · {s._count.comments} comments
+            </span>
+          </div>
+        </SnippetLink>
+      ))}
+    </div>
+  );
+}
+
+function ShowcaseTutorials() {
+  const [tutorials, setTutorials] = useState<HomeTutorial[] | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    getJson<{ tutorials: HomeTutorial[] }>(TUTORIAL_URL)
+      .then((d) => live && setTutorials(d.tutorials ?? []))
+      .catch(() => live && setTutorials((prev) => prev ?? []));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (tutorials === null) return <ShowcaseSkeleton />;
+  if (tutorials.length === 0)
+    return <ShowcaseEmpty text="No tutorials published yet — the first one is yours to write." href="/blog/new" cta="Write a tutorial" />;
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {tutorials.slice(0, SHOWCASE_LIMIT).map((t) => (
+        <BlogPostLink key={t.id} postId={t.id} href={`/blog/${t.id}`} className={cardCls}>
+          <div className="text-[11px]" style={{ ...mono, color: ACCENT }}>
+            {languageLabel(t.language ?? "general")} · {t.minutes} min read
+          </div>
+          <div className="mt-1 text-[16px] font-semibold" style={{ color: INK }}>
+            {t.title}
+          </div>
+          <p className="mt-1.5 line-clamp-3 text-[14px]" style={{ color: TEXT_3 }}>
+            {t.excerpt}
+          </p>
+          <div className="mt-3 flex items-center justify-between gap-3 text-[12px]" style={{ color: TEXT_4 }}>
+            <span className="truncate">@{t.user.username}</span>
+            <span className="shrink-0">
+              {new Date(t.createdAt).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
+            </span>
+          </div>
+        </BlogPostLink>
+      ))}
+    </div>
+  );
+}
 
 function Showcase() {
   const [tab, setTab] = useState<"playground" | "snippets" | "tutorials">("playground");
@@ -411,36 +567,22 @@ function Showcase() {
       <p className="mt-8 text-[19px]" style={{ lineHeight: 1.75, color: TEXT_2 }}>
         {tab === "playground"
           ? "Pick a language, write your code and run it. Your program is compiled and executed in the cloud, right from your browser, with nothing to install. Save what you write to your profile, share it, or learn from tutorials written by the community."
-          : "A quick look at what the community shares. Sign in to open anything in the Playground — these cards are just a showcase."}
+          : "The newest snippets and tutorials on CodeVit, loaded from the site itself — open any card for the real thing."}
       </p>
 
       <div className="mt-9">
         {tab === "playground" && <PlaygroundShowcase />}
-        {tab === "snippets" && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {SHOWCASE_SNIPPETS.map((s) => (
-              <div key={s.title} className="rounded-2xl border bg-[var(--home-surface)] p-4" style={{ borderColor: BORDER }}>
-                <div className="flex items-center justify-between">
-                  <span style={{ ...mono, fontSize: 13, color: INK }}>{s.title}</span>
-                  <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: "var(--home-accent-badge)", color: ACCENT }}>{s.lang}</span>
-                </div>
-                <pre className="mt-3 overflow-x-auto rounded-lg p-3 text-[12px] leading-relaxed" style={{ ...mono, background: "#0F1013", color: "#D6D7DE" }}>
-                  {s.code}
-                </pre>
-              </div>
-            ))}
-          </div>
-        )}
-        {tab === "tutorials" && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {SHOWCASE_TUTORIALS.map((t) => (
-              <div key={t.title} className="rounded-2xl border bg-[var(--home-surface)] p-5" style={{ borderColor: BORDER }}>
-                <div className="text-[11px]" style={{ ...mono, color: ACCENT }}>{t.meta}</div>
-                <div className="mt-1 text-[16px] font-semibold" style={{ color: INK }}>{t.title}</div>
-                <p className="mt-1.5 text-[14px]" style={{ color: TEXT_3 }}>{t.excerpt}</p>
-              </div>
-            ))}
-          </div>
+        {tab === "snippets" && <ShowcaseSnippets />}
+        {tab === "tutorials" && <ShowcaseTutorials />}
+        {tab !== "playground" && (
+          <Link
+            href={tab === "snippets" ? "/explore" : "/blog"}
+            className="group mt-5 inline-flex items-center gap-2 text-[15px] font-medium"
+            style={{ color: ACCENT }}
+          >
+            {tab === "snippets" ? "Browse all snippets" : "Read all tutorials"}
+            <ArrowIcon size={15} />
+          </Link>
         )}
       </div>
     </div>

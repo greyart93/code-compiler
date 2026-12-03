@@ -2807,7 +2807,6 @@ export const GuideSectionScalarFieldEnum = {
   guideId: 'guideId',
   title: 'title',
   body: 'body',
-  codeLang: 'codeLang',
   code: 'code',
   videoUrl: 'videoUrl',
   exercises: 'exercises',
@@ -2864,6 +2863,8 @@ export const LiveInterviewRoomScalarFieldEnum = {
   questions: 'questions',
   codeState: 'codeState',
   codeLang: 'codeLang',
+  questionStartedAt: 'questionStartedAt',
+  questionKey: 'questionKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

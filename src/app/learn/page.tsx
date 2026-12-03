@@ -39,6 +39,14 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
   bash: "Tooling",
   github: "Tooling",
   dsa: "Foundations",
+  numpy: "Machine Learning",
+  pandas: "Machine Learning",
+  matplotlib: "Machine Learning",
+  "scikit-learn": "Machine Learning",
+  pytorch: "Machine Learning",
+  tensorflow: "Machine Learning",
+  xgboost: "Machine Learning",
+  transformers: "Machine Learning",
 };
 
 const CATEGORY_TONE: Record<string, string> = {
@@ -48,11 +56,13 @@ const CATEGORY_TONE: Record<string, string> = {
   Systems: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
   Tooling: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
   Foundations: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+  "Machine Learning": "bg-fuchsia-500/12 text-fuchsia-600 dark:text-fuchsia-400",
 };
 
 const CATEGORIES = [
   "All",
   "Foundations",
+  "Machine Learning",
   "Frontend",
   "Languages",
   "Data",

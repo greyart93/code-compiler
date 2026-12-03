@@ -19,6 +19,7 @@ import { SiteHeader } from "@/components/site-header";
 import { COURSES, type LessonData, type SectionMeta } from "@/data/courses";
 import { QUIZZES } from "@/data/quiz";
 import { readProgress, saveLessonProgress } from "@/lib/course-progress";
+import { readCourseVersion, saveCourseVersion } from "@/lib/course-version";
 import { Ring } from "@/components/ui/data-viz";
 import { cn } from "@/lib/utils";
 import type { GuideSummary } from "@/lib/guide-types";
@@ -34,6 +35,10 @@ export default function CoursePage() {
   // Guides that declare themselves a version of this track. A failure just
   // hides the row: the CodeVit syllabus is always the default path.
   const [versions, setVersions] = useState<GuideSummary[]>([]);
+  // The guide slug the learner picked as their path for this track, or null for
+  // the CodeVit syllabus. Restored from this browser and kept in step with the
+  // version list so a deleted guide cannot leave the CTA pointing at a 404.
+  const [version, setVersion] = useState<string | null>(null);
 
   useEffect(() => {
     if (!course) return;
@@ -43,6 +48,7 @@ export default function CoursePage() {
       if (sections[0]) setOpen({ [sections[0].id]: true });
     });
     setDone(readProgress(slug));
+    setVersion(readCourseVersion(slug));
   }, [course, slug]);
 
   useEffect(() => {
@@ -51,7 +57,15 @@ export default function CoursePage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { guides: GuideSummary[] } | null) => {
         if (!live || !data) return;
-        setVersions((data.guides ?? []).filter((guide) => guide.courseSlug === slug));
+        const matching = (data.guides ?? []).filter((guide) => guide.courseSlug === slug);
+        setVersions(matching);
+        // A saved path can disappear — the guide was deleted, or it is no
+        // longer offered for this track. Fall back to the syllabus.
+        const saved = readCourseVersion(slug);
+        if (saved && !matching.some((guide) => guide.slug === saved)) {
+          saveCourseVersion(slug, null);
+          setVersion(null);
+        }
       })
       .catch(() => {
         /* offline: the default syllabus still works */
@@ -87,6 +101,24 @@ export default function CoursePage() {
   const completed = allLessonIds.filter((id) => done[id]).length;
   const pct = allLessonIds.length ? Math.round((completed / allLessonIds.length) * 100) : 0;
   const nextLessonId = allLessonIds.find((id) => !done[id]) ?? allLessonIds[0];
+
+  // The chosen version, if it still exists, is what "continue" means now.
+  const selectedVersion = version ? (versions.find((v) => v.slug === version) ?? null) : null;
+  const versionName = selectedVersion
+    ? selectedVersion.builtIn
+      ? "CodeVit's version"
+      : `${selectedVersion.author?.name ?? selectedVersion.author?.username ?? "a community writer"}'s version`
+    : null;
+  const continueHref = selectedVersion
+    ? `/guide/${selectedVersion.slug}`
+    : nextLessonId
+      ? `/learn/${slug}/${nextLessonId}`
+      : null;
+
+  const chooseVersion = (next: string | null) => {
+    setVersion(next);
+    saveCourseVersion(slug, next);
+  };
 
   const toggleDone = (lessonId: string) => {
     setDone((prev) => saveLessonProgress(slug, lessonId, !prev[lessonId], allLessonIds));
@@ -126,9 +158,14 @@ export default function CoursePage() {
               {course.description}
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              {nextLessonId && (
-                <Link href={`/learn/${slug}/${nextLessonId}`} className="btn btn-ink">
-                  {completed > 0 ? "Continue" : "Start course"} <ArrowRight className="size-4" />
+              {continueHref && (
+                <Link href={continueHref} className="btn btn-ink">
+                  {versionName
+                    ? `Continue in ${versionName}`
+                    : completed > 0
+                      ? "Continue"
+                      : "Start course"}{" "}
+                  <ArrowRight className="size-4" />
                 </Link>
               )}
               {canRunCourse ? (
@@ -149,6 +186,19 @@ export default function CoursePage() {
                 )
               )}
             </div>
+            {selectedVersion && (
+              <p className="mt-3 text-[12px] text-muted-foreground">
+                Your current path:{" "}
+                <span className="font-medium text-foreground">{versionName}</span> ·{" "}
+                <button
+                  type="button"
+                  onClick={() => chooseVersion(null)}
+                  className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
+                >
+                  switch to the CodeVit syllabus
+                </button>
+              </p>
+            )}
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-5">
@@ -187,40 +237,81 @@ export default function CoursePage() {
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <div className="rounded-xl border border-primary/40 bg-primary/[0.06] p-3">
+              <button
+                type="button"
+                onClick={() => chooseVersion(null)}
+                aria-pressed={!selectedVersion}
+                className={cn(
+                  "rounded-xl border p-3 text-left transition-colors",
+                  !selectedVersion
+                    ? "border-primary/40 bg-primary/[0.06]"
+                    : "border-border hover:border-primary/40 hover:bg-muted/40"
+                )}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[13px] font-semibold">CodeVit · default</p>
-                  <span className="mono-label !text-[8.5px] text-primary">current</span>
+                  {!selectedVersion && (
+                    <span className="mono-label !text-[8.5px] text-primary">current</span>
+                  )}
                 </div>
                 <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
                   {allLessonIds.length || "—"} lessons across {sections?.length ?? "—"} sections,
                   written and kept current by CodeVit.
                 </p>
-              </div>
+              </button>
 
-              {versions.map((version) => (
-                <Link
-                  key={version.slug}
-                  href={`/guide/${version.slug}`}
-                  className="group rounded-xl border border-border p-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="min-w-0 truncate text-[13px] font-semibold group-hover:text-primary">
-                      {version.builtIn
-                        ? "CodeVit"
-                        : (version.author?.name ?? version.author?.username ?? "Community")}{" "}
-                      · version
+              {versions.map((candidate) => {
+                const current = selectedVersion?.slug === candidate.slug;
+                return (
+                  <div
+                    key={candidate.slug}
+                    className={cn(
+                      "rounded-xl border p-3 transition-colors",
+                      current
+                        ? "border-primary/40 bg-primary/[0.06]"
+                        : "border-border hover:border-primary/40 hover:bg-muted/40"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="min-w-0 truncate text-[13px] font-semibold">
+                        {candidate.builtIn
+                          ? "CodeVit"
+                          : (candidate.author?.name ?? candidate.author?.username ?? "Community")}{" "}
+                        · version
+                      </p>
+                      {current && (
+                        <span className="mono-label shrink-0 !text-[8.5px] text-primary">
+                          current
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground">
+                      {candidate.summary ?? candidate.title}
                     </p>
-                    <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <p className="mono-label !text-[8.5px]">
+                        {candidate.sectionCount} sections · {candidate.minutes} min
+                      </p>
+                      {current ? (
+                        <Link
+                          href={`/guide/${candidate.slug}`}
+                          className="inline-flex items-center gap-1 text-[11.5px] font-medium text-primary underline-offset-2 hover:underline"
+                        >
+                          Open <ArrowUpRight className="size-3" />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => chooseVersion(candidate.slug)}
+                          className="text-[11.5px] font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+                        >
+                          Use this version
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground">
-                    {version.summary ?? version.title}
-                  </p>
-                  <p className="mono-label mt-1.5 !text-[8.5px]">
-                    {version.sectionCount} sections · {version.minutes} min
-                  </p>
-                </Link>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -400,10 +491,11 @@ export default function CoursePage() {
                   </Link>
                 ) : (
                   <Link
-                    href={nextLessonId ? `/learn/${slug}/${nextLessonId}` : `/learn/${slug}`}
+                    href={continueHref ?? `/learn/${slug}`}
                     className="flex items-center justify-between rounded-xl bg-white/10 px-3.5 py-2.5 text-[12.5px] font-medium transition-colors hover:bg-white/15"
                   >
-                    Continue the track <ArrowUpRight className="size-3.5" />
+                    {versionName ? "Continue your path" : "Continue the track"}{" "}
+                    <ArrowUpRight className="size-3.5" />
                   </Link>
                 )}
                 {canRunCourse ? (

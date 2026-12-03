@@ -58,7 +58,18 @@ async function runQuery(query: string): Promise<QueryOutcome> {
   };
 }
 
-export async function runSqlProblem(problem: SqlProblem, query: string): Promise<SqlRunResult> {
+/**
+ * Grade `query` against a reference query on the same seeded database.
+ *
+ * Both the practice page and the course's SQL exercises call this, so a
+ * different-but-correct query passes and there is one definition of "matches".
+ */
+export async function gradeSql(
+  solution: string,
+  query: string,
+  /** false when the question asks for a set and row order should not matter */
+  ordered = true
+): Promise<SqlRunResult> {
   const empty: SqlRunResult = {
     pass: false,
     error: null,
@@ -75,16 +86,16 @@ export async function runSqlProblem(problem: SqlProblem, query: string): Promise
   // Sequential on purpose: runLocalSql reseeds one shared PGlite instance, so two
   // concurrent runs would race on CREATE TABLE.
   const got = await runQuery(query);
-  const want = await runQuery(problem.solution);
+  const want = await runQuery(solution);
 
   if (!want.ok) {
     // A broken reference query is our bug, not the learner's.
     return { ...empty, error: `Reference query failed: ${want.error}` };
   }
 
-  const wantRows = problem.ordered === false
-    ? [...want.rows].sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")))
-    : want.rows;
+  const wantRows = ordered
+    ? want.rows
+    : [...want.rows].sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")));
 
   if (!got.ok) {
     return {
@@ -95,9 +106,9 @@ export async function runSqlProblem(problem: SqlProblem, query: string): Promise
     };
   }
 
-  const gotRows = problem.ordered === false
-    ? [...got.rows].sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")))
-    : got.rows;
+  const gotRows = ordered
+    ? got.rows
+    : [...got.rows].sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")));
 
   const pass =
     gotRows.length === wantRows.length &&
@@ -112,4 +123,9 @@ export async function runSqlProblem(problem: SqlProblem, query: string): Promise
     wantColumns: want.columns,
     noRows: got.rows.length === 0 && wantRows.length > 0,
   };
+}
+
+/** The practice-library entry point: same grader, problem-shaped arguments. */
+export async function runSqlProblem(problem: SqlProblem, query: string): Promise<SqlRunResult> {
+  return gradeSql(problem.solution, query, problem.ordered !== false);
 }

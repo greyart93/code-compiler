@@ -220,7 +220,11 @@ export function GuideEditor({
           // an empty sample or a half-written question is dropped, not saved
           code: section.code && section.code.source.trim() ? section.code : null,
           videoUrl: section.videoUrl && section.videoUrl.trim() ? section.videoUrl.trim() : null,
-          questions: section.questions.filter((question) => question.prompt.trim()),
+          // a half-written question is dropped, not saved: MCQs have `prompt`,
+          // challenges the `problem` a lesson challenge uses
+          questions: section.questions.filter((question) =>
+            question.type === "mcq" ? question.prompt.trim() : question.problem.trim()
+          ),
         }))
         .filter(
           (section) =>

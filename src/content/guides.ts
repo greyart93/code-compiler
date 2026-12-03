@@ -769,7 +769,7 @@ export default function App() {
         },
         {
           type: "challenge",
-          prompt:
+          problem:
             "A counter's state starts at `start` and receives `clicks` updater calls. Read both numbers (one per line) and print the final count.",
           language: "javascript",
           starterCode: `const [start, clicks] = require("fs")

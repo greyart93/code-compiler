@@ -22,7 +22,7 @@ const secret = new TextEncoder().encode(process.env.AUTH_SECRET ?? "dev-secret-c
 const CODE = 'function greet(name) {\n  return `Hello, ${name}`;\n}\n\ngreet("Saud");';
 const CHALLENGE = {
   type: "challenge",
-  prompt: "Print the sum of 1, 2 and 3.",
+  problem: "Print the sum of 1, 2 and 3.",
   language: "javascript",
   starterCode: "const nums = [1, 2, 3];\n// print the sum\n",
   tests: [

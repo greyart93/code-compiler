@@ -44,7 +44,14 @@ type Snippet = {
   updatedAt: string;
 };
 
-type Note = { id: string; title: string; body: string; updatedAt: string };
+type Note = {
+  id: string;
+  title: string;
+  body: string;
+  updatedAt: string;
+  /** the lesson the note was written in; null for a note without one */
+  source: { href: string; courseTitle: string; lessonTitle: string | null } | null;
+};
 
 /** True when the previous dashboard payload is still in memory */
 function cachedDashboard() {
@@ -1068,6 +1075,23 @@ export default function Dashboard() {
                         <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">
                           {n.body}
                         </p>
+                        {n.source && (
+                          <Link
+                            href={n.source.href}
+                            className="mt-2 inline-flex max-w-full items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            <ArrowUpRight className="size-3 shrink-0" />
+                            <span className="truncate">
+                              {n.source.lessonTitle ?? n.source.courseTitle}
+                              {n.source.lessonTitle ? (
+                                <span className="text-muted-foreground/70">
+                                  {" · "}
+                                  {n.source.courseTitle}
+                                </span>
+                              ) : null}
+                            </span>
+                          </Link>
+                        )}
                       </article>
                     ))}
                   </div>

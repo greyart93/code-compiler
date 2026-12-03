@@ -8,9 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SiteHeader } from "@/components/site-header";
 import { toast } from "@/components/ui/toaster";
-import { useLiveRoom } from "@/lib/use-live-room";
+import { useLiveRoom, type StoredChat } from "@/lib/use-live-room";
+import { isTextSplice, type TextSplice } from "@/lib/text-op";
 import { useLiveAV } from "@/lib/use-live-av";
-import { LiveWorkspace } from "@/components/live-workspace";
+import { LiveWorkspace, type RoomChat } from "@/components/live-workspace";
+import { LiveEnded } from "@/components/live-ended";
+import {
+  applyBoardOp,
+  boardOpFromSignal,
+  isBoardElement,
+  type BoardElement,
+} from "@/components/live-collab";
 
 /** pull a room code out of a pasted join link, or accept the code itself */
 function extractCode(raw: string): string {
@@ -46,12 +54,16 @@ function JoinInner() {
   const [code, setCode] = useState<string | null>(boot.left ? null : boot.fromQuery || null);
   const [leftCode, setLeftCode] = useState<string | null>(boot.left ? boot.fromQuery : null);
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [strokes, setStrokes] = useState<Array<any>>([]);
-  const [chat, setChat] = useState<Array<{ sender: string; text: string }>>([]);
+  const [strokes, setStrokes] = useState<BoardElement[]>([]);
+  const [boardReady, setBoardReady] = useState(false);
+  const [chat, setChat] = useState<RoomChat[]>([]);
   const [remoteRun, setRemoteRun] = useState<{ text: string; ok: boolean; name: string } | null>(null);
-  const [remoteCode, setRemoteCode] = useState<{ text: string; at: number } | null>(null);
+  const [remoteCode, setRemoteCode] = useState<{ text?: string; splice?: TextSplice; at: number } | null>(null);
   const [codeOpenSignal, setCodeOpenSignal] = useState(0);
+  const [chatReady, setChatReady] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
+  /** set by the host's `end` signal, before the room row itself reads done */
+  const [endedBySignal, setEndedBySignal] = useState(false);
   const [checking, setChecking] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -61,14 +73,29 @@ function JoinInner() {
       .then((d) => setAuthed(!!d.user));
   }, []);
 
+  /** id of the signed-in candidate, readable inside the stable signal handler */
+  const myResolvedRef = useRef<string | null>(null);
+  /** announce once per room, not once per room-state update */
+  const helloSentRef = useRef<string | null>(null);
+
   const onSignal = useCallback((s: any) => {
     if (typeof avSignalRef.current === "function") avSignalRef.current(s);
     if (s.type.startsWith("av-")) return; // routed to the A/V panel
-    if (s.type === "stroke") {
-      const p = s.payload.stroke;
-      if (p?.color !== "CLEAR") setStrokes((prev) => [...prev, p]);
+    if (s.type === "stroke" || s.type === "board" || s.type === "clear") {
+      const op = boardOpFromSignal(s.type, s.payload);
+      if (op) setStrokes((prev) => applyBoardOp(prev, op));
     } else if (s.type === "chat") {
-      setChat((prev) => [...prev, { sender: s.payload.name ?? "Interviewer", text: s.payload.text ?? "" }]);
+      setChat((prev) => [
+        ...prev,
+        {
+          sender: String(s.payload.name ?? "Interviewer"),
+          text: String(s.payload.text ?? ""),
+          mine: !!myResolvedRef.current && s.sender === myResolvedRef.current,
+          // match the sender's timestamp so the saved chat can dedupe by identity
+          at: typeof s.payload.at === "number" ? s.payload.at : Date.now(),
+          fromId: s.sender,
+        },
+      ]);
     } else if (s.type === "open-code") {
       setCodeOpenSignal((n) => n + 1);
       toast("The interviewer opened the coding screen", { variant: "success" });
@@ -76,21 +103,78 @@ function JoinInner() {
       // the workspace tab state is local to the shell, so no-op here
     } else if (s.type === "show-board") {
       // the workspace tab state is local to the shell, so no-op here
-    } else if (s.type === "clear") {
-      setStrokes([]);
     } else if (s.type === "run") {
       setRemoteRun({
         text: String(s.payload.text ?? ""),
         ok: Boolean(s.payload.ok),
         name: String(s.payload.name ?? "The other side"),
       });
+    } else if (s.type === "code-op") {
+      const splice = s.payload?.splice;
+      setRemoteCode(
+        isTextSplice(splice)
+          ? { splice, at: Date.now() }
+          : { text: String(s.payload?.text ?? ""), at: Date.now() }
+      );
     } else if (s.type === "code") {
+      // a tab still on the whole-buffer transport
       setRemoteCode({ text: String(s.payload.text ?? ""), at: Date.now() });
+    } else if (s.type === "end") {
+      // the interviewer closed the interview on purpose: the room is done and
+      // the record is in the recap, so the live UI has nothing left to do
+      setEndedBySignal(true);
+      toast("The interviewer ended the interview", { variant: "default" });
     }
   }, []);
 
-  const { room, error, send, pushCode, pushLang } = useLiveRoom(code, onSignal);
+  const {
+    room,
+    error,
+    presence,
+    send,
+    pushCode,
+    pushLang,
+    initialBoard,
+    initialChat,
+    boardError,
+    saveBoard,
+    saveChat,
+    resyncBoard,
+  } = useLiveRoom(code, onSignal);
+
+  // a rejoin should show the board exactly as it was left
+  useEffect(() => {
+    if (!Array.isArray(initialBoard)) return;
+    const saved = initialBoard.filter(isBoardElement);
+    setStrokes((prev) => (prev.length > 0 ? prev : saved));
+    setBoardReady(true);
+  }, [initialBoard]);
+
+  // a rejoin keeps the conversation, not just the board
+  useEffect(() => {
+    if (!Array.isArray(initialChat)) return;
+    setChat((prev) =>
+      prev.length > 0
+        ? prev
+        : (initialChat as StoredChat[]).map((m) => ({
+            sender: m.name,
+            text: m.text,
+            at: m.at,
+            fromId: m.fromId,
+          }))
+    );
+    setChatReady(true);
+  }, [initialChat]);
+  /** the interview is over — told live, or the room already read done on join */
+  const interviewEnded = endedBySignal || room?.phase === "done";
   const av = useLiveAV(code, send);
+  // a closed interview must not leave the camera light on behind the recap card
+  const mediaStopped = useRef(false);
+  useEffect(() => {
+    if (!interviewEnded || mediaStopped.current || !av.active) return;
+    mediaStopped.current = true;
+    av.stop();
+  }, [interviewEnded, av]);
   const avSignalRef = useRef<((s: any) => void) | null>(null);
   useEffect(() => {
     avSignalRef.current = av.onAVSignal;
@@ -121,6 +205,7 @@ function JoinInner() {
       }
       markLeft(c, false);
       setLeftCode(null);
+      setEndedBySignal(false);
       setCode(c);
     } finally {
       setChecking(false);
@@ -132,17 +217,27 @@ function JoinInner() {
   useEffect(() => {
     fetch("/api/auth/me")
       .then((r) => r.json())
-      .then((d) => setMyResolvedId(d.user?.id ?? null));
+      .then((d) => {
+        myResolvedRef.current = d.user?.id ?? null;
+        setMyResolvedId(d.user?.id ?? null);
+      });
   }, []);
 
   useEffect(() => {
-    if (!room || !myResolvedId) return;
+    if (!room || !myResolvedId || !code) return;
+    // nobody is left to greet in a room that has been closed
+    if (room.phase === "done") return;
+    // one announcement per room — this is what the host's "joined" toast reads
+    if (helloSentRef.current === code) return;
+    helloSentRef.current = code;
     send("hello", {});
-  }, [room?.candidateId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [room, myResolvedId, code, send]);
 
   // claim the candidate seat once inside the room
   useEffect(() => {
     if (!room || !myResolvedId) return;
+    // a finished interview has no seat left to claim
+    if (room.phase === "done") return;
     if (room.candidateId && room.candidateId !== myResolvedId) {
       toast("Someone else is already the candidate in this room", { variant: "error" });
       return;
@@ -156,6 +251,10 @@ function JoinInner() {
     }
   }, [room?.candidateId, myResolvedId, room, code]);
 
+  if (code && authed === true && interviewEnded) {
+    return <LiveEnded code={code} />;
+  }
+
   if (code && room && authed === true) {
     return (
       <LiveWorkspace
@@ -164,8 +263,16 @@ function JoinInner() {
         room={room}
         strokes={strokes}
         setStrokes={setStrokes}
+        boardReady={boardReady}
+        saveBoard={saveBoard}
         chat={chat}
         setChat={setChat}
+        chatReady={chatReady}
+        myId={myResolvedId}
+        presence={presence}
+        saveChat={saveChat}
+        resyncBoard={resyncBoard}
+        boardError={boardError}
         send={send}
         pushCode={pushCode}
         pushLang={pushLang}
@@ -173,8 +280,16 @@ function JoinInner() {
         remoteCode={remoteCode}
         codeOpenSignal={codeOpenSignal}
         onLeave={() => {
-          // stay on this page but drop the room: rejoining is a deliberate act
+          // stay on this page but drop the room: rejoining is a deliberate act.
+          // The host owns the recap, so there is nothing to write here.
           if (code) markLeft(code, true);
+          helloSentRef.current = null;
+          setChat([]);
+          setChatReady(false);
+          setStrokes([]);
+          setBoardReady(false);
+          setRemoteRun(null);
+          setRemoteCode(null);
           setLeftCode(code ?? boot.fromQuery ?? null);
           setCode(null);
           setCodeInput(code ?? boot.fromQuery ?? "");
@@ -182,7 +297,9 @@ function JoinInner() {
         av={av}
         role="candidate"
         setRole={() => {}}
-        currentQuestion={current ? { kind: current.kind, q: current.q } : null}
+        currentQuestion={
+          current ? { kind: current.kind, q: current.q, minutes: current.minutes } : null
+        }
         onAdvance={() => {
           // candidate does not advance the phase; no-op
         }}

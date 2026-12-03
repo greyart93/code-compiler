@@ -946,6 +946,49 @@ html.light .code-test-page .ct-tag.hard {
   user-select: none;
 }
 
+/* ────────────────────────────────────────────────────────────
+   Colab hand-off card (see src/lib/colab.ts). A link, never an
+   iframe: colab.research.google.com refuses to be framed.
+   ──────────────────────────────────────────────────────────── */
+.colab-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  /* the surrounding .prose wrapper must not restyle the card's own text */
+  font-size: inherit;
+}
+.colab-card p {
+  margin: 0;
+}
+.colab-card-text {
+  min-width: 0;
+}
+.colab-card-kicker {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.colab-card-title {
+  margin-top: 0.25rem !important;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+}
+.colab-card-link {
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
 /* Obsidian-style inline code */
 .rich-content code:not(pre code),
 .lesson-content code:not(pre code) {

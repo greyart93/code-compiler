@@ -162,10 +162,10 @@ model GuideSection {
   guide   Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
   title   String
   body    String
-  /** Optional runnable sample shown under the prose: the language key the
-   *  playground understands plus the source. */
-  codeLang String?
-  code     String?
+  /** Optional runnable sample shown under the prose, stored as one JSON value
+   *  `{ language, source }`: the language key the playground understands and
+   *  the source only ever exist together, so they get one column, not two. */
+  code Json?
   /** Optional YouTube/Vimeo URL rendered as a 16:9 embed above the prose. */
   videoUrl String?
   /** Optional practice: MCQ options and/or a graded coding challenge, stored
@@ -234,6 +234,10 @@ model LiveInterviewRoom {
   questions   Json     // [{ kind: "intro"|"theory"|"code"|"open", q, snippetId? }]
   codeState   String?  // shared code buffer text
   codeLang    String?
+  /** when the current question's clock started — one deadline for both seats */
+  questionStartedAt DateTime?
+  /** `${phase}:${cursor}` the start belongs to, so a stale one is ignored */
+  questionKey String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -254,6 +258,8 @@ model Signal {
   room      LiveInterviewRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
   @@index([roomId])
+  // age-based retention deletes across every room (see src/lib/live-retention.ts)
+  @@index([createdAt])
 }
 
 model CodeAttempt {

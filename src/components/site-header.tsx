@@ -23,6 +23,7 @@ import {
   Moon,
   Radio,
   Rss,
+  Search,
   Sun,
   Terminal,
   User,
@@ -209,6 +210,16 @@ export function SiteHeader({
             </div>
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <Link
+                href="/search"
+                aria-label="Search problems, guides and code"
+                title="Search"
+                className={`flex size-9 items-center justify-center rounded-full transition-colors hover:bg-muted ${
+                  isActive("/search") ? "bg-muted text-foreground" : "text-muted-foreground"
+                }`}
+              >
+                <Search className="size-[18px]" />
+              </Link>
               {me && (
                 <span className="hidden sm:block">
                   <StreakBadge />

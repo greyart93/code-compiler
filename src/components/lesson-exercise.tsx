@@ -4,8 +4,12 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
+  Check,
   CheckCircle2,
+  Copy,
+  Database,
   Eye,
+  Hammer,
   HelpCircle,
   Lightbulb,
   Loader2,
@@ -36,6 +40,8 @@ import {
 } from "@/lib/challenge-runner";
 import { ExerciseMarkdown } from "@/components/exercise-markdown";
 import { ChallengeWorkspace } from "@/components/challenge-workspace";
+import { gradeSql, prettyCell, type SqlRunResult } from "@/lib/code-test-sql";
+import { sqlSchemaSummary } from "@/data/code-tests/sql-data";
 
 const AceEditor = dynamic(() => import("@/app/_editor/(AceEditor)/page"), { ssr: false });
 
@@ -608,6 +614,82 @@ function QuizExercise({
   );
 }
 
+// ─── multiple choice ────────────────────────────────────────────────────────
+
+function McqExercise({
+  exercise,
+  solved,
+  onSolved,
+}: {
+  exercise: Extract<Exercise, { type: "mcq" }>;
+  solved: boolean;
+  onSolved: () => void;
+}) {
+  const [picked, setPicked] = useState<number | null>(() => (solved ? exercise.answer : null));
+  const answered = picked !== null;
+  const correct = picked === exercise.answer;
+
+  return (
+    <Card className="border-primary/25 bg-primary/[0.03]">
+      <CardContent className="py-5">
+        <p className="mb-1 flex items-center gap-2 text-sm font-semibold">
+          <HelpCircle className="size-4 text-primary" /> Multiple choice
+        </p>
+        <p className="mb-3 text-sm text-muted-foreground">{exercise.prompt}</p>
+
+        <div className="grid gap-2" role="group" aria-label="Answer options">
+          {exercise.options.map((option, i) => {
+            const isPicked = picked === i;
+            const isAnswer = i === exercise.answer;
+            const tone = !answered
+              ? "border-border hover:border-primary/50 hover:bg-primary/[0.04]"
+              : isAnswer
+                ? "border-green-500/60 bg-green-500/[0.08]"
+                : isPicked
+                  ? "border-red-500/60 bg-red-500/[0.08]"
+                  : "border-border opacity-70";
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => {
+                  if (solved) return;
+                  setPicked(i);
+                  if (isAnswer) onSolved();
+                }}
+                aria-pressed={isPicked}
+                className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${tone}`}
+              >
+                <span className="mt-0.5 shrink-0 font-mono text-xs text-muted-foreground">
+                  {String.fromCharCode(65 + i)}
+                </span>
+                <span className="min-w-0 flex-1">{option}</span>
+                {answered && isAnswer && (
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-green-500" />
+                )}
+                {answered && isPicked && !isAnswer && (
+                  <XCircle className="mt-0.5 size-4 shrink-0 text-red-500" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {answered && (
+          <div className="space-y-1">
+            <Verdict tone={correct ? "pass" : "fail"}>
+              {correct ? "Correct!" : "Not quite — the highlighted option is the answer."}
+            </Verdict>
+            {exercise.explanation && (
+              <p className="text-sm text-muted-foreground">{exercise.explanation}</p>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 // ─── LeetCode-style challenge with test cases ───────────────────────────────
 
 function ChallengeExercise({
@@ -811,22 +893,407 @@ function ChallengeExercise({
   );
 }
 
-// ─── one exercise ───────────────────────────────────────────────────────────
+// ─── graded SQL query ───────────────────────────────────────────────────────
 
-export function LessonExercise({
+function SqlResultTable({ columns, rows }: { columns: string[]; rows: string[][] }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border bg-background">
+      <table className="w-full min-w-[260px] border-collapse text-left text-[12px]">
+        <thead>
+          <tr className="border-b border-border text-muted-foreground">
+            {columns.map((column, index) => (
+              <th key={index} className="px-2.5 py-1.5 font-medium">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr key={rowIndex} className="border-b border-border/60 last:border-0">
+              {row.map((cell, cellIndex) => (
+                <td
+                  key={cellIndex}
+                  className="max-w-[220px] truncate px-2.5 py-1.5 font-mono text-[11.5px]"
+                  title={cell}
+                >
+                  {prettyCell(cell)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * A SQL exercise, graded the same way the /code-test SQL track is: the query
+ * runs against a freshly seeded Postgres (PGlite) and its rows are compared
+ * with the reference query's, so a different-but-correct query still passes.
+ */
+function SqlExercise({
+  exercise,
+  solved,
+  onSolved,
+}: {
+  exercise: Extract<Exercise, { type: "sql" }>;
+  solved: boolean;
+  onSolved: () => void;
+}) {
+  const [query, setQuery] = useState(exercise.starterCode ?? "");
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<SqlRunResult | null>(null);
+  const [hintsShown, setHintsShown] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const run = async () => {
+    if (running) return;
+    setRunning(true);
+    try {
+      const outcome = await gradeSql(exercise.solution, query, exercise.ordered !== false);
+      setResult(outcome);
+      if (outcome.pass) onSolved();
+    } catch (cause) {
+      setResult({
+        pass: false,
+        error: cause instanceof Error ? cause.message : "The query could not run.",
+        columns: [],
+        rows: [],
+        want: [],
+        wantColumns: [],
+      });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const copySolution = async () => {
+    try {
+      await navigator.clipboard.writeText(exercise.solution);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const allHints = hintsShown >= exercise.hints.length;
+
+  return (
+    <Card className="border-primary/25 bg-primary/[0.03]">
+      <CardContent className="py-5">
+        <p className="mb-1 flex items-center gap-2 text-sm font-semibold">
+          <Database className="size-4 text-primary" /> Query the database
+          {solved && (
+            <span className="ml-auto text-xs font-medium text-green-500">solved</span>
+          )}
+        </p>
+        <ExerciseMarkdown text={exercise.prompt} className="mb-3 text-sm leading-relaxed" />
+
+        <details className="mb-3 rounded-lg border border-border bg-background/60 px-3 py-2 text-[12px]">
+          <summary className="cursor-pointer font-medium text-muted-foreground">
+            Tables in the practice database
+          </summary>
+          <ul className="mt-2 grid gap-1.5">
+            {sqlSchemaSummary().map((table) => (
+              <li key={table.name} className="break-words font-mono text-[11px] leading-relaxed">
+                <span className="text-foreground">{table.name}</span>
+                <span className="text-muted-foreground">({table.columns})</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+
+        <div className="overflow-hidden rounded-lg border border-border">
+          <AceEditor
+            language="sql"
+            theme="monokai"
+            defaultCode=""
+            scode={query}
+            onValueChange={setQuery}
+            onRun={() => void run()}
+            height="170px"
+            fontSize={13}
+          />
+        </div>
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => void run()} disabled={running || !query.trim()} className="gap-1.5">
+            {running ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3.5" />}
+            {running ? "Running…" : "Run query"}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setHintsShown((n) => Math.min(n + 1, exercise.hints.length))}
+            disabled={allHints}
+          >
+            <Lightbulb className="size-3.5" />
+            {hintsShown === 0
+              ? "Need a hint?"
+              : allHints
+                ? "All hints shown"
+                : `Next hint (${hintsShown}/${exercise.hints.length})`}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setShowSolution((s) => !s)}>
+            {showSolution ? "Hide the answer" : "Show the answer"}
+          </Button>
+        </div>
+
+        {result && (
+          <div className="mt-3 grid gap-2">
+            {result.error ? (
+              <p className="rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2 text-[12.5px] text-destructive">
+                {result.error}
+              </p>
+            ) : result.pass ? (
+              <>
+                <Verdict tone="pass">Correct — your rows match the expected result.</Verdict>
+                <SqlResultTable columns={result.columns} rows={result.rows} />
+              </>
+            ) : (
+              <>
+                <Verdict tone="fail">
+                  {result.noRows
+                    ? "That query returned no rows — this problem expects some."
+                    : `Your query returned ${result.rows.length} row(s); the expected result has ${result.want.length}.`}
+                </Verdict>
+                {result.rows.length > 0 && (
+                  <SqlResultTable columns={result.columns} rows={result.rows} />
+                )}
+                {result.want.length > 0 && (
+                  <details className="rounded-lg border border-border bg-background/60 px-3 py-2 text-[12px]">
+                    <summary className="cursor-pointer font-medium text-muted-foreground">
+                      Show the expected rows
+                    </summary>
+                    <div className="mt-2">
+                      <SqlResultTable columns={result.wantColumns} rows={result.want} />
+                    </div>
+                  </details>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {hintsShown > 0 && (
+          <ol className="mt-3 grid gap-1.5">
+            {exercise.hints.slice(0, hintsShown).map((hint, index) => (
+              <li
+                key={hint}
+                className="flex items-start gap-2 rounded-lg bg-muted/40 px-3 py-2 text-[12.5px] leading-relaxed"
+              >
+                <span className="mono-label mt-0.5 shrink-0 !text-[8.5px] text-primary">
+                  Hint {index + 1}
+                </span>
+                <span>{hint}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {showSolution && (
+          <div className="mt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border border-b-0 border-border bg-muted/40 px-3 py-1.5">
+              <span className="mono-label !text-[9px]">Worked answer</span>
+              <button
+                type="button"
+                onClick={() => void copySolution()}
+                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <pre className="overflow-x-auto rounded-b-lg border border-border bg-background px-3 py-2 text-[12px] leading-relaxed">
+              <code className="font-mono">{exercise.solution}</code>
+            </pre>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── machine-coding build task ──────────────────────────────────────────────
+
+/**
+ * The "build something" round: a small app with requirements, a starter file
+ * and its own editor, hints revealed one at a time, and the worked answer on
+ * request. Nothing is graded — the learner marks it built — because a UI task
+ * has no stdout to compare.
+ */
+function BuildExercise({
   exercise,
   language,
   solved,
   onSolved,
 }: {
+  exercise: Extract<Exercise, { type: "build" }>;
+  language: string;
+  solved: boolean;
+  onSolved: () => void;
+}) {
+  const [code, setCode] = useState(exercise.starterCode);
+  const [hintsShown, setHintsShown] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const runLanguage = exercise.language ?? language;
+  const playground = (source: string) =>
+    `/playground?lang=${encodeURIComponent(runLanguage)}&code=${encodeURIComponent(source)}`;
+
+  const copySolution = async () => {
+    try {
+      await navigator.clipboard.writeText(exercise.solution);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const allHints = hintsShown >= exercise.hints.length;
+
+  return (
+    <Card className="border-primary/25 bg-primary/[0.03]">
+      <CardContent className="py-5">
+        <p className="mb-1 flex items-center gap-2 text-sm font-semibold">
+          <Hammer className="size-4 text-primary" /> Build it
+        </p>
+        <ExerciseMarkdown text={exercise.prompt} className="mb-3 text-sm leading-relaxed" />
+
+        <ul className="mb-3 grid gap-1.5">
+          {exercise.requirements.map((requirement) => (
+            <li key={requirement} className="flex items-start gap-2 text-[13px] leading-snug">
+              <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              <span>{requirement}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="overflow-hidden rounded-lg border border-border">
+          <AceEditor
+            language={aceModeFor(runLanguage)}
+            theme="monokai"
+            defaultCode=""
+            scode={code}
+            onValueChange={setCode}
+            height="300px"
+            fontSize={13}
+          />
+        </div>
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <a
+            href={playground(code)}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-ink !h-8 !px-3 !text-[12px]"
+          >
+            <Play className="size-3.5" /> Run it
+          </a>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setHintsShown((n) => Math.min(n + 1, exercise.hints.length))}
+            disabled={allHints}
+          >
+            <Lightbulb className="size-3.5" />
+            {hintsShown === 0
+              ? "Need a hint?"
+              : allHints
+                ? "All hints shown"
+                : `Next hint (${hintsShown}/${exercise.hints.length})`}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setShowSolution((s) => !s)}>
+            {showSolution ? "Hide the answer" : "Show the answer"}
+          </Button>
+          <Button
+            size="sm"
+            variant={solved ? "ghost" : "outline"}
+            onClick={onSolved}
+            disabled={solved}
+            className="gap-1.5"
+          >
+            <CheckCircle2 className="size-3.5" />
+            {solved ? "Built" : "Mark as built"}
+          </Button>
+        </div>
+
+        {hintsShown > 0 && (
+          <ol className="mt-3 grid gap-1.5">
+            {exercise.hints.slice(0, hintsShown).map((hint, index) => (
+              <li
+                key={hint}
+                className="flex items-start gap-2 rounded-lg bg-muted/40 px-3 py-2 text-[12.5px] leading-relaxed"
+              >
+                <span className="mono-label mt-0.5 shrink-0 !text-[8.5px] text-primary">
+                  Hint {index + 1}
+                </span>
+                <span>{hint}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {showSolution && (
+          <div className="mt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border border-b-0 border-border bg-muted/40 px-3 py-1.5">
+              <span className="mono-label !text-[9px]">Worked answer</span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void copySolution()}
+                  className="inline-flex items-center gap-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+                  {copied ? "Copied" : "Copy"}
+                </button>
+                <a
+                  href={playground(exercise.solution)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Play className="size-3" /> Run the answer
+                </a>
+              </div>
+            </div>
+            <pre className="max-h-[460px] overflow-auto rounded-b-lg border border-border bg-background px-3 py-2 text-[12px] leading-relaxed">
+              <code className="font-mono">{exercise.solution}</code>
+            </pre>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── one exercise ───────────────────────────────────────────────────────────
+
+export function LessonExercise({
+  exercise,
+  language,
+  solved = false,
+  onSolved = () => {},
+}: {
   exercise: Exercise;
   language: string;
   /** this exercise is already solved (restored from storage) */
-  solved: boolean;
+  solved?: boolean;
   /** fired when the learner gets it right */
-  onSolved: () => void;
+  onSolved?: () => void;
 }) {
-  if (!isExerciseLanguage(language)) {
+  // A challenge can name its own runtime (a guide's does); everything else runs
+  // in the language of the course the learner is in.
+  const runLanguage =
+    exercise.type === "challenge" && exercise.language ? exercise.language : language;
+
+  if (!isExerciseLanguage(runLanguage)) {
     return (
       <Card>
         <CardContent className="py-5 text-sm text-muted-foreground">
@@ -848,7 +1315,7 @@ export function LessonExercise({
       {exercise.type === "output" && (
         <OutputExercise
           exercise={exercise}
-          language={language}
+          language={runLanguage}
           solved={solved}
           onSolved={onSolved}
         />
@@ -856,13 +1323,27 @@ export function LessonExercise({
       {exercise.type === "quiz" && (
         <QuizExercise exercise={exercise} solved={solved} onSolved={onSolved} />
       )}
+      {exercise.type === "mcq" && (
+        <McqExercise exercise={exercise} solved={solved} onSolved={onSolved} />
+      )}
       {exercise.type === "challenge" && (
         <ChallengeExercise
           exercise={exercise}
-          language={language}
+          language={runLanguage}
           solved={solved}
           onSolved={onSolved}
         />
+      )}
+      {exercise.type === "build" && (
+        <BuildExercise
+          exercise={exercise}
+          language={runLanguage}
+          solved={solved}
+          onSolved={onSolved}
+        />
+      )}
+      {exercise.type === "sql" && (
+        <SqlExercise exercise={exercise} solved={solved} onSolved={onSolved} />
       )}
     </motion.section>
   );

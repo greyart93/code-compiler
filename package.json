@@ -15,7 +15,12 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:status": "prisma migrate status",
+    "db:deploy": "prisma migrate deploy",
+    "db:backup": "node scripts/db-restore-drill.mjs --backup",
+    "db:fidelity": "node scripts/migration-fidelity-check.mjs",
+    "db:drill": "node scripts/db-restore-drill.mjs"
   },
   "dependencies": {
     "@babel/parser": "7.29.9",

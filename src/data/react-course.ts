@@ -1,4 +1,5 @@
 import type { LessonSeed, SectionSeed } from "./course-types";
+import { REACT_PRACTICE } from "./react-practice";
 
 /** React course — JS/UI foundations applied to React 18/19 idioms. */
 export const REACT_BASICS: SectionSeed = {
@@ -1356,4 +1357,5 @@ export const REACT_SECTIONS: SectionSeed[] = [
   REACT_ADVANCED,
   REACT_UI,
   REACT_MODERN,
+  REACT_PRACTICE,
 ];

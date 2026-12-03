@@ -1,13 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Plus, StickyNote, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Pencil, StickyNote, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toaster";
 
-type Note = { id: string; title: string; body: string; updatedAt: string };
+type Note = {
+  id: string;
+  title: string;
+  body: string;
+  updatedAt: string;
+  /** the lesson the note was written in; the API adds it to /api/notes */
+  source?: { href: string; courseTitle: string; lessonTitle: string | null } | null;
+};
 
 /**
  * A "My notes" panel on the lesson page — the user writes a note while
@@ -197,6 +205,20 @@ export function AllNotesList() {
         <div key={n.id} className="rounded-xl border bg-card p-4">
           <p className="font-medium">{n.title}</p>
           <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{n.body}</p>
+          {n.source && (
+            <Link
+              href={n.source.href}
+              className="mt-2.5 inline-flex max-w-full items-center gap-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              <ArrowUpRight className="size-3 shrink-0" />
+              <span className="truncate">
+                {n.source.lessonTitle ?? n.source.courseTitle}
+                {n.source.lessonTitle ? (
+                  <span className="text-muted-foreground/70">{" · "}{n.source.courseTitle}</span>
+                ) : null}
+              </span>
+            </Link>
+          )}
         </div>
       ))}
     </div>

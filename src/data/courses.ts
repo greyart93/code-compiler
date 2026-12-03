@@ -5,6 +5,7 @@
 // authored lessons, grouped into sections in src/data/<lang>-*.ts.
 
 import type { Exercise, LessonSeed, SectionSeed } from "./course-types";
+import { isCourseSlug } from "./course-slugs";
 import { PY_BASICS } from "./python-basics";
 import { PY_INTERMEDIATE } from "./python-intermediate";
 import { PY_ADVANCED } from "./python-advanced";
@@ -25,6 +26,7 @@ import { ASM_BASICS } from "./assembly";
 import { REACT_SECTIONS } from "./react-course";
 import { NEXTJS_SECTIONS } from "./nextjs-course";
 import { SQL_BASICS, SQL_ADVANCED, MONGO_BASICS, MONGO_ADVANCED } from "./sql-mongo-prisma-courses";
+import { SQL_PRACTICE } from "./sql-practice";
 import {
   PRISMA_FOUNDATIONS,
   PRISMA_QUERYING,
@@ -37,6 +39,40 @@ import {
 } from "./github-course";
 import { DSA_START, DSA_SORTING, DSA_STRUCTURES } from "./dsa-course";
 import { DSA_TREES, DSA_HEAPS, DSA_GRAPHS } from "./dsa-advanced";
+import { NUMPY_CORE, NUMPY_APPLIED } from "./ml-numpy";
+import { PANDAS_CORE, PANDAS_APPLIED } from "./ml-pandas";
+import { MATPLOTLIB_CORE, MATPLOTLIB_APPLIED } from "./ml-matplotlib";
+import { SKLEARN_START, SKLEARN_APPLIED } from "./ml-sklearn";
+import { TORCH_CORE, TORCH_APPLIED } from "./ml-pytorch";
+import { TF_CORE, TF_APPLIED } from "./ml-tensorflow";
+import { XGB_CORE, XGB_APPLIED } from "./ml-xgboost";
+import { HF_CORE, HF_APPLIED } from "./ml-transformers";
+import {
+  NUMPY_EXTRA,
+  PANDAS_EXTRA,
+  MATPLOTLIB_EXTRA,
+  SKLEARN_EXTRA,
+  XGB_EXTRA,
+  TF_EXTRA,
+  HF_EXTRA,
+} from "./ml-roadmap";
+import { SKLEARN_GLOSSARY, XGB_GLOSSARY, TF_GLOSSARY, HF_GLOSSARY } from "./ml-glossary";
+import {
+  BEGINNER_NUMPY,
+  BEGINNER_PANDAS,
+  BEGINNER_MPL,
+  BEGINNER_SKLEARN,
+  BEGINNER_TORCH,
+  BEGINNER_TF,
+  BEGINNER_XGB,
+  BEGINNER_HF,
+} from "./ml-basics";
+// One lesson per glossary term — see src/data/ml-concepts.ts for the generator.
+import { linkConceptTerms } from "./ml-concepts";
+import { SKLEARN_CONCEPTS } from "./ml-concepts-sklearn";
+import { XGB_CONCEPTS } from "./ml-concepts-xgb";
+import { TF_CONCEPTS } from "./ml-concepts-tf";
+import { HF_CONCEPTS } from "./ml-concepts-hf";
 
 const JAVA_SECTIONS: SectionSeed[] = [JAVA_BASICS, JAVA_OOP, JAVA_ADVANCED];
 const CPP_SECTIONS: SectionSeed[] = [CPP_BASICS, CPP_OOP, CPP_ADVANCED];
@@ -57,7 +93,7 @@ const BASH_SECTIONS: SectionSeed[] = [BASH_BASICS];
 const ASM_SECTIONS: SectionSeed[] = [ASM_BASICS];
 const REACT_SECTIONS_GROUP: SectionSeed[] = REACT_SECTIONS;
 const NEXT_SECTIONS: SectionSeed[] = NEXTJS_SECTIONS;
-const SQL_SECTIONS: SectionSeed[] = [SQL_BASICS, SQL_ADVANCED];
+const SQL_SECTIONS: SectionSeed[] = [SQL_BASICS, SQL_ADVANCED, SQL_PRACTICE];
 const MONGO_SECTIONS: SectionSeed[] = [MONGO_BASICS, MONGO_ADVANCED];
 const PRISMA_SECTIONS_GROUP: SectionSeed[] = [
   PRISMA_FOUNDATIONS,
@@ -78,6 +114,60 @@ const DSA_SECTIONS: SectionSeed[] = [
   DSA_GRAPHS,
 ];
 
+/**
+ * Point every `**Term**` in a glossary at that term's concept lesson. Applied
+ * only to the glossary, so a bold word in a tutorial stays emphasis.
+ */
+const withConceptLinks = (slug: string, sections: SectionSeed[]): SectionSeed[] =>
+  sections.map((s) => ({
+    ...s,
+    lessons: s.lessons.map((l) => ({ ...l, md: linkConceptTerms(l.md, slug) })),
+  }));
+
+// Every ML course starts with "Start here" (assumes nothing) and ends with the
+// glossary, whose terms link to a concept lesson each.
+const NUMPY_SECTIONS: SectionSeed[] = [BEGINNER_NUMPY, NUMPY_CORE, NUMPY_APPLIED, NUMPY_EXTRA];
+const PANDAS_SECTIONS: SectionSeed[] = [BEGINNER_PANDAS, PANDAS_CORE, PANDAS_APPLIED, PANDAS_EXTRA];
+const MATPLOTLIB_SECTIONS: SectionSeed[] = [
+  BEGINNER_MPL,
+  MATPLOTLIB_CORE,
+  MATPLOTLIB_APPLIED,
+  MATPLOTLIB_EXTRA,
+];
+const SKLEARN_SECTIONS: SectionSeed[] = [
+  BEGINNER_SKLEARN,
+  SKLEARN_START,
+  SKLEARN_APPLIED,
+  SKLEARN_EXTRA,
+  ...SKLEARN_CONCEPTS,
+  ...withConceptLinks("scikit-learn", [SKLEARN_GLOSSARY]),
+];
+const TORCH_SECTIONS: SectionSeed[] = [BEGINNER_TORCH, TORCH_CORE, TORCH_APPLIED];
+const TF_SECTIONS: SectionSeed[] = [
+  BEGINNER_TF,
+  TF_CORE,
+  TF_APPLIED,
+  TF_EXTRA,
+  ...TF_CONCEPTS,
+  ...withConceptLinks("tensorflow", [TF_GLOSSARY]),
+];
+const XGB_SECTIONS: SectionSeed[] = [
+  BEGINNER_XGB,
+  XGB_CORE,
+  XGB_APPLIED,
+  XGB_EXTRA,
+  ...XGB_CONCEPTS,
+  ...withConceptLinks("xgboost", [XGB_GLOSSARY]),
+];
+const HF_SECTIONS: SectionSeed[] = [
+  BEGINNER_HF,
+  HF_CORE,
+  HF_APPLIED,
+  HF_EXTRA,
+  ...HF_CONCEPTS,
+  ...withConceptLinks("transformers", [HF_GLOSSARY]),
+];
+
 export type { Exercise, LessonSeed, SectionSeed };
 
 export type LessonData = {
@@ -90,6 +180,8 @@ export type LessonData = {
   videoUrl?: string;
   /** Optional animated walkthrough id (see DsaVisualizer). */
   visualizer?: string;
+  /** Colab notebook for this lesson — see `colab` on LessonSeed. */
+  colab?: string;
   raw?: string;
   /** first exercise — kept for single-exercise lessons */
   exercise?: Exercise;
@@ -584,4 +676,111 @@ export const COURSES: CourseMeta[] = [
     accent: "bg-zinc-500/15 text-zinc-300",
     load: groupedToLoader(ASM_SECTIONS),
   },
+  {
+    slug: "numpy",
+    title: "NumPy",
+    description:
+      "Begins from zero: what NumPy is, then arrays and dtypes, indexing and masks, broadcasting, linear algebra with @ and lstsq, statistical computing with NaN handling, and a linear model fitted with nothing but NumPy.",
+    icon: "🔢",
+    accent: "bg-indigo-500/15 text-indigo-400",
+    runnable: false,
+    docsUrl: "https://numpy.org/doc/stable/",
+    docsLabel: "NumPy docs",
+    load: groupedToLoader(NUMPY_SECTIONS),
+  },
+  {
+    slug: "pandas",
+    title: "pandas",
+    description:
+      "Begins from zero: what a table is, then read_csv to a cleaned export — loc and iloc, missing values and dtypes, groupby and pivot tables, merges, datetime indexes with resample and rolling, and a full analysis in one pass.",
+    icon: "🐼",
+    accent: "bg-violet-500/15 text-violet-400",
+    runnable: false,
+    docsUrl: "https://pandas.pydata.org/docs/",
+    docsLabel: "pandas docs",
+    load: groupedToLoader(PANDAS_SECTIONS),
+  },
+  {
+    slug: "matplotlib",
+    title: "Matplotlib",
+    description:
+      "Begins from zero: charts people can read — the Figure/Axes model, line/scatter/bar/hist, labels and annotations, subplots and twin axes, box/violin/heatmap statistical plots, and exporting figures that survive print.",
+    icon: "📈",
+    accent: "bg-orange-500/15 text-orange-400",
+    runnable: false,
+    docsUrl: "https://matplotlib.org/stable/",
+    docsLabel: "Matplotlib docs",
+    load: groupedToLoader(MATPLOTLIB_SECTIONS),
+  },
+  {
+    slug: "scikit-learn",
+    title: "scikit-learn",
+    description:
+      "Classical ML from zero: what machine learning is, then estimator API, leak-free pipelines, classification, regression, bias–variance, SVM, honest evaluation, tuning, K-Means and PCA, a saved model — plus a dedicated concept lesson for every term.",
+    icon: "🧪",
+    accent: "bg-amber-500/15 text-amber-400",
+    runnable: false,
+    docsUrl: "https://scikit-learn.org/stable/",
+    docsLabel: "scikit-learn docs",
+    load: groupedToLoader(SKLEARN_SECTIONS),
+  },
+  {
+    slug: "pytorch",
+    title: "PyTorch",
+    description:
+      "Deep learning the PyTorch way, from zero — tensors, autograd by hand, nn.Module with loss and optimizer, a real training loop with DataLoader, then saving and serving.",
+    icon: "🔥",
+    accent: "bg-red-500/15 text-red-400",
+    runnable: false,
+    docsUrl: "https://pytorch.org/docs/stable/index.html",
+    docsLabel: "PyTorch docs",
+    load: groupedToLoader(TORCH_SECTIONS),
+  },
+  {
+    slug: "tensorflow",
+    title: "TensorFlow",
+    description:
+      "TensorFlow and Keras from zero: eager tensors to a served artifact — Sequential and functional models, tf.data, CNNs, RNN/LSTM sequences, transfer learning with TensorBoard, export to SavedModel or TFLite, and a concept lesson per term.",
+    icon: "🧠",
+    accent: "bg-orange-600/15 text-orange-500",
+    runnable: false,
+    docsUrl: "https://www.tensorflow.org/api_docs",
+    docsLabel: "TensorFlow docs",
+    load: groupedToLoader(TF_SECTIONS),
+  },
+  {
+    slug: "xgboost",
+    title: "XGBoost",
+    description:
+      "Gradient boosting that wins on tabular data, from zero — first model, early stopping, the native DMatrix API, the full parameter hierarchy, SHAP explanations and a shippable artifact.",
+    icon: "🌲",
+    accent: "bg-lime-500/15 text-lime-500",
+    runnable: false,
+    docsUrl: "https://xgboost.readthedocs.io/",
+    docsLabel: "XGBoost docs",
+    load: groupedToLoader(XGB_SECTIONS),
+  },
+  {
+    slug: "transformers",
+    title: "Transformers",
+    description:
+      "Hugging Face Transformers from zero: pipelines, tokenizers and attention masks, model heads, fine-tuning with Trainer or LoRA, the Datasets library, a Gradio demo on Spaces, and a concept lesson per term.",
+    icon: "🤗",
+    accent: "bg-yellow-500/15 text-yellow-500",
+    runnable: false,
+    docsUrl: "https://huggingface.co/docs/transformers",
+    docsLabel: "Transformers docs",
+    load: groupedToLoader(HF_SECTIONS),
+  },
 ];
+
+// `course-slugs.ts` is the light list the guide parser validates a course
+// version against. A track added here without a slug there would silently stop
+// being offerable as a guide's course, so fail loudly while developing.
+if (process.env.NODE_ENV !== "production") {
+  for (const course of COURSES) {
+    if (!isCourseSlug(course.slug)) {
+      throw new Error(`Course "${course.slug}" is missing from src/data/course-slugs.ts`);
+    }
+  }
+}

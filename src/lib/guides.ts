@@ -4,6 +4,7 @@ import { BUILT_IN_GUIDES } from "@/content/guides";
 import {
   guideMinutes,
   guideSlug,
+  type GuideCode,
   type GuideDetail,
   type GuideQuestion,
   type GuideSection,
@@ -55,8 +56,8 @@ type RowSection = {
   title: string;
   body: string;
   position: number;
-  codeLang: string | null;
-  code: string | null;
+  /** `{ language, source }` written by parseGuidePayload */
+  code: unknown;
   videoUrl: string | null;
   exercises: unknown;
 };
@@ -73,17 +74,41 @@ type RowWithUser = {
 };
 
 /** Reading is deliberately forgiving: a row written by an older client (or by
- *  hand) may hold a partial question, and one bad entry must not blank a guide. */
+ *  hand) may hold a partial value, and one bad entry must not blank a guide. */
+function storedCode(value: unknown): GuideCode | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  const source = typeof row.source === "string" ? row.source : "";
+  if (!source.trim()) return null;
+  return {
+    language: typeof row.language === "string" && row.language ? row.language : "javascript",
+    source,
+  };
+}
+
+/** Questions are `Exercise`s, so a stored row of any lesson shape survives —
+ *  the reader already renders every kind. */
 function storedQuestions(value: unknown): GuideQuestion[] {
   if (!Array.isArray(value)) return [];
   return value.filter((entry): entry is GuideQuestion => {
     if (!entry || typeof entry !== "object") return false;
     const row = entry as Record<string, unknown>;
-    if (typeof row.prompt !== "string" || !row.prompt.trim()) return false;
     if (row.type === "mcq") {
-      return Array.isArray(row.options) && row.options.length >= 2 && typeof row.answer === "number";
+      return (
+        typeof row.prompt === "string" &&
+        row.prompt.trim() !== "" &&
+        Array.isArray(row.options) &&
+        row.options.length >= 2 &&
+        typeof row.answer === "number"
+      );
     }
-    return row.type === "challenge" && Array.isArray(row.tests) && row.tests.length > 0;
+    return (
+      row.type === "challenge" &&
+      typeof row.problem === "string" &&
+      row.problem.trim() !== "" &&
+      Array.isArray(row.tests) &&
+      row.tests.length > 0
+    );
   });
 }
 
@@ -92,7 +117,6 @@ const SELECT_SECTION = {
   title: true,
   body: true,
   position: true,
-  codeLang: true,
   code: true,
   videoUrl: true,
   exercises: true,
@@ -116,10 +140,7 @@ function rowToDetail(row: RowWithUser): GuideDetail {
       id: section.id,
       title: section.title,
       body: section.body,
-      code:
-        section.code && section.codeLang
-          ? { language: section.codeLang, source: section.code }
-          : null,
+      code: storedCode(section.code),
       videoUrl: section.videoUrl,
       questions: storedQuestions(section.exercises),
     }));
@@ -217,8 +238,7 @@ export async function createGuide(userId: string, payload: GuidePayload) {
         create: payload.sections.map((section, position) => ({
           title: section.title,
           body: section.body,
-          codeLang: section.code?.language ?? null,
-          code: section.code?.source ?? null,
+          code: section.code ?? undefined,
           videoUrl: section.videoUrl,
           exercises: section.questions.length ? section.questions : undefined,
           position,
@@ -249,8 +269,7 @@ export async function updateGuide(id: string, payload: GuidePayload) {
         guideId: id,
         title: section.title,
         body: section.body,
-        codeLang: section.code?.language ?? null,
-        code: section.code?.source ?? null,
+        code: section.code ?? undefined,
         videoUrl: section.videoUrl,
         exercises: section.questions.length ? section.questions : undefined,
         position,

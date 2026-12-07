@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowUpRight,
+  Award,
   CalendarDays,
   Camera,
   Check,
@@ -67,6 +68,7 @@ type Profile = {
     collections: number;
   };
   completedCourses: { slug: string; completedAt: string }[];
+  certificates: { serial: string; courseSlug: string; issuedAt: string }[];
   viewer: { following: boolean; followsMe: boolean } | null;
   isOwner: boolean;
   /** Everything the page renders, so one request is enough */
@@ -387,6 +389,9 @@ export default function ProfilePage() {
   const isOwner = profile.isOwner;
   const joined = monthYear(profile.user.createdAt);
   const courses = profile.completedCourses;
+  const certificateBySlug = new Map(
+    (profile.certificates ?? []).map((certificate) => [certificate.courseSlug, certificate])
+  );
 
   return (
     <div className="app-shell">
@@ -891,12 +896,17 @@ export default function ProfilePage() {
               <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {courses.map((c) => {
                   const course = COURSES.find((x) => x.slug === c.slug);
+                  const certificate = certificateBySlug.get(c.slug);
                   return (
                     <Link
                       key={c.slug}
-                      href={`/learn/${c.slug}`}
+                      href={certificate ? `/certificate/${certificate.serial}` : `/learn/${c.slug}`}
                       className="card-surface card-hover flex items-center gap-3 p-3.5"
-                      title={`${course?.title ?? c.slug} — completed ${new Date(c.completedAt).toLocaleDateString()}`}
+                      title={
+                        certificate
+                          ? `${course?.title ?? c.slug} — certificate ${certificate.serial}`
+                          : `${course?.title ?? c.slug} — completed ${new Date(c.completedAt).toLocaleDateString()}`
+                      }
                     >
                       <span
                         className={cn(
@@ -908,9 +918,17 @@ export default function ProfilePage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[13.5px] font-medium">{course?.title ?? c.slug}</p>
-                        <p className="mono-label !text-[9px]">completed {monthYear(c.completedAt)}</p>
+                        <p className="mono-label !text-[9px]">
+                          {certificate
+                            ? `certificate ${certificate.serial}`
+                            : `completed ${monthYear(c.completedAt)}`}
+                        </p>
                       </div>
-                      <Check className="size-4 shrink-0 text-emerald-500" />
+                      {certificate ? (
+                        <Award className="size-4 shrink-0 text-primary" />
+                      ) : (
+                        <Check className="size-4 shrink-0 text-emerald-500" />
+                      )}
                     </Link>
                   );
                 })}

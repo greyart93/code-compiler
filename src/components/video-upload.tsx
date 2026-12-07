@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlertCircle, Loader2, UploadCloud } from "lucide-react";
+import { AlertCircle, Link2, Loader2, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { drop } from "@/lib/api-cache";
+import { youtubeIdFromUrl } from "@/lib/video-url";
 
 const MuxUploader = dynamic(() => import("@mux/mux-uploader-react"), {
   ssr: false,
@@ -20,7 +21,8 @@ const SOFT_LIMIT_SECONDS = 11 * 60 * 60;
 
 type VideoResult = {
   id: string;
-  playbackId: string;
+  playbackId: string | null;
+  youtubeId?: string | null;
   title: string | null;
   status: string;
 };
@@ -105,6 +107,8 @@ export function VideoUpload({
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [file, setFile] = useState<File | null>(null);
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [addingLink, setAddingLink] = useState(false);
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [videoId, setVideoId] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -254,6 +258,38 @@ export function VideoUpload({
     fileInputRef.current?.click();
   };
 
+  /**
+   * A YouTube video is added by link: the row is READY immediately, nothing is
+   * uploaded and no Mux slot or minute is spent.
+   */
+  const addYouTube = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!youtubeIdFromUrl(youtubeUrl) || addingLink) return;
+
+    setAddingLink(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/videos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: youtubeUrl.trim(), title: title?.trim() || undefined }),
+      });
+      const payload = await res.json().catch(() => null);
+      const video = (payload as { video?: VideoResult } | null)?.video;
+      if (!res.ok || !video) {
+        throw new Error(errorMessage(payload, "Could not add that YouTube video"));
+      }
+      setYoutubeUrl("");
+      onUploaded({ ...video, title: title?.trim() || video.title || null });
+    } catch (linkError) {
+      setError(
+        linkError instanceof Error ? linkError.message : "Could not add that YouTube video"
+      );
+    } finally {
+      setAddingLink(false);
+    }
+  };
+
   if (phase === "idle") {
     return (
       <div className={compact ? "grid gap-2" : "grid gap-3"}>
@@ -285,7 +321,7 @@ export function VideoUpload({
           <span className="min-w-0">
             <span className="block text-[13px] font-semibold">Upload a video</span>
             <span className="mt-0.5 block text-[11px] text-muted-foreground">
-              MP4, MOV or WebM · up to 12 hours per video · Mux stores and streams it
+              MP4, MOV or WebM · up to 12 hours per video · needs an upload-enabled account
             </span>
           </span>
         </button>
@@ -294,6 +330,37 @@ export function VideoUpload({
             Try again
           </Button>
         )}
+
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or link a YouTube video
+          <span className="h-px flex-1 bg-border" />
+        </div>
+
+        <form onSubmit={addYouTube} className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={youtubeUrl}
+            onChange={(event) => setYoutubeUrl(event.target.value)}
+            placeholder="https://www.youtube.com/watch?v=…"
+            aria-label="YouTube video link"
+            inputMode="url"
+            className="h-9 min-w-0 flex-1 rounded-full border border-border bg-background px-3.5 text-[12.5px] outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground/30"
+          />
+          <Button
+            type="submit"
+            size="sm"
+            disabled={addingLink || !youtubeIdFromUrl(youtubeUrl)}
+            className="shrink-0"
+          >
+            {addingLink ? <Loader2 className="size-3.5 animate-spin" /> : <Link2 className="size-3.5" />}
+            Add link
+          </Button>
+        </form>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Works for every signed-in account: YouTube hosts and streams it, so nothing is
+          uploaded and no Mux slot or minute is used. Uploading a file from your computer needs
+          an upload-enabled account. Either way it is public on the site.
+        </p>
       </div>
     );
   }

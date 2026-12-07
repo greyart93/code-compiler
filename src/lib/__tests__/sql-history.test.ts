@@ -5,6 +5,7 @@ import {
   formatHistoryTime,
   historyPreview,
   parseSqlHistory,
+  removeSqlHistoryEntry,
   type SqlHistoryEntry,
 } from "../sql-history";
 
@@ -31,6 +32,15 @@ describe("SQL history", () => {
     }
     expect(list).toHaveLength(MAX_SQL_HISTORY);
     expect(list[0].sql).toBe(`select ${MAX_SQL_HISTORY + 9}`);
+  });
+
+  it("removes one run and leaves the rest in order", () => {
+    const list = [entry("select 1", 1), entry("select 2", 2), entry("select 3", 3)];
+    expect(removeSqlHistoryEntry(list, "id-2-select 2").map((item) => item.sql)).toEqual([
+      "select 1",
+      "select 3",
+    ]);
+    expect(removeSqlHistoryEntry(list, "missing")).toHaveLength(3);
   });
 
   it("drops malformed stored entries", () => {

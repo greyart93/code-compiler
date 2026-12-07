@@ -1,6 +1,17 @@
-import { randomBytes } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 export const STATE_COOKIE = "codevit_oauth_state";
+
+/** How long a provider round trip may take before its state is refused. */
+const STATE_TTL_MS = 10 * 60_000;
+
+function stateSecret() {
+  return process.env.AUTH_SECRET ?? "dev-secret-change-me";
+}
+
+function signState(value: string) {
+  return createHmac("sha256", stateSecret()).update(value).digest("base64url");
+}
 
 type OAuthProvider = "google" | "github";
 
@@ -22,8 +33,8 @@ export function isOAuthProvider(provider: string): provider is OAuthProvider {
 /**
  * Builds the provider config. `origin` is the public origin of this app, used to
  * build the callback URL that must match the one registered with the provider.
- * Set APP_URL in production; in development it falls back to the request origin
- * so the dev server's port is honoured.
+ * Callers resolve it with `appOriginFor(request)` in `@/lib/site`, which prefers
+ * the configured `APP_URL` over the request URL a proxy may have rewritten.
  */
 export function oauthConfig(provider: string, origin: string): OAuthConfig | null {
   if (!isOAuthProvider(provider)) return null;
@@ -35,13 +46,7 @@ export function oauthConfig(provider: string, origin: string): OAuthConfig | nul
     : process.env.GITHUB_CLIENT_SECRET;
   if (!clientId || !clientSecret) return null;
 
-  // In production use the configured public URL; in development stay on the
-  // origin actually being browsed so the callback matches this dev server.
-  const base =
-    process.env.NODE_ENV === "production"
-      ? (process.env.APP_URL ?? origin)
-      : origin;
-  const originBase = base.replace(/\/+$/, "");
+  const originBase = origin.replace(/\/+$/, "");
 
   return isGoogle
     ? {
@@ -66,6 +71,31 @@ export function oauthConfig(provider: string, origin: string): OAuthConfig | nul
       };
 }
 
+/**
+ * A self-verifying state: `<issued-at>.<nonce>.<hmac>`.
+ *
+ * It used to be a bare random string checked against a cookie, which meant any
+ * cookie loss — a second login tab overwriting it, a cookie blocker, a tab left
+ * open past the ten-minute window — came back as "session expired" and made the
+ * learner sign in twice. The signature cannot be forged, so the callback can
+ * validate the state without depending on the cookie surviving.
+ */
 export function createOAuthState() {
-  return randomBytes(16).toString("hex");
+  const issued = Date.now().toString(36);
+  const nonce = randomBytes(12).toString("hex");
+  return `${issued}.${nonce}.${signState(`${issued}.${nonce}`)}`;
+}
+
+export function verifyOAuthState(state: string | null | undefined): boolean {
+  if (!state) return false;
+  const [issued, nonce, signature] = state.split(".");
+  if (!issued || !nonce || !signature) return false;
+
+  const expected = signState(`${issued}.${nonce}`);
+  const given = Buffer.from(signature);
+  const wanted = Buffer.from(expected);
+  if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return false;
+
+  const at = parseInt(issued, 36);
+  return Number.isFinite(at) && Date.now() - at <= STATE_TTL_MS;
 }

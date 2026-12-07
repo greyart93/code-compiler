@@ -9,10 +9,29 @@
 // regenerated rarely and a stale "solved" is a much smaller problem than a
 // stale "unsolved".
 
+import { JAVA_SPLIT_LESSONS } from "./course-progress";
+
 const key = (slug: string, lessonId: string) =>
   `codevit-exercises-${slug}-${lessonId}`;
 
+/**
+ * The same one-time carry-over as the lesson ticks: exercises solved back when
+ * these lessons were part of the `java` track are copied to the new track's key
+ * the first time the lesson is opened there.
+ */
+function adoptFromJava(slug: string, lessonId: string) {
+  if (!JAVA_SPLIT_LESSONS[slug]?.includes(lessonId)) return;
+  try {
+    if (localStorage.getItem(key(slug, lessonId))) return;
+    const carried = localStorage.getItem(key("java", lessonId));
+    if (carried) localStorage.setItem(key(slug, lessonId), carried);
+  } catch {
+    /* private mode / quota — the exercise just starts unsolved */
+  }
+}
+
 export function readSolvedExercises(slug: string, lessonId: string): Set<number> {
+  adoptFromJava(slug, lessonId);
   try {
     const raw = localStorage.getItem(key(slug, lessonId));
     const list: unknown = raw ? JSON.parse(raw) : [];

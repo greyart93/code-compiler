@@ -31,6 +31,7 @@ export async function GET(_request: Request, { params }: Params) {
             title: video.title,
             status: video.status,
             playbackId: video.playbackId,
+            youtubeId: video.youtubeId,
             duration: video.duration,
             aspectRatio: video.aspectRatio,
             error: video.error,
@@ -60,30 +61,34 @@ export async function DELETE(_request: Request, { params }: Params) {
       return NextResponse.json({ error: "Video not found" }, { status: 404 });
     }
 
-    if ((video.muxAssetId || video.muxUploadId) && !isMuxConfigured()) {
-      return NextResponse.json(
-        { error: "Video hosting is not configured, so the remote asset was left alone" },
-        { status: 503 }
-      );
-    }
-
-    const mux = getMux();
-    if (video.muxAssetId) {
-      try {
-        await mux.video.assets.delete(video.muxAssetId);
-      } catch (error) {
-        console.error("Mux asset delete error:", error);
+    // A YouTube row owns nothing at Mux, so there is no remote half to delete.
+    // Only touch Mux when this row actually has an asset or upload.
+    if (video.muxAssetId || video.muxUploadId) {
+      if (!isMuxConfigured()) {
         return NextResponse.json(
-          { error: "Mux could not delete the asset; the video was kept so you can retry" },
-          { status: 502 }
+          { error: "Video hosting is not configured, so the remote asset was left alone" },
+          { status: 503 }
         );
       }
-    } else if (video.muxUploadId) {
-      try {
-        await mux.video.uploads.cancel(video.muxUploadId);
-      } catch {
-        // Cancelling is best-effort; an upload that already created an asset is
-        // caught by the asset_id branch above on the next attempt.
+
+      const mux = getMux();
+      if (video.muxAssetId) {
+        try {
+          await mux.video.assets.delete(video.muxAssetId);
+        } catch (error) {
+          console.error("Mux asset delete error:", error);
+          return NextResponse.json(
+            { error: "Mux could not delete the asset; the video was kept so you can retry" },
+            { status: 502 }
+          );
+        }
+      } else if (video.muxUploadId) {
+        try {
+          await mux.video.uploads.cancel(video.muxUploadId);
+        } catch {
+          // Cancelling is best-effort; an upload that already created an asset is
+          // caught by the asset_id branch above on the next attempt.
+        }
       }
     }
 

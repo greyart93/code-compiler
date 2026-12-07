@@ -144,8 +144,8 @@ export default function GuidesIndex() {
               </p>
               <h1 className="display mt-3 text-[clamp(44px,8vw,92px)]">Guides.</h1>
               <p className="mt-4 max-w-[66ch] text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-                The long version of a topic, section by section: AWS, Docker, Kafka, Redis — or
-                whatever you are learning right now. Anyone can write one, add runnable code and
+                The long version of a topic, section by section: AWS, Docker, Kafka, Redis, JWT,
+                pnpm — or whatever you are learning right now. Anyone can write one, add runnable code and
                 practice questions, and even publish it as their own version of a course. The AI
                 tutor reads along with the page.
               </p>

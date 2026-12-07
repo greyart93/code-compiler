@@ -4,7 +4,38 @@
 
 export const progressKey = (slug: string) => `codevit-progress-${slug}`;
 
+/**
+ * Lessons that used to live inside the `java` track and now have their own
+ * tracks. Per-lesson progress never reached the server (only the 100 % row
+ * did), so the only copy of an existing learner's ticks is this browser's
+ * `codevit-progress-java` map — it is carried across the first time the new
+ * track is read.
+ */
+export const JAVA_SPLIT_LESSONS: Record<string, string[]> = {
+  "spring-boot": ["jv-34", "jv-35", "jv-36", "jv-37", "jv-38", "jv-39", "jv-40", "jv-41"],
+  hibernate: ["jv-42", "jv-43", "jv-44", "jv-45", "jv-46", "jv-47"],
+};
+
+function adoptFromJava(slug: string) {
+  const ids = JAVA_SPLIT_LESSONS[slug];
+  if (!ids) return;
+  try {
+    // Already used (or already migrated): never overwrite a real map.
+    if (localStorage.getItem(progressKey(slug))) return;
+    const java = readProgress("java");
+    const carried: Record<string, boolean> = {};
+    for (const id of ids) if (java[id]) carried[id] = true;
+    // Nothing ticked yet: write nothing, so a later tick still carries over.
+    if (Object.keys(carried).length > 0) {
+      localStorage.setItem(progressKey(slug), JSON.stringify(carried));
+    }
+  } catch {
+    /* private mode / quota — progress just starts empty */
+  }
+}
+
 export function readProgress(slug: string): Record<string, boolean> {
+  adoptFromJava(slug);
   try {
     const raw = localStorage.getItem(progressKey(slug));
     return raw ? JSON.parse(raw) : {};

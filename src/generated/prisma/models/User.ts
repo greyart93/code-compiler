@@ -215,10 +215,13 @@ export type UserWhereInput = {
   replies?: Prisma.ReplyListRelationFilter
   votes?: Prisma.VoteListRelationFilter
   courseProgress?: Prisma.CourseProgressListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
   activityDays?: Prisma.ActivityDayListRelationFilter
   notes?: Prisma.NoteListRelationFilter
   guides?: Prisma.GuideListRelationFilter
+  tutorialLikes?: Prisma.TutorialLikeListRelationFilter
   tutorChats?: Prisma.TutorChatListRelationFilter
+  savedLists?: Prisma.SavedListListRelationFilter
   interviewSessions?: Prisma.InterviewSessionListRelationFilter
   codeAttempts?: Prisma.CodeAttemptListRelationFilter
   streak?: Prisma.XOR<Prisma.StreakNullableScalarRelationFilter, Prisma.StreakWhereInput> | null
@@ -229,6 +232,7 @@ export type UserWhereInput = {
   collections?: Prisma.CollectionListRelationFilter
   videos?: Prisma.VideoListRelationFilter
   playlists?: Prisma.PlaylistListRelationFilter
+  sqlDatasets?: Prisma.SqlDatasetListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -249,10 +253,13 @@ export type UserOrderByWithRelationInput = {
   replies?: Prisma.ReplyOrderByRelationAggregateInput
   votes?: Prisma.VoteOrderByRelationAggregateInput
   courseProgress?: Prisma.CourseProgressOrderByRelationAggregateInput
+  certificates?: Prisma.CertificateOrderByRelationAggregateInput
   activityDays?: Prisma.ActivityDayOrderByRelationAggregateInput
   notes?: Prisma.NoteOrderByRelationAggregateInput
   guides?: Prisma.GuideOrderByRelationAggregateInput
+  tutorialLikes?: Prisma.TutorialLikeOrderByRelationAggregateInput
   tutorChats?: Prisma.TutorChatOrderByRelationAggregateInput
+  savedLists?: Prisma.SavedListOrderByRelationAggregateInput
   interviewSessions?: Prisma.InterviewSessionOrderByRelationAggregateInput
   codeAttempts?: Prisma.CodeAttemptOrderByRelationAggregateInput
   streak?: Prisma.StreakOrderByWithRelationInput
@@ -263,6 +270,7 @@ export type UserOrderByWithRelationInput = {
   collections?: Prisma.CollectionOrderByRelationAggregateInput
   videos?: Prisma.VideoOrderByRelationAggregateInput
   playlists?: Prisma.PlaylistOrderByRelationAggregateInput
+  sqlDatasets?: Prisma.SqlDatasetOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -286,10 +294,13 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   replies?: Prisma.ReplyListRelationFilter
   votes?: Prisma.VoteListRelationFilter
   courseProgress?: Prisma.CourseProgressListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
   activityDays?: Prisma.ActivityDayListRelationFilter
   notes?: Prisma.NoteListRelationFilter
   guides?: Prisma.GuideListRelationFilter
+  tutorialLikes?: Prisma.TutorialLikeListRelationFilter
   tutorChats?: Prisma.TutorChatListRelationFilter
+  savedLists?: Prisma.SavedListListRelationFilter
   interviewSessions?: Prisma.InterviewSessionListRelationFilter
   codeAttempts?: Prisma.CodeAttemptListRelationFilter
   streak?: Prisma.XOR<Prisma.StreakNullableScalarRelationFilter, Prisma.StreakWhereInput> | null
@@ -300,6 +311,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   collections?: Prisma.CollectionListRelationFilter
   videos?: Prisma.VideoListRelationFilter
   playlists?: Prisma.PlaylistListRelationFilter
+  sqlDatasets?: Prisma.SqlDatasetListRelationFilter
 }, "id" | "email" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -348,10 +360,13 @@ export type UserCreateInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -362,6 +377,7 @@ export type UserCreateInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -382,10 +398,13 @@ export type UserUncheckedCreateInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -396,6 +415,7 @@ export type UserUncheckedCreateInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -416,10 +436,13 @@ export type UserUpdateInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -430,6 +453,7 @@ export type UserUpdateInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -450,10 +474,13 @@ export type UserUncheckedUpdateInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -464,6 +491,7 @@ export type UserUncheckedUpdateInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -724,6 +752,20 @@ export type UserUpdateOneRequiredWithoutCodeAttemptsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCodeAttemptsInput, Prisma.UserUpdateWithoutCodeAttemptsInput>, Prisma.UserUncheckedUpdateWithoutCodeAttemptsInput>
 }
 
+export type UserCreateNestedOneWithoutCertificatesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCertificatesInput, Prisma.UserUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCertificatesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCertificatesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCertificatesInput, Prisma.UserUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCertificatesInput
+  upsert?: Prisma.UserUpsertWithoutCertificatesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCertificatesInput, Prisma.UserUpdateWithoutCertificatesInput>, Prisma.UserUncheckedUpdateWithoutCertificatesInput>
+}
+
 export type UserCreateNestedOneWithoutCourseProgressInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCourseProgressInput, Prisma.UserUncheckedCreateWithoutCourseProgressInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourseProgressInput
@@ -736,6 +778,20 @@ export type UserUpdateOneRequiredWithoutCourseProgressNestedInput = {
   upsert?: Prisma.UserUpsertWithoutCourseProgressInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCourseProgressInput, Prisma.UserUpdateWithoutCourseProgressInput>, Prisma.UserUncheckedUpdateWithoutCourseProgressInput>
+}
+
+export type UserCreateNestedOneWithoutSqlDatasetsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSqlDatasetsInput, Prisma.UserUncheckedCreateWithoutSqlDatasetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSqlDatasetsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSqlDatasetsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSqlDatasetsInput, Prisma.UserUncheckedCreateWithoutSqlDatasetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSqlDatasetsInput
+  upsert?: Prisma.UserUpsertWithoutSqlDatasetsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSqlDatasetsInput, Prisma.UserUpdateWithoutSqlDatasetsInput>, Prisma.UserUncheckedUpdateWithoutSqlDatasetsInput>
 }
 
 export type UserCreateNestedOneWithoutSnippetsInput = {
@@ -808,6 +864,20 @@ export type UserUpdateOneRequiredWithoutPlaylistsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPlaylistsInput, Prisma.UserUpdateWithoutPlaylistsInput>, Prisma.UserUncheckedUpdateWithoutPlaylistsInput>
 }
 
+export type UserCreateNestedOneWithoutSavedListsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedListsInput, Prisma.UserUncheckedCreateWithoutSavedListsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedListsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSavedListsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedListsInput, Prisma.UserUncheckedCreateWithoutSavedListsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedListsInput
+  upsert?: Prisma.UserUpsertWithoutSavedListsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSavedListsInput, Prisma.UserUpdateWithoutSavedListsInput>, Prisma.UserUncheckedUpdateWithoutSavedListsInput>
+}
+
 export type UserCreateNestedOneWithoutTutorialsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutTutorialsInput, Prisma.UserUncheckedCreateWithoutTutorialsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutTutorialsInput
@@ -820,6 +890,20 @@ export type UserUpdateOneRequiredWithoutTutorialsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutTutorialsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTutorialsInput, Prisma.UserUpdateWithoutTutorialsInput>, Prisma.UserUncheckedUpdateWithoutTutorialsInput>
+}
+
+export type UserCreateNestedOneWithoutTutorialLikesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTutorialLikesInput, Prisma.UserUncheckedCreateWithoutTutorialLikesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTutorialLikesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutTutorialLikesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTutorialLikesInput, Prisma.UserUncheckedCreateWithoutTutorialLikesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTutorialLikesInput
+  upsert?: Prisma.UserUpsertWithoutTutorialLikesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTutorialLikesInput, Prisma.UserUpdateWithoutTutorialLikesInput>, Prisma.UserUncheckedUpdateWithoutTutorialLikesInput>
 }
 
 export type UserCreateNestedOneWithoutQuestionsInput = {
@@ -896,10 +980,13 @@ export type UserCreateWithoutFollowingInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -909,6 +996,7 @@ export type UserCreateWithoutFollowingInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowingInput = {
@@ -929,10 +1017,13 @@ export type UserUncheckedCreateWithoutFollowingInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -942,6 +1033,7 @@ export type UserUncheckedCreateWithoutFollowingInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowingInput = {
@@ -967,10 +1059,13 @@ export type UserCreateWithoutFollowersInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -980,6 +1075,7 @@ export type UserCreateWithoutFollowersInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowersInput = {
@@ -1000,10 +1096,13 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -1013,6 +1112,7 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowersInput = {
@@ -1049,10 +1149,13 @@ export type UserUpdateWithoutFollowingInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -1062,6 +1165,7 @@ export type UserUpdateWithoutFollowingInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowingInput = {
@@ -1082,10 +1186,13 @@ export type UserUncheckedUpdateWithoutFollowingInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -1095,6 +1202,7 @@ export type UserUncheckedUpdateWithoutFollowingInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutFollowersInput = {
@@ -1126,10 +1234,13 @@ export type UserUpdateWithoutFollowersInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -1139,6 +1250,7 @@ export type UserUpdateWithoutFollowersInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowersInput = {
@@ -1159,10 +1271,13 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -1172,6 +1287,7 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCollectionsInput = {
@@ -1192,10 +1308,13 @@ export type UserCreateWithoutCollectionsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -1205,6 +1324,7 @@ export type UserCreateWithoutCollectionsInput = {
   followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCollectionsInput = {
@@ -1225,10 +1345,13 @@ export type UserUncheckedCreateWithoutCollectionsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -1238,6 +1361,7 @@ export type UserUncheckedCreateWithoutCollectionsInput = {
   followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCollectionsInput = {
@@ -1274,10 +1398,13 @@ export type UserUpdateWithoutCollectionsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -1287,6 +1414,7 @@ export type UserUpdateWithoutCollectionsInput = {
   followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCollectionsInput = {
@@ -1307,10 +1435,13 @@ export type UserUncheckedUpdateWithoutCollectionsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -1320,6 +1451,7 @@ export type UserUncheckedUpdateWithoutCollectionsInput = {
   followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutActivityDaysInput = {
@@ -1340,9 +1472,12 @@ export type UserCreateWithoutActivityDaysInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -1353,6 +1488,7 @@ export type UserCreateWithoutActivityDaysInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutActivityDaysInput = {
@@ -1373,9 +1509,12 @@ export type UserUncheckedCreateWithoutActivityDaysInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -1386,6 +1525,7 @@ export type UserUncheckedCreateWithoutActivityDaysInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutActivityDaysInput = {
@@ -1422,9 +1562,12 @@ export type UserUpdateWithoutActivityDaysInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -1435,6 +1578,7 @@ export type UserUpdateWithoutActivityDaysInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivityDaysInput = {
@@ -1455,9 +1599,12 @@ export type UserUncheckedUpdateWithoutActivityDaysInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -1468,6 +1615,7 @@ export type UserUncheckedUpdateWithoutActivityDaysInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStreakInput = {
@@ -1488,10 +1636,13 @@ export type UserCreateWithoutStreakInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomCreateNestedManyWithoutInterviewerInput
@@ -1501,6 +1652,7 @@ export type UserCreateWithoutStreakInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStreakInput = {
@@ -1521,10 +1673,13 @@ export type UserUncheckedCreateWithoutStreakInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutInterviewerInput
@@ -1534,6 +1689,7 @@ export type UserUncheckedCreateWithoutStreakInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStreakInput = {
@@ -1570,10 +1726,13 @@ export type UserUpdateWithoutStreakInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUpdateManyWithoutInterviewerNestedInput
@@ -1583,6 +1742,7 @@ export type UserUpdateWithoutStreakInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStreakInput = {
@@ -1603,10 +1763,13 @@ export type UserUncheckedUpdateWithoutStreakInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerNestedInput
@@ -1616,6 +1779,7 @@ export type UserUncheckedUpdateWithoutStreakInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotesInput = {
@@ -1636,9 +1800,12 @@ export type UserCreateWithoutNotesInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -1649,6 +1816,7 @@ export type UserCreateWithoutNotesInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotesInput = {
@@ -1669,9 +1837,12 @@ export type UserUncheckedCreateWithoutNotesInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -1682,6 +1853,7 @@ export type UserUncheckedCreateWithoutNotesInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotesInput = {
@@ -1718,9 +1890,12 @@ export type UserUpdateWithoutNotesInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -1731,6 +1906,7 @@ export type UserUpdateWithoutNotesInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotesInput = {
@@ -1751,9 +1927,12 @@ export type UserUncheckedUpdateWithoutNotesInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -1764,6 +1943,7 @@ export type UserUncheckedUpdateWithoutNotesInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGuidesInput = {
@@ -1784,9 +1964,12 @@ export type UserCreateWithoutGuidesInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -1797,6 +1980,7 @@ export type UserCreateWithoutGuidesInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGuidesInput = {
@@ -1817,9 +2001,12 @@ export type UserUncheckedCreateWithoutGuidesInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -1830,6 +2017,7 @@ export type UserUncheckedCreateWithoutGuidesInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGuidesInput = {
@@ -1866,9 +2054,12 @@ export type UserUpdateWithoutGuidesInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -1879,6 +2070,7 @@ export type UserUpdateWithoutGuidesInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGuidesInput = {
@@ -1899,9 +2091,12 @@ export type UserUncheckedUpdateWithoutGuidesInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -1912,6 +2107,7 @@ export type UserUncheckedUpdateWithoutGuidesInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTutorChatsInput = {
@@ -1932,9 +2128,12 @@ export type UserCreateWithoutTutorChatsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -1945,6 +2144,7 @@ export type UserCreateWithoutTutorChatsInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTutorChatsInput = {
@@ -1965,9 +2165,12 @@ export type UserUncheckedCreateWithoutTutorChatsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -1978,6 +2181,7 @@ export type UserUncheckedCreateWithoutTutorChatsInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTutorChatsInput = {
@@ -2014,9 +2218,12 @@ export type UserUpdateWithoutTutorChatsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -2027,6 +2234,7 @@ export type UserUpdateWithoutTutorChatsInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTutorChatsInput = {
@@ -2047,9 +2255,12 @@ export type UserUncheckedUpdateWithoutTutorChatsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -2060,6 +2271,7 @@ export type UserUncheckedUpdateWithoutTutorChatsInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInterviewSessionsInput = {
@@ -2080,10 +2292,13 @@ export type UserCreateWithoutInterviewSessionsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomCreateNestedManyWithoutInterviewerInput
@@ -2093,6 +2308,7 @@ export type UserCreateWithoutInterviewSessionsInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInterviewSessionsInput = {
@@ -2113,10 +2329,13 @@ export type UserUncheckedCreateWithoutInterviewSessionsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutInterviewerInput
@@ -2126,6 +2345,7 @@ export type UserUncheckedCreateWithoutInterviewSessionsInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInterviewSessionsInput = {
@@ -2162,10 +2382,13 @@ export type UserUpdateWithoutInterviewSessionsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUpdateManyWithoutInterviewerNestedInput
@@ -2175,6 +2398,7 @@ export type UserUpdateWithoutInterviewSessionsInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInterviewSessionsInput = {
@@ -2195,10 +2419,13 @@ export type UserUncheckedUpdateWithoutInterviewSessionsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerNestedInput
@@ -2208,6 +2435,7 @@ export type UserUncheckedUpdateWithoutInterviewSessionsInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLiveInterviewsHostedInput = {
@@ -2228,10 +2456,13 @@ export type UserCreateWithoutLiveInterviewsHostedInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -2241,6 +2472,7 @@ export type UserCreateWithoutLiveInterviewsHostedInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLiveInterviewsHostedInput = {
@@ -2261,10 +2493,13 @@ export type UserUncheckedCreateWithoutLiveInterviewsHostedInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -2274,6 +2509,7 @@ export type UserUncheckedCreateWithoutLiveInterviewsHostedInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLiveInterviewsHostedInput = {
@@ -2299,10 +2535,13 @@ export type UserCreateWithoutLiveInterviewsTakenInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -2312,6 +2551,7 @@ export type UserCreateWithoutLiveInterviewsTakenInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLiveInterviewsTakenInput = {
@@ -2332,10 +2572,13 @@ export type UserUncheckedCreateWithoutLiveInterviewsTakenInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -2345,6 +2588,7 @@ export type UserUncheckedCreateWithoutLiveInterviewsTakenInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLiveInterviewsTakenInput = {
@@ -2381,10 +2625,13 @@ export type UserUpdateWithoutLiveInterviewsHostedInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -2394,6 +2641,7 @@ export type UserUpdateWithoutLiveInterviewsHostedInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLiveInterviewsHostedInput = {
@@ -2414,10 +2662,13 @@ export type UserUncheckedUpdateWithoutLiveInterviewsHostedInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -2427,6 +2678,7 @@ export type UserUncheckedUpdateWithoutLiveInterviewsHostedInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutLiveInterviewsTakenInput = {
@@ -2458,10 +2710,13 @@ export type UserUpdateWithoutLiveInterviewsTakenInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -2471,6 +2726,7 @@ export type UserUpdateWithoutLiveInterviewsTakenInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLiveInterviewsTakenInput = {
@@ -2491,10 +2747,13 @@ export type UserUncheckedUpdateWithoutLiveInterviewsTakenInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -2504,6 +2763,7 @@ export type UserUncheckedUpdateWithoutLiveInterviewsTakenInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCodeAttemptsInput = {
@@ -2524,10 +2784,13 @@ export type UserCreateWithoutCodeAttemptsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomCreateNestedManyWithoutInterviewerInput
@@ -2537,6 +2800,7 @@ export type UserCreateWithoutCodeAttemptsInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCodeAttemptsInput = {
@@ -2557,10 +2821,13 @@ export type UserUncheckedCreateWithoutCodeAttemptsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutInterviewerInput
@@ -2570,6 +2837,7 @@ export type UserUncheckedCreateWithoutCodeAttemptsInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCodeAttemptsInput = {
@@ -2606,10 +2874,13 @@ export type UserUpdateWithoutCodeAttemptsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUpdateManyWithoutInterviewerNestedInput
@@ -2619,6 +2890,7 @@ export type UserUpdateWithoutCodeAttemptsInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCodeAttemptsInput = {
@@ -2639,10 +2911,13 @@ export type UserUncheckedUpdateWithoutCodeAttemptsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
   liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerNestedInput
@@ -2652,6 +2927,171 @@ export type UserUncheckedUpdateWithoutCodeAttemptsInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCertificatesInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCertificatesInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetUncheckedCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerUncheckedCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCertificatesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCertificatesInput, Prisma.UserUncheckedCreateWithoutCertificatesInput>
+}
+
+export type UserUpsertWithoutCertificatesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCertificatesInput, Prisma.UserUncheckedUpdateWithoutCertificatesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCertificatesInput, Prisma.UserUncheckedCreateWithoutCertificatesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCertificatesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCertificatesInput, Prisma.UserUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type UserUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUncheckedUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUncheckedUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUncheckedUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCourseProgressInput = {
@@ -2671,10 +3111,13 @@ export type UserCreateWithoutCourseProgressInput = {
   answers?: Prisma.AnswerCreateNestedManyWithoutUserInput
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -2685,6 +3128,7 @@ export type UserCreateWithoutCourseProgressInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCourseProgressInput = {
@@ -2704,10 +3148,13 @@ export type UserUncheckedCreateWithoutCourseProgressInput = {
   answers?: Prisma.AnswerUncheckedCreateNestedManyWithoutUserInput
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -2718,6 +3165,7 @@ export type UserUncheckedCreateWithoutCourseProgressInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCourseProgressInput = {
@@ -2753,10 +3201,13 @@ export type UserUpdateWithoutCourseProgressInput = {
   answers?: Prisma.AnswerUpdateManyWithoutUserNestedInput
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -2767,6 +3218,7 @@ export type UserUpdateWithoutCourseProgressInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourseProgressInput = {
@@ -2786,10 +3238,178 @@ export type UserUncheckedUpdateWithoutCourseProgressInput = {
   answers?: Prisma.AnswerUncheckedUpdateManyWithoutUserNestedInput
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSqlDatasetsInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSqlDatasetsInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetUncheckedCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerUncheckedCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSqlDatasetsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSqlDatasetsInput, Prisma.UserUncheckedCreateWithoutSqlDatasetsInput>
+}
+
+export type UserUpsertWithoutSqlDatasetsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSqlDatasetsInput, Prisma.UserUncheckedUpdateWithoutSqlDatasetsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSqlDatasetsInput, Prisma.UserUncheckedCreateWithoutSqlDatasetsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSqlDatasetsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSqlDatasetsInput, Prisma.UserUncheckedUpdateWithoutSqlDatasetsInput>
+}
+
+export type UserUpdateWithoutSqlDatasetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSqlDatasetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUncheckedUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUncheckedUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUncheckedUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -2819,10 +3439,13 @@ export type UserCreateWithoutSnippetsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -2833,6 +3456,7 @@ export type UserCreateWithoutSnippetsInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSnippetsInput = {
@@ -2852,10 +3476,13 @@ export type UserUncheckedCreateWithoutSnippetsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -2866,6 +3493,7 @@ export type UserUncheckedCreateWithoutSnippetsInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSnippetsInput = {
@@ -2901,10 +3529,13 @@ export type UserUpdateWithoutSnippetsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -2915,6 +3546,7 @@ export type UserUpdateWithoutSnippetsInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSnippetsInput = {
@@ -2934,10 +3566,13 @@ export type UserUncheckedUpdateWithoutSnippetsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -2948,6 +3583,7 @@ export type UserUncheckedUpdateWithoutSnippetsInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLikesInput = {
@@ -2967,10 +3603,13 @@ export type UserCreateWithoutLikesInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -2981,6 +3620,7 @@ export type UserCreateWithoutLikesInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLikesInput = {
@@ -3000,10 +3640,13 @@ export type UserUncheckedCreateWithoutLikesInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -3014,6 +3657,7 @@ export type UserUncheckedCreateWithoutLikesInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLikesInput = {
@@ -3049,10 +3693,13 @@ export type UserUpdateWithoutLikesInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -3063,6 +3710,7 @@ export type UserUpdateWithoutLikesInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLikesInput = {
@@ -3082,10 +3730,13 @@ export type UserUncheckedUpdateWithoutLikesInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -3096,6 +3747,7 @@ export type UserUncheckedUpdateWithoutLikesInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -3115,10 +3767,13 @@ export type UserCreateWithoutCommentsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -3129,6 +3784,7 @@ export type UserCreateWithoutCommentsInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -3148,10 +3804,13 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -3162,6 +3821,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -3197,10 +3857,13 @@ export type UserUpdateWithoutCommentsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -3211,6 +3874,7 @@ export type UserUpdateWithoutCommentsInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -3230,10 +3894,13 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -3244,6 +3911,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVideosInput = {
@@ -3264,10 +3932,13 @@ export type UserCreateWithoutVideosInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -3277,6 +3948,7 @@ export type UserCreateWithoutVideosInput = {
   followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVideosInput = {
@@ -3297,10 +3969,13 @@ export type UserUncheckedCreateWithoutVideosInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -3310,6 +3985,7 @@ export type UserUncheckedCreateWithoutVideosInput = {
   followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVideosInput = {
@@ -3346,10 +4022,13 @@ export type UserUpdateWithoutVideosInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -3359,6 +4038,7 @@ export type UserUpdateWithoutVideosInput = {
   followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVideosInput = {
@@ -3379,10 +4059,13 @@ export type UserUncheckedUpdateWithoutVideosInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -3392,6 +4075,7 @@ export type UserUncheckedUpdateWithoutVideosInput = {
   followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPlaylistsInput = {
@@ -3412,10 +4096,13 @@ export type UserCreateWithoutPlaylistsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -3425,6 +4112,7 @@ export type UserCreateWithoutPlaylistsInput = {
   followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPlaylistsInput = {
@@ -3445,10 +4133,13 @@ export type UserUncheckedCreateWithoutPlaylistsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -3458,6 +4149,7 @@ export type UserUncheckedCreateWithoutPlaylistsInput = {
   followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPlaylistsInput = {
@@ -3494,10 +4186,13 @@ export type UserUpdateWithoutPlaylistsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -3507,6 +4202,7 @@ export type UserUpdateWithoutPlaylistsInput = {
   followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlaylistsInput = {
@@ -3527,9 +4223,175 @@ export type UserUncheckedUpdateWithoutPlaylistsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSavedListsInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSavedListsInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetUncheckedCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerUncheckedCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSavedListsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedListsInput, Prisma.UserUncheckedCreateWithoutSavedListsInput>
+}
+
+export type UserUpsertWithoutSavedListsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSavedListsInput, Prisma.UserUncheckedUpdateWithoutSavedListsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedListsInput, Prisma.UserUncheckedCreateWithoutSavedListsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSavedListsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSavedListsInput, Prisma.UserUncheckedUpdateWithoutSavedListsInput>
+}
+
+export type UserUpdateWithoutSavedListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSavedListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUncheckedUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUncheckedUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUncheckedUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
@@ -3540,6 +4402,8 @@ export type UserUncheckedUpdateWithoutPlaylistsInput = {
   followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTutorialsInput = {
@@ -3559,10 +4423,13 @@ export type UserCreateWithoutTutorialsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -3573,6 +4440,7 @@ export type UserCreateWithoutTutorialsInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTutorialsInput = {
@@ -3592,10 +4460,13 @@ export type UserUncheckedCreateWithoutTutorialsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -3606,6 +4477,7 @@ export type UserUncheckedCreateWithoutTutorialsInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTutorialsInput = {
@@ -3641,10 +4513,13 @@ export type UserUpdateWithoutTutorialsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -3655,6 +4530,7 @@ export type UserUpdateWithoutTutorialsInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTutorialsInput = {
@@ -3674,10 +4550,13 @@ export type UserUncheckedUpdateWithoutTutorialsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -3688,6 +4567,171 @@ export type UserUncheckedUpdateWithoutTutorialsInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutTutorialLikesInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutTutorialLikesInput = {
+  id?: string
+  email: string
+  username: string
+  name?: string | null
+  password?: string | null
+  bio?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  snippets?: Prisma.SnippetUncheckedCreateNestedManyWithoutUserInput
+  tutorials?: Prisma.TutorialUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutUserInput
+  answers?: Prisma.AnswerUncheckedCreateNestedManyWithoutUserInput
+  replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
+  votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
+  courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
+  activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
+  streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutInterviewerInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedCreateNestedManyWithoutCandidateInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
+  videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutTutorialLikesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTutorialLikesInput, Prisma.UserUncheckedCreateWithoutTutorialLikesInput>
+}
+
+export type UserUpsertWithoutTutorialLikesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTutorialLikesInput, Prisma.UserUncheckedUpdateWithoutTutorialLikesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTutorialLikesInput, Prisma.UserUncheckedCreateWithoutTutorialLikesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTutorialLikesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTutorialLikesInput, Prisma.UserUncheckedUpdateWithoutTutorialLikesInput>
+}
+
+export type UserUpdateWithoutTutorialLikesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTutorialLikesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  snippets?: Prisma.SnippetUncheckedUpdateManyWithoutUserNestedInput
+  tutorials?: Prisma.TutorialUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  questions?: Prisma.QuestionUncheckedUpdateManyWithoutUserNestedInput
+  answers?: Prisma.AnswerUncheckedUpdateManyWithoutUserNestedInput
+  replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
+  votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
+  courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
+  activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
+  codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
+  streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
+  liveInterviewsHosted?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutInterviewerNestedInput
+  liveInterviewsTaken?: Prisma.LiveInterviewRoomUncheckedUpdateManyWithoutCandidateNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
+  videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutQuestionsInput = {
@@ -3707,10 +4751,13 @@ export type UserCreateWithoutQuestionsInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -3721,6 +4768,7 @@ export type UserCreateWithoutQuestionsInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutQuestionsInput = {
@@ -3740,10 +4788,13 @@ export type UserUncheckedCreateWithoutQuestionsInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -3754,6 +4805,7 @@ export type UserUncheckedCreateWithoutQuestionsInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutQuestionsInput = {
@@ -3789,10 +4841,13 @@ export type UserUpdateWithoutQuestionsInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -3803,6 +4858,7 @@ export type UserUpdateWithoutQuestionsInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuestionsInput = {
@@ -3822,10 +4878,13 @@ export type UserUncheckedUpdateWithoutQuestionsInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -3836,6 +4895,7 @@ export type UserUncheckedUpdateWithoutQuestionsInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAnswersInput = {
@@ -3855,10 +4915,13 @@ export type UserCreateWithoutAnswersInput = {
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -3869,6 +4932,7 @@ export type UserCreateWithoutAnswersInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAnswersInput = {
@@ -3888,10 +4952,13 @@ export type UserUncheckedCreateWithoutAnswersInput = {
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -3902,6 +4969,7 @@ export type UserUncheckedCreateWithoutAnswersInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAnswersInput = {
@@ -3937,10 +5005,13 @@ export type UserUpdateWithoutAnswersInput = {
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -3951,6 +5022,7 @@ export type UserUpdateWithoutAnswersInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAnswersInput = {
@@ -3970,10 +5042,13 @@ export type UserUncheckedUpdateWithoutAnswersInput = {
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -3984,6 +5059,7 @@ export type UserUncheckedUpdateWithoutAnswersInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRepliesInput = {
@@ -4003,10 +5079,13 @@ export type UserCreateWithoutRepliesInput = {
   answers?: Prisma.AnswerCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -4017,6 +5096,7 @@ export type UserCreateWithoutRepliesInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRepliesInput = {
@@ -4036,10 +5116,13 @@ export type UserUncheckedCreateWithoutRepliesInput = {
   answers?: Prisma.AnswerUncheckedCreateNestedManyWithoutUserInput
   votes?: Prisma.VoteUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -4050,6 +5133,7 @@ export type UserUncheckedCreateWithoutRepliesInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRepliesInput = {
@@ -4085,10 +5169,13 @@ export type UserUpdateWithoutRepliesInput = {
   answers?: Prisma.AnswerUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -4099,6 +5186,7 @@ export type UserUpdateWithoutRepliesInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRepliesInput = {
@@ -4118,10 +5206,13 @@ export type UserUncheckedUpdateWithoutRepliesInput = {
   answers?: Prisma.AnswerUncheckedUpdateManyWithoutUserNestedInput
   votes?: Prisma.VoteUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -4132,6 +5223,7 @@ export type UserUncheckedUpdateWithoutRepliesInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVotesInput = {
@@ -4151,10 +5243,13 @@ export type UserCreateWithoutVotesInput = {
   answers?: Prisma.AnswerCreateNestedManyWithoutUserInput
   replies?: Prisma.ReplyCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakCreateNestedOneWithoutUserInput
@@ -4165,6 +5260,7 @@ export type UserCreateWithoutVotesInput = {
   collections?: Prisma.CollectionCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVotesInput = {
@@ -4184,10 +5280,13 @@ export type UserUncheckedCreateWithoutVotesInput = {
   answers?: Prisma.AnswerUncheckedCreateNestedManyWithoutUserInput
   replies?: Prisma.ReplyUncheckedCreateNestedManyWithoutUserInput
   courseProgress?: Prisma.CourseProgressUncheckedCreateNestedManyWithoutUserInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
   activityDays?: Prisma.ActivityDayUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   guides?: Prisma.GuideUncheckedCreateNestedManyWithoutUserInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutUserInput
   tutorChats?: Prisma.TutorChatUncheckedCreateNestedManyWithoutUserInput
+  savedLists?: Prisma.SavedListUncheckedCreateNestedManyWithoutUserInput
   interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
   codeAttempts?: Prisma.CodeAttemptUncheckedCreateNestedManyWithoutUserInput
   streak?: Prisma.StreakUncheckedCreateNestedOneWithoutUserInput
@@ -4198,6 +5297,7 @@ export type UserUncheckedCreateWithoutVotesInput = {
   collections?: Prisma.CollectionUncheckedCreateNestedManyWithoutUserInput
   videos?: Prisma.VideoUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVotesInput = {
@@ -4233,10 +5333,13 @@ export type UserUpdateWithoutVotesInput = {
   answers?: Prisma.AnswerUpdateManyWithoutUserNestedInput
   replies?: Prisma.ReplyUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUpdateOneWithoutUserNestedInput
@@ -4247,6 +5350,7 @@ export type UserUpdateWithoutVotesInput = {
   collections?: Prisma.CollectionUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVotesInput = {
@@ -4266,10 +5370,13 @@ export type UserUncheckedUpdateWithoutVotesInput = {
   answers?: Prisma.AnswerUncheckedUpdateManyWithoutUserNestedInput
   replies?: Prisma.ReplyUncheckedUpdateManyWithoutUserNestedInput
   courseProgress?: Prisma.CourseProgressUncheckedUpdateManyWithoutUserNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
   activityDays?: Prisma.ActivityDayUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   guides?: Prisma.GuideUncheckedUpdateManyWithoutUserNestedInput
+  tutorialLikes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutUserNestedInput
   tutorChats?: Prisma.TutorChatUncheckedUpdateManyWithoutUserNestedInput
+  savedLists?: Prisma.SavedListUncheckedUpdateManyWithoutUserNestedInput
   interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
   codeAttempts?: Prisma.CodeAttemptUncheckedUpdateManyWithoutUserNestedInput
   streak?: Prisma.StreakUncheckedUpdateOneWithoutUserNestedInput
@@ -4280,6 +5387,7 @@ export type UserUncheckedUpdateWithoutVotesInput = {
   collections?: Prisma.CollectionUncheckedUpdateManyWithoutUserNestedInput
   videos?: Prisma.VideoUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  sqlDatasets?: Prisma.SqlDatasetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -4297,10 +5405,13 @@ export type UserCountOutputType = {
   replies: number
   votes: number
   courseProgress: number
+  certificates: number
   activityDays: number
   notes: number
   guides: number
+  tutorialLikes: number
   tutorChats: number
+  savedLists: number
   interviewSessions: number
   codeAttempts: number
   liveInterviewsHosted: number
@@ -4310,6 +5421,7 @@ export type UserCountOutputType = {
   collections: number
   videos: number
   playlists: number
+  sqlDatasets: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4322,10 +5434,13 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   replies?: boolean | UserCountOutputTypeCountRepliesArgs
   votes?: boolean | UserCountOutputTypeCountVotesArgs
   courseProgress?: boolean | UserCountOutputTypeCountCourseProgressArgs
+  certificates?: boolean | UserCountOutputTypeCountCertificatesArgs
   activityDays?: boolean | UserCountOutputTypeCountActivityDaysArgs
   notes?: boolean | UserCountOutputTypeCountNotesArgs
   guides?: boolean | UserCountOutputTypeCountGuidesArgs
+  tutorialLikes?: boolean | UserCountOutputTypeCountTutorialLikesArgs
   tutorChats?: boolean | UserCountOutputTypeCountTutorChatsArgs
+  savedLists?: boolean | UserCountOutputTypeCountSavedListsArgs
   interviewSessions?: boolean | UserCountOutputTypeCountInterviewSessionsArgs
   codeAttempts?: boolean | UserCountOutputTypeCountCodeAttemptsArgs
   liveInterviewsHosted?: boolean | UserCountOutputTypeCountLiveInterviewsHostedArgs
@@ -4335,6 +5450,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   collections?: boolean | UserCountOutputTypeCountCollectionsArgs
   videos?: boolean | UserCountOutputTypeCountVideosArgs
   playlists?: boolean | UserCountOutputTypeCountPlaylistsArgs
+  sqlDatasets?: boolean | UserCountOutputTypeCountSqlDatasetsArgs
 }
 
 /**
@@ -4413,6 +5529,13 @@ export type UserCountOutputTypeCountCourseProgressArgs<ExtArgs extends runtime.T
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountActivityDaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ActivityDayWhereInput
 }
@@ -4434,8 +5557,22 @@ export type UserCountOutputTypeCountGuidesArgs<ExtArgs extends runtime.Types.Ext
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountTutorialLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TutorialLikeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountTutorChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TutorChatWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSavedListsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavedListWhereInput
 }
 
 /**
@@ -4501,6 +5638,13 @@ export type UserCountOutputTypeCountPlaylistsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.PlaylistWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSqlDatasetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SqlDatasetWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4520,10 +5664,13 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   replies?: boolean | Prisma.User$repliesArgs<ExtArgs>
   votes?: boolean | Prisma.User$votesArgs<ExtArgs>
   courseProgress?: boolean | Prisma.User$courseProgressArgs<ExtArgs>
+  certificates?: boolean | Prisma.User$certificatesArgs<ExtArgs>
   activityDays?: boolean | Prisma.User$activityDaysArgs<ExtArgs>
   notes?: boolean | Prisma.User$notesArgs<ExtArgs>
   guides?: boolean | Prisma.User$guidesArgs<ExtArgs>
+  tutorialLikes?: boolean | Prisma.User$tutorialLikesArgs<ExtArgs>
   tutorChats?: boolean | Prisma.User$tutorChatsArgs<ExtArgs>
+  savedLists?: boolean | Prisma.User$savedListsArgs<ExtArgs>
   interviewSessions?: boolean | Prisma.User$interviewSessionsArgs<ExtArgs>
   codeAttempts?: boolean | Prisma.User$codeAttemptsArgs<ExtArgs>
   streak?: boolean | Prisma.User$streakArgs<ExtArgs>
@@ -4534,6 +5681,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   collections?: boolean | Prisma.User$collectionsArgs<ExtArgs>
   videos?: boolean | Prisma.User$videosArgs<ExtArgs>
   playlists?: boolean | Prisma.User$playlistsArgs<ExtArgs>
+  sqlDatasets?: boolean | Prisma.User$sqlDatasetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4581,10 +5729,13 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   replies?: boolean | Prisma.User$repliesArgs<ExtArgs>
   votes?: boolean | Prisma.User$votesArgs<ExtArgs>
   courseProgress?: boolean | Prisma.User$courseProgressArgs<ExtArgs>
+  certificates?: boolean | Prisma.User$certificatesArgs<ExtArgs>
   activityDays?: boolean | Prisma.User$activityDaysArgs<ExtArgs>
   notes?: boolean | Prisma.User$notesArgs<ExtArgs>
   guides?: boolean | Prisma.User$guidesArgs<ExtArgs>
+  tutorialLikes?: boolean | Prisma.User$tutorialLikesArgs<ExtArgs>
   tutorChats?: boolean | Prisma.User$tutorChatsArgs<ExtArgs>
+  savedLists?: boolean | Prisma.User$savedListsArgs<ExtArgs>
   interviewSessions?: boolean | Prisma.User$interviewSessionsArgs<ExtArgs>
   codeAttempts?: boolean | Prisma.User$codeAttemptsArgs<ExtArgs>
   streak?: boolean | Prisma.User$streakArgs<ExtArgs>
@@ -4595,6 +5746,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   collections?: boolean | Prisma.User$collectionsArgs<ExtArgs>
   videos?: boolean | Prisma.User$videosArgs<ExtArgs>
   playlists?: boolean | Prisma.User$playlistsArgs<ExtArgs>
+  sqlDatasets?: boolean | Prisma.User$sqlDatasetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -4612,10 +5764,13 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     replies: Prisma.$ReplyPayload<ExtArgs>[]
     votes: Prisma.$VotePayload<ExtArgs>[]
     courseProgress: Prisma.$CourseProgressPayload<ExtArgs>[]
+    certificates: Prisma.$CertificatePayload<ExtArgs>[]
     activityDays: Prisma.$ActivityDayPayload<ExtArgs>[]
     notes: Prisma.$NotePayload<ExtArgs>[]
     guides: Prisma.$GuidePayload<ExtArgs>[]
+    tutorialLikes: Prisma.$TutorialLikePayload<ExtArgs>[]
     tutorChats: Prisma.$TutorChatPayload<ExtArgs>[]
+    savedLists: Prisma.$SavedListPayload<ExtArgs>[]
     interviewSessions: Prisma.$InterviewSessionPayload<ExtArgs>[]
     codeAttempts: Prisma.$CodeAttemptPayload<ExtArgs>[]
     streak: Prisma.$StreakPayload<ExtArgs> | null
@@ -4626,6 +5781,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     collections: Prisma.$CollectionPayload<ExtArgs>[]
     videos: Prisma.$VideoPayload<ExtArgs>[]
     playlists: Prisma.$PlaylistPayload<ExtArgs>[]
+    sqlDatasets: Prisma.$SqlDatasetPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5039,10 +6195,13 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   replies<T extends Prisma.User$repliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$repliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   votes<T extends Prisma.User$votesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$votesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   courseProgress<T extends Prisma.User$courseProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$courseProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificates<T extends Prisma.User$certificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activityDays<T extends Prisma.User$activityDaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activityDaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notes<T extends Prisma.User$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   guides<T extends Prisma.User$guidesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$guidesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GuidePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tutorialLikes<T extends Prisma.User$tutorialLikesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$tutorialLikesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TutorialLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tutorChats<T extends Prisma.User$tutorChatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$tutorChatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TutorChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savedLists<T extends Prisma.User$savedListsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savedListsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   interviewSessions<T extends Prisma.User$interviewSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$interviewSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterviewSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   codeAttempts<T extends Prisma.User$codeAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$codeAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CodeAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   streak<T extends Prisma.User$streakArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$streakArgs<ExtArgs>>): Prisma.Prisma__StreakClient<runtime.Types.Result.GetResult<Prisma.$StreakPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -5053,6 +6212,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   collections<T extends Prisma.User$collectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$collectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   videos<T extends Prisma.User$videosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$videosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VideoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   playlists<T extends Prisma.User$playlistsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$playlistsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlaylistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sqlDatasets<T extends Prisma.User$sqlDatasetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sqlDatasetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SqlDatasetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5699,6 +6859,30 @@ export type User$courseProgressArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
+ * User.certificates
+ */
+export type User$certificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateInclude<ExtArgs> | null
+  where?: Prisma.CertificateWhereInput
+  orderBy?: Prisma.CertificateOrderByWithRelationInput | Prisma.CertificateOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
+}
+
+/**
  * User.activityDays
  */
 export type User$activityDaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5771,6 +6955,30 @@ export type User$guidesArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 
 /**
+ * User.tutorialLikes
+ */
+export type User$tutorialLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TutorialLike
+   */
+  select?: Prisma.TutorialLikeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TutorialLike
+   */
+  omit?: Prisma.TutorialLikeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TutorialLikeInclude<ExtArgs> | null
+  where?: Prisma.TutorialLikeWhereInput
+  orderBy?: Prisma.TutorialLikeOrderByWithRelationInput | Prisma.TutorialLikeOrderByWithRelationInput[]
+  cursor?: Prisma.TutorialLikeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TutorialLikeScalarFieldEnum | Prisma.TutorialLikeScalarFieldEnum[]
+}
+
+/**
  * User.tutorChats
  */
 export type User$tutorChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5792,6 +7000,30 @@ export type User$tutorChatsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.TutorChatScalarFieldEnum | Prisma.TutorChatScalarFieldEnum[]
+}
+
+/**
+ * User.savedLists
+ */
+export type User$savedListsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavedList
+   */
+  select?: Prisma.SavedListSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavedList
+   */
+  omit?: Prisma.SavedListOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavedListInclude<ExtArgs> | null
+  where?: Prisma.SavedListWhereInput
+  orderBy?: Prisma.SavedListOrderByWithRelationInput | Prisma.SavedListOrderByWithRelationInput[]
+  cursor?: Prisma.SavedListWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavedListScalarFieldEnum | Prisma.SavedListScalarFieldEnum[]
 }
 
 /**
@@ -6027,6 +7259,30 @@ export type User$playlistsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.PlaylistScalarFieldEnum | Prisma.PlaylistScalarFieldEnum[]
+}
+
+/**
+ * User.sqlDatasets
+ */
+export type User$sqlDatasetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SqlDataset
+   */
+  select?: Prisma.SqlDatasetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SqlDataset
+   */
+  omit?: Prisma.SqlDatasetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SqlDatasetInclude<ExtArgs> | null
+  where?: Prisma.SqlDatasetWhereInput
+  orderBy?: Prisma.SqlDatasetOrderByWithRelationInput | Prisma.SqlDatasetOrderByWithRelationInput[]
+  cursor?: Prisma.SqlDatasetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SqlDatasetScalarFieldEnum | Prisma.SqlDatasetScalarFieldEnum[]
 }
 
 /**

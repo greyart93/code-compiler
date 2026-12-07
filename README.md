@@ -14,6 +14,12 @@
   - Zustand
 
 
+# Testing
+  - Vitest unit tests for the pure logic: 174 tests in 21 files, no database or network needed.
+  - Run them all with `pnpm test`, or one file with `npx vitest run src/lib/__tests__/<name>.test.ts`.
+  - See [TESTS.md](./TESTS.md) for every test ID, what it asserts, the last recorded result and how to follow along.
+
+
 # Requirements Specification
   ## Functional Requirements
   - Auto-completion suggestion for coding efficiency.

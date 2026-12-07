@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { recordActivity } from "@/lib/streak";
+import { issueCertificate } from "@/lib/certificates";
 
 // POST /api/progress { slug } → record course completion (upsert)
 // DELETE /api/progress?slug=  → remove completion (progress dropped below 100%)
@@ -22,7 +23,20 @@ export async function POST(request: Request) {
     });
     // counts toward the daily streak
     await recordActivity(user.id, "lesson");
-    return NextResponse.json({ progress });
+
+    // Finishing a course is what earns its certificate. A failure here must not
+    // cost the learner their progress — they can be reissued on the next read.
+    let certificate = null;
+    try {
+      const issued = await issueCertificate(user.id, slug);
+      certificate = issued
+        ? { serial: issued.serial, courseSlug: issued.courseSlug, issuedAt: issued.issuedAt }
+        : null;
+    } catch (certificateError) {
+      console.error("progress POST certificate error:", certificateError);
+    }
+
+    return NextResponse.json({ progress, certificate });
   } catch (error) {
     console.error("progress POST error:", error);
     return NextResponse.json({ error: "Failed to save progress" }, { status: 500 });

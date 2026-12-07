@@ -103,10 +103,23 @@ export type Signal = Prisma.SignalModel
  */
 export type CodeAttempt = Prisma.CodeAttemptModel
 /**
+ * Model Certificate
+ * * A course certificate, issued the moment a course reaches 100%. One per
+ *  *  learner per course: the serial is what a printed or shared copy carries, so
+ *  *  it is never reissued or revoked.
+ */
+export type Certificate = Prisma.CertificateModel
+/**
  * Model CourseProgress
  * 
  */
 export type CourseProgress = Prisma.CourseProgressModel
+/**
+ * Model SqlDataset
+ * * A named SQL Lab schema + data set, kept with the account so it loads on any
+ *  *  device. `tables` is the same grid JSON the browser lab uses.
+ */
+export type SqlDataset = Prisma.SqlDatasetModel
 /**
  * Model Snippet
  * 
@@ -145,10 +158,28 @@ export type Playlist = Prisma.PlaylistModel
  */
 export type PlaylistItem = Prisma.PlaylistItemModel
 /**
+ * Model SavedList
+ * * A viewer's own saved-video list. Every account gets one built-in
+ *  *  "Watch later" (`watchLater` true) plus any named lists they create. These
+ *  *  are private bookmarks: unlike Playlist, they never appear in the showcase.
+ */
+export type SavedList = Prisma.SavedListModel
+/**
+ * Model SavedVideo
+ * * One video saved into one of the viewer's lists.
+ */
+export type SavedVideo = Prisma.SavedVideoModel
+/**
  * Model Tutorial
  * 
  */
 export type Tutorial = Prisma.TutorialModel
+/**
+ * Model TutorialLike
+ * * One reader's like on a blog essay. Separate from Like, which belongs to
+ *  *  snippets, so the two never share a row or a count.
+ */
+export type TutorialLike = Prisma.TutorialLikeModel
 /**
  * Model Question
  * 

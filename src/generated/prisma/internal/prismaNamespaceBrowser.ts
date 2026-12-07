@@ -66,7 +66,9 @@ export const ModelName = {
   LiveInterviewRoom: 'LiveInterviewRoom',
   Signal: 'Signal',
   CodeAttempt: 'CodeAttempt',
+  Certificate: 'Certificate',
   CourseProgress: 'CourseProgress',
+  SqlDataset: 'SqlDataset',
   Snippet: 'Snippet',
   Like: 'Like',
   Comment: 'Comment',
@@ -74,7 +76,10 @@ export const ModelName = {
   Video: 'Video',
   Playlist: 'Playlist',
   PlaylistItem: 'PlaylistItem',
+  SavedList: 'SavedList',
+  SavedVideo: 'SavedVideo',
   Tutorial: 'Tutorial',
+  TutorialLike: 'TutorialLike',
   Question: 'Question',
   Answer: 'Answer',
   Reply: 'Reply',
@@ -290,6 +295,17 @@ export const CodeAttemptScalarFieldEnum = {
 export type CodeAttemptScalarFieldEnum = (typeof CodeAttemptScalarFieldEnum)[keyof typeof CodeAttemptScalarFieldEnum]
 
 
+export const CertificateScalarFieldEnum = {
+  id: 'id',
+  serial: 'serial',
+  userId: 'userId',
+  courseSlug: 'courseSlug',
+  issuedAt: 'issuedAt'
+} as const
+
+export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
+
+
 export const CourseProgressScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -298,6 +314,20 @@ export const CourseProgressScalarFieldEnum = {
 } as const
 
 export type CourseProgressScalarFieldEnum = (typeof CourseProgressScalarFieldEnum)[keyof typeof CourseProgressScalarFieldEnum]
+
+
+export const SqlDatasetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  schema: 'schema',
+  tables: 'tables',
+  engine: 'engine',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SqlDatasetScalarFieldEnum = (typeof SqlDatasetScalarFieldEnum)[keyof typeof SqlDatasetScalarFieldEnum]
 
 
 export const SnippetScalarFieldEnum = {
@@ -353,6 +383,7 @@ export const VideoScalarFieldEnum = {
   muxUploadId: 'muxUploadId',
   muxAssetId: 'muxAssetId',
   playbackId: 'playbackId',
+  youtubeId: 'youtubeId',
   status: 'status',
   title: 'title',
   duration: 'duration',
@@ -389,6 +420,29 @@ export const PlaylistItemScalarFieldEnum = {
 export type PlaylistItemScalarFieldEnum = (typeof PlaylistItemScalarFieldEnum)[keyof typeof PlaylistItemScalarFieldEnum]
 
 
+export const SavedListScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  watchLater: 'watchLater',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SavedListScalarFieldEnum = (typeof SavedListScalarFieldEnum)[keyof typeof SavedListScalarFieldEnum]
+
+
+export const SavedVideoScalarFieldEnum = {
+  id: 'id',
+  listId: 'listId',
+  videoId: 'videoId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedVideoScalarFieldEnum = (typeof SavedVideoScalarFieldEnum)[keyof typeof SavedVideoScalarFieldEnum]
+
+
 export const TutorialScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -396,12 +450,23 @@ export const TutorialScalarFieldEnum = {
   language: 'language',
   coverImage: 'coverImage',
   published: 'published',
+  featured: 'featured',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId'
 } as const
 
 export type TutorialScalarFieldEnum = (typeof TutorialScalarFieldEnum)[keyof typeof TutorialScalarFieldEnum]
+
+
+export const TutorialLikeScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  tutorialId: 'tutorialId'
+} as const
+
+export type TutorialLikeScalarFieldEnum = (typeof TutorialLikeScalarFieldEnum)[keyof typeof TutorialLikeScalarFieldEnum]
 
 
 export const QuestionScalarFieldEnum = {

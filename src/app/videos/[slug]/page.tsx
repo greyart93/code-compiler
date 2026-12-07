@@ -15,14 +15,17 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { VideoJsPlayer } from "@/components/video-js-player";
+import { SaveVideoButton } from "@/components/save-video-button";
 import { getJson } from "@/lib/api-cache";
 import {
   durationLabel,
   isPlayable,
   totalDuration,
+  videoThumbnail,
   watchHref,
   type PlaylistSummary,
 } from "@/lib/playlist-types";
+import { youtubeThumbnail, youtubeWatchUrl } from "@/lib/video-url";
 import { cn } from "@/lib/utils";
 
 export default function PlaylistWatchPage() {
@@ -142,13 +145,24 @@ export default function PlaylistWatchPage() {
                   title={active.title ?? playlist.title}
                   poster={`https://image.mux.com/${active.playbackId}/thumbnail.jpg?width=1280`}
                 />
+              ) : active?.youtubeId ? (
+                <VideoJsPlayer
+                  key={active.videoId}
+                  source={{
+                    kind: "youtube",
+                    id: active.youtubeId,
+                    url: youtubeWatchUrl(active.youtubeId),
+                  }}
+                  title={active.title ?? playlist.title}
+                  poster={youtubeThumbnail(active.youtubeId)}
+                />
               ) : (
                 <div className="grid aspect-video place-items-center bg-muted/20">
                   <div className="text-center">
                     <Film className="mx-auto size-6 text-muted-foreground" />
                     <p className="mt-3 text-[13px] font-medium">No playable video yet</p>
                     <p className="mt-1 text-[11.5px] text-muted-foreground">
-                      Upload a clip and add it to this playlist.
+                      Upload a clip or add a YouTube link, then put it in this playlist.
                     </p>
                   </div>
                 </div>
@@ -194,6 +208,7 @@ export default function PlaylistWatchPage() {
                     Next <ArrowRight className="size-3.5" />
                   </button>
                 )}
+                {active && <SaveVideoButton videoId={active.videoId} variant="bar" />}
                 <span className="ml-auto inline-flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
                   <Clock className="size-3.5" />
                   {durationLabel(active?.duration ?? null) ?? "Duration pending"}
@@ -223,9 +238,7 @@ export default function PlaylistWatchPage() {
                 {playlist.items.map((item, index) => {
                   const playableItem = isPlayable(item);
                   const current = item.videoId === active?.videoId;
-                  const thumb = item.playbackId
-                    ? `https://image.mux.com/${item.playbackId}/thumbnail.jpg?width=240&time=1`
-                    : null;
+                  const thumb = videoThumbnail(item, 240);
                   const body = (
                     <>
                       <span className="mono-label w-4 shrink-0 !text-[9px] text-muted-foreground">

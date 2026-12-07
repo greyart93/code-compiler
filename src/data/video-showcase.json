@@ -1,0 +1,64 @@
+{
+  "playlists": [
+    {
+      "slug": "react-from-the-ground-up",
+      "title": "React, from the ground up",
+      "topic": "React",
+      "description": "Components, props, state and hooks — the two-minute overview first, then a full beginner course to build along with.",
+      "items": [
+        { "youtubeId": "Tn6-PIqc4UM", "title": "React in 100 Seconds" },
+        { "youtubeId": "bMknfKXIFA8", "title": "React Course — Beginner's Tutorial for React JavaScript Library" }
+      ]
+    },
+    {
+      "slug": "nextjs-server-first-react",
+      "title": "Next.js: server-first React",
+      "topic": "Next.js",
+      "description": "What the framework adds on top of React, then routing, server components and data fetching in one sitting.",
+      "items": [
+        { "youtubeId": "Sklc_fQBmcs", "title": "Next.js in 100 Seconds" },
+        { "youtubeId": "_EgI9WH8q1A", "title": "Learn Next.js 15 in 1 hour — Beginner Tutorial" }
+      ]
+    },
+    {
+      "slug": "prisma-typed-database-access",
+      "title": "Prisma: typed database access",
+      "topic": "Prisma",
+      "description": "The ORM this site uses: a schema, migrations, and a generated client that makes the database type-safe.",
+      "items": [
+        { "youtubeId": "rLRIB6AF2Dg", "title": "Prisma in 100 Seconds" },
+        { "youtubeId": "CYH04BJzamo", "title": "Prisma Crash Course" }
+      ]
+    },
+    {
+      "slug": "postgresql-the-real-thing",
+      "title": "PostgreSQL, the real thing",
+      "topic": "PostgreSQL",
+      "description": "The database behind every query in the SQL lab — start with the beginner tutorial, then go the long way round.",
+      "items": [
+        { "youtubeId": "SpfIwlAYaKk", "title": "PostgreSQL Tutorial for Beginners" },
+        { "youtubeId": "85pG_pDkITY", "title": "PostgreSQL Tutorial Full Course" }
+      ]
+    },
+    {
+      "slug": "docker-ship-it-anywhere",
+      "title": "Docker: ship it anywhere",
+      "topic": "Docker",
+      "description": "Images, containers and compose files, explained in two minutes and then built end to end.",
+      "items": [
+        { "youtubeId": "Gjnup-PuquQ", "title": "Docker in 100 Seconds" },
+        { "youtubeId": "3c-iBn73dDE", "title": "Docker Tutorial for Beginners — Full Course" }
+      ]
+    },
+    {
+      "slug": "git-and-github-the-basics",
+      "title": "Git & GitHub: the basics",
+      "topic": "Git & GitHub",
+      "description": "Commits, branches and pull requests — the workflow every other video here assumes you already know.",
+      "items": [
+        { "youtubeId": "hwP7WQkmECE", "title": "Git Explained in 100 Seconds" },
+        { "youtubeId": "RGOj5yH7evk", "title": "Git and GitHub for Beginners — Crash Course" }
+      ]
+    }
+  ]
+}

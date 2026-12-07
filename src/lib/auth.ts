@@ -1,8 +1,9 @@
 import "server-only";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
+import { appOriginForHost, isSecureOrigin } from "@/lib/site";
 
 const secret = new TextEncoder().encode(
   process.env.AUTH_SECRET ?? "dev-secret-change-me"
@@ -38,11 +39,20 @@ export async function createSession(user: SessionUser) {
     .setExpirationTime(`${MAX_AGE}s`)
     .sign(secret);
 
+  // A `secure` cookie on plain http is silently thrown away by the browser, so
+  // the login would "succeed" and the next request would still be signed out.
+  // The configured origin decides, not `x-forwarded-proto`: a proxy that drops
+  // that header used to leave production cookies marked insecure. Loopback is
+  // the one exception — the dev server on http://localhost:3000 keeps its
+  // session.
+  const headerStore = await headers();
+  const secure = isSecureOrigin(appOriginForHost(headerStore.get("host")));
+
   const cookieStore = await cookies();
   cookieStore.set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     maxAge: MAX_AGE,
     path: "/",
   });

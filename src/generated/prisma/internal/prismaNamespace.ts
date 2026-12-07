@@ -412,7 +412,9 @@ export const ModelName = {
   LiveInterviewRoom: 'LiveInterviewRoom',
   Signal: 'Signal',
   CodeAttempt: 'CodeAttempt',
+  Certificate: 'Certificate',
   CourseProgress: 'CourseProgress',
+  SqlDataset: 'SqlDataset',
   Snippet: 'Snippet',
   Like: 'Like',
   Comment: 'Comment',
@@ -420,7 +422,10 @@ export const ModelName = {
   Video: 'Video',
   Playlist: 'Playlist',
   PlaylistItem: 'PlaylistItem',
+  SavedList: 'SavedList',
+  SavedVideo: 'SavedVideo',
   Tutorial: 'Tutorial',
+  TutorialLike: 'TutorialLike',
   Question: 'Question',
   Answer: 'Answer',
   Reply: 'Reply',
@@ -442,7 +447,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "follow" | "collection" | "collectionItem" | "activityDay" | "streak" | "note" | "guide" | "guideSection" | "tutorChat" | "tutorMessage" | "interviewSession" | "liveInterviewRoom" | "signal" | "codeAttempt" | "courseProgress" | "snippet" | "like" | "comment" | "media" | "video" | "playlist" | "playlistItem" | "tutorial" | "question" | "answer" | "reply" | "vote" | "transcriptionLog" | "passwordResetToken"
+    modelProps: "user" | "follow" | "collection" | "collectionItem" | "activityDay" | "streak" | "note" | "guide" | "guideSection" | "tutorChat" | "tutorMessage" | "interviewSession" | "liveInterviewRoom" | "signal" | "codeAttempt" | "certificate" | "courseProgress" | "sqlDataset" | "snippet" | "like" | "comment" | "media" | "video" | "playlist" | "playlistItem" | "savedList" | "savedVideo" | "tutorial" | "tutorialLike" | "question" | "answer" | "reply" | "vote" | "transcriptionLog" | "passwordResetToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1556,6 +1561,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Certificate: {
+      payload: Prisma.$CertificatePayload<ExtArgs>
+      fields: Prisma.CertificateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CertificateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CertificateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        findFirst: {
+          args: Prisma.CertificateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CertificateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        findMany: {
+          args: Prisma.CertificateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        create: {
+          args: Prisma.CertificateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        createMany: {
+          args: Prisma.CertificateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CertificateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        delete: {
+          args: Prisma.CertificateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        update: {
+          args: Prisma.CertificateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        deleteMany: {
+          args: Prisma.CertificateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CertificateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CertificateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        upsert: {
+          args: Prisma.CertificateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        aggregate: {
+          args: Prisma.CertificateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCertificate>
+        }
+        groupBy: {
+          args: Prisma.CertificateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CertificateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificateCountAggregateOutputType> | number
+        }
+      }
+    }
     CourseProgress: {
       payload: Prisma.$CourseProgressPayload<ExtArgs>
       fields: Prisma.CourseProgressFieldRefs
@@ -1627,6 +1706,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CourseProgressCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CourseProgressCountAggregateOutputType> | number
+        }
+      }
+    }
+    SqlDataset: {
+      payload: Prisma.$SqlDatasetPayload<ExtArgs>
+      fields: Prisma.SqlDatasetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SqlDatasetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SqlDatasetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>
+        }
+        findFirst: {
+          args: Prisma.SqlDatasetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SqlDatasetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>
+        }
+        findMany: {
+          args: Prisma.SqlDatasetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>[]
+        }
+        create: {
+          args: Prisma.SqlDatasetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>
+        }
+        createMany: {
+          args: Prisma.SqlDatasetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SqlDatasetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>[]
+        }
+        delete: {
+          args: Prisma.SqlDatasetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>
+        }
+        update: {
+          args: Prisma.SqlDatasetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>
+        }
+        deleteMany: {
+          args: Prisma.SqlDatasetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SqlDatasetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SqlDatasetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>[]
+        }
+        upsert: {
+          args: Prisma.SqlDatasetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SqlDatasetPayload>
+        }
+        aggregate: {
+          args: Prisma.SqlDatasetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSqlDataset>
+        }
+        groupBy: {
+          args: Prisma.SqlDatasetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SqlDatasetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SqlDatasetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SqlDatasetCountAggregateOutputType> | number
         }
       }
     }
@@ -2148,6 +2301,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SavedList: {
+      payload: Prisma.$SavedListPayload<ExtArgs>
+      fields: Prisma.SavedListFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SavedListFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SavedListFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>
+        }
+        findFirst: {
+          args: Prisma.SavedListFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SavedListFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>
+        }
+        findMany: {
+          args: Prisma.SavedListFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>[]
+        }
+        create: {
+          args: Prisma.SavedListCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>
+        }
+        createMany: {
+          args: Prisma.SavedListCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SavedListCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>[]
+        }
+        delete: {
+          args: Prisma.SavedListDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>
+        }
+        update: {
+          args: Prisma.SavedListUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>
+        }
+        deleteMany: {
+          args: Prisma.SavedListDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SavedListUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SavedListUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>[]
+        }
+        upsert: {
+          args: Prisma.SavedListUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedListPayload>
+        }
+        aggregate: {
+          args: Prisma.SavedListAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSavedList>
+        }
+        groupBy: {
+          args: Prisma.SavedListGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedListGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SavedListCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedListCountAggregateOutputType> | number
+        }
+      }
+    }
+    SavedVideo: {
+      payload: Prisma.$SavedVideoPayload<ExtArgs>
+      fields: Prisma.SavedVideoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SavedVideoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SavedVideoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>
+        }
+        findFirst: {
+          args: Prisma.SavedVideoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SavedVideoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>
+        }
+        findMany: {
+          args: Prisma.SavedVideoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>[]
+        }
+        create: {
+          args: Prisma.SavedVideoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>
+        }
+        createMany: {
+          args: Prisma.SavedVideoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SavedVideoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>[]
+        }
+        delete: {
+          args: Prisma.SavedVideoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>
+        }
+        update: {
+          args: Prisma.SavedVideoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>
+        }
+        deleteMany: {
+          args: Prisma.SavedVideoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SavedVideoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SavedVideoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>[]
+        }
+        upsert: {
+          args: Prisma.SavedVideoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedVideoPayload>
+        }
+        aggregate: {
+          args: Prisma.SavedVideoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSavedVideo>
+        }
+        groupBy: {
+          args: Prisma.SavedVideoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedVideoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SavedVideoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedVideoCountAggregateOutputType> | number
+        }
+      }
+    }
     Tutorial: {
       payload: Prisma.$TutorialPayload<ExtArgs>
       fields: Prisma.TutorialFieldRefs
@@ -2219,6 +2520,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.TutorialCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.TutorialCountAggregateOutputType> | number
+        }
+      }
+    }
+    TutorialLike: {
+      payload: Prisma.$TutorialLikePayload<ExtArgs>
+      fields: Prisma.TutorialLikeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TutorialLikeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TutorialLikeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>
+        }
+        findFirst: {
+          args: Prisma.TutorialLikeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TutorialLikeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>
+        }
+        findMany: {
+          args: Prisma.TutorialLikeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>[]
+        }
+        create: {
+          args: Prisma.TutorialLikeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>
+        }
+        createMany: {
+          args: Prisma.TutorialLikeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TutorialLikeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>[]
+        }
+        delete: {
+          args: Prisma.TutorialLikeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>
+        }
+        update: {
+          args: Prisma.TutorialLikeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>
+        }
+        deleteMany: {
+          args: Prisma.TutorialLikeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TutorialLikeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TutorialLikeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>[]
+        }
+        upsert: {
+          args: Prisma.TutorialLikeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TutorialLikePayload>
+        }
+        aggregate: {
+          args: Prisma.TutorialLikeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTutorialLike>
+        }
+        groupBy: {
+          args: Prisma.TutorialLikeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TutorialLikeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TutorialLikeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TutorialLikeCountAggregateOutputType> | number
         }
       }
     }
@@ -2896,6 +3271,17 @@ export const CodeAttemptScalarFieldEnum = {
 export type CodeAttemptScalarFieldEnum = (typeof CodeAttemptScalarFieldEnum)[keyof typeof CodeAttemptScalarFieldEnum]
 
 
+export const CertificateScalarFieldEnum = {
+  id: 'id',
+  serial: 'serial',
+  userId: 'userId',
+  courseSlug: 'courseSlug',
+  issuedAt: 'issuedAt'
+} as const
+
+export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
+
+
 export const CourseProgressScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2904,6 +3290,20 @@ export const CourseProgressScalarFieldEnum = {
 } as const
 
 export type CourseProgressScalarFieldEnum = (typeof CourseProgressScalarFieldEnum)[keyof typeof CourseProgressScalarFieldEnum]
+
+
+export const SqlDatasetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  schema: 'schema',
+  tables: 'tables',
+  engine: 'engine',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SqlDatasetScalarFieldEnum = (typeof SqlDatasetScalarFieldEnum)[keyof typeof SqlDatasetScalarFieldEnum]
 
 
 export const SnippetScalarFieldEnum = {
@@ -2959,6 +3359,7 @@ export const VideoScalarFieldEnum = {
   muxUploadId: 'muxUploadId',
   muxAssetId: 'muxAssetId',
   playbackId: 'playbackId',
+  youtubeId: 'youtubeId',
   status: 'status',
   title: 'title',
   duration: 'duration',
@@ -2995,6 +3396,29 @@ export const PlaylistItemScalarFieldEnum = {
 export type PlaylistItemScalarFieldEnum = (typeof PlaylistItemScalarFieldEnum)[keyof typeof PlaylistItemScalarFieldEnum]
 
 
+export const SavedListScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  watchLater: 'watchLater',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SavedListScalarFieldEnum = (typeof SavedListScalarFieldEnum)[keyof typeof SavedListScalarFieldEnum]
+
+
+export const SavedVideoScalarFieldEnum = {
+  id: 'id',
+  listId: 'listId',
+  videoId: 'videoId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedVideoScalarFieldEnum = (typeof SavedVideoScalarFieldEnum)[keyof typeof SavedVideoScalarFieldEnum]
+
+
 export const TutorialScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -3002,12 +3426,23 @@ export const TutorialScalarFieldEnum = {
   language: 'language',
   coverImage: 'coverImage',
   published: 'published',
+  featured: 'featured',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId'
 } as const
 
 export type TutorialScalarFieldEnum = (typeof TutorialScalarFieldEnum)[keyof typeof TutorialScalarFieldEnum]
+
+
+export const TutorialLikeScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  tutorialId: 'tutorialId'
+} as const
+
+export type TutorialLikeScalarFieldEnum = (typeof TutorialLikeScalarFieldEnum)[keyof typeof TutorialLikeScalarFieldEnum]
 
 
 export const QuestionScalarFieldEnum = {
@@ -3415,7 +3850,9 @@ export type GlobalOmitConfig = {
   liveInterviewRoom?: Prisma.LiveInterviewRoomOmit
   signal?: Prisma.SignalOmit
   codeAttempt?: Prisma.CodeAttemptOmit
+  certificate?: Prisma.CertificateOmit
   courseProgress?: Prisma.CourseProgressOmit
+  sqlDataset?: Prisma.SqlDatasetOmit
   snippet?: Prisma.SnippetOmit
   like?: Prisma.LikeOmit
   comment?: Prisma.CommentOmit
@@ -3423,7 +3860,10 @@ export type GlobalOmitConfig = {
   video?: Prisma.VideoOmit
   playlist?: Prisma.PlaylistOmit
   playlistItem?: Prisma.PlaylistItemOmit
+  savedList?: Prisma.SavedListOmit
+  savedVideo?: Prisma.SavedVideoOmit
   tutorial?: Prisma.TutorialOmit
+  tutorialLike?: Prisma.TutorialLikeOmit
   question?: Prisma.QuestionOmit
   answer?: Prisma.AnswerOmit
   reply?: Prisma.ReplyOmit

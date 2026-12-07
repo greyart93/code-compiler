@@ -21,7 +21,7 @@ One Next.js application that hosts several learning products over a shared accou
 | AI mock interview | `/interview` | Spoken Q&A graded by an LLM, ends with one judged coding problem |
 | Courses & guides | `/learn`, `/guide`, `/quiz` | Static course content + user-written guides, notes, progress, streaks |
 | Community | `/explore`, `/discuss`, `/feed`, `/u/[username]` | Snippets, questions/answers/votes, follows, collections |
-| Video | `/videos` | Mux-hosted lessons with playlists |
+| Video | `/videos` | Lessons with playlists — Mux uploads or YouTube links |
 | AI tutor | floating widget | Any OpenAI-compatible provider, screenshot support, saved threads |
 | Blog / media | `/blog`, `/api/uploads` | TipTap editor, Cloudinary and in-database images |
 
@@ -147,11 +147,16 @@ the file: on a multi-instance deploy each isolate counts separately, so this rai
 the cost of a spray but is not a distributed guarantee.
 
 **OAuth** (`/api/auth/oauth/[provider]`): Google and GitHub. The start route mints a
-random `state`, stores it in an httpOnly cookie for 10 minutes and redirects.
-The callback verifies state, exchanges the code, reads the profile, and links by
-email — GitHub falls back to `/user/emails` when the profile email is private. If
-credentials are not configured, it redirects to `/login?oauth=setup` instead of
-erroring.
+self-verifying `state` (an HMAC over `<issued-at>.<nonce>`, 10-minute TTL, signed
+with `AUTH_SECRET`), also sets it as an httpOnly cookie and redirects. The callback
+checks the signature, so a lost or overwritten cookie no longer forces a second
+sign-in, then exchanges the code, reads the profile, and links by email — GitHub
+falls back to `/user/emails` when the profile email is private. Absolute URLs
+(`redirect_uri` and every redirect back) come from `appOriginFor()` in
+`src/lib/site.ts`: the configured `APP_URL`, never the proxy-rewritten
+`request.url`. Production always uses it; the only exception is a loopback
+request in development, so a dev server on any port still matches. If credentials are not configured, it redirects to
+`/login?oauth=setup` instead of erroring.
 
 All account data is scoped by `user.id` from the session; no route accepts a
 client-supplied user id.
@@ -253,6 +258,7 @@ is written into the schema comments:
   ActivityDay on every write. The log is the source of truth; the cache exists
   because the dashboard reads it on every page.
 - **CourseProgress** — `@@unique([userId, slug])`, "completed" is the row existing.
+- **Certificate** — `@@unique([userId, courseSlug])`, a public `serial` (`CV-XXXX-XXXX`). Issued the moment a course reaches 100% (and backfilled for courses already finished); never revoked, even if a lesson is unticked later. Shown on the profile's finished-courses cards and rendered at `/certificate/<serial>`.
 
 ### Learning content
 
@@ -260,6 +266,16 @@ is written into the schema comments:
   reader derives anchors from it so renaming a section does not break links.
   `code` is a `Json` column `{ language, source }` because the two only make sense
   together; `exercises` is a `Json` column in the same shape the courses use.
+- **Blog reader** — the essay page derives its contents from the `h2`/`h3` nodes it
+  actually rendered, so anchors come from the body and renaming a section cannot
+  break them. On wide screens the right gutter holds a compact rail of ticks (the
+  current section drawn in the accent colour) that opens into the section list on
+  hover: one truncated line per section with a dot on the current one. The open
+  card's header drags it anywhere (the spot is kept in
+  `codevit:blog-contents-position`), and it closes on leaving or Escape. The
+  essay details panel opens in the left gutter under the reader controls, since
+  the contents own the right side; below 1280px the list folds into a disclosure
+  above the essay and the controls and details sit inline.
 - **Note** — free-form, optionally tied to `courseSlug`/`lessonId`.
 - **TutorChat / TutorMessage** — the AI tutor's saved threads; images are stored as
   the widget's downscaled data URLs so a reopened thread still reads correctly.
@@ -433,7 +449,27 @@ layout (open/position/size/maximized) is saved with the rest of the lab in
 worked and a one-line result. The query panel's History strip loads any entry back into
 the editor and its play button runs it again (a run from another engine switches to
 that engine instead of executing blindly). Re-running identical SQL moves its entry to
-the top rather than duplicating it, and the list is capped at 40.
+the top rather than duplicating it, and the list is capped at 40. Each row has its own
+delete button, so an useless run can go without clearing the useful ones.
+- **Saved data.** The schema + rows can be named and kept. Signed in, the library lives
+in Postgres (`SqlDataset`, one row per user + name) through `/api/sql-datasets`, so it
+follows the account to any device; the route scopes every read and delete by
+`userId` and upserts by case-insensitive name. Signed out, the same library is kept in
+`codevit-sql-datasets-v1` (`src/lib/sql-datasets.ts`) and used unchanged. On the first
+signed-in visit, datasets already in the browser are uploaded once (a per-user marker
+stops repeats) and the browser copy is dropped only if every entry made it across. Save
+in the data panel opens a name dialog and Saved lists the library: loading an entry
+replaces the schema, rows, baselines and engine, so a CSV does not have to be imported
+from the device again. Saving an existing name updates that entry, and the library is
+capped at 20 on both sides. Reset only returns the lab to the demo schema, so saved data
+survives it. The CSV button (and a drop) accepts several files at once: each becomes its
+own table, the DBML blocks are appended in order, and one over-size or unreadable file
+is reported without losing the rest of the batch.
+
+**New snippet.** The playground bar has a New button that resets the editor to the
+language starter and returns to `/playground`, so save → new → save creates separate
+snippets instead of overwriting the open one. Unsaved edits to an owned snippet still
+open the leave guard first.
 
 ### 8.2 The judge (practice and interview coding round)
 
@@ -776,11 +812,21 @@ Two deliberate choices worth calling out:
 - **Next config** (`next.config.mjs`) marks the same packages as
   `serverExternalPackages`, allows `127.0.0.1` as a dev origin (HMR otherwise fails),
   and disables image optimisation (no `next/image` is used).
-- **Database**: `DATABASE_URL` (Neon, `sslmode=require`), schema applied directly.
-- **Environment** is documented in `.env.example`: `AUTH_SECRET`, `GLOT_API_TOKEN`,
-  `OPENAI_*`/`GROQ_API_KEY`, `FISH_AUDIO`/`FISH_VOICE_ID`, `GOOGLE_CLIENT_*`,
-  `GITHUB_*` (OAuth), `MUX_*`, `CLOUDINARY_*`, `DIAGNOSTICS_ALLOWLIST`,
-  `MUX_UPLOAD_ALLOWLIST`, `NEXT_PUBLIC_APP_URL`.
+- **Database**: `DATABASE_URL` (Neon, `sslmode=verify-full`), schema applied directly.
+- **Environment** is documented in `.env.example`: `APP_URL` (the one public origin
+  used for OAuth callbacks, `secure` cookies, metadata and sitemaps), `AUTH_SECRET`,
+  `GLOT_API_TOKEN`, `OPENAI_*`/`GROQ_API_KEY`, `FISH_AUDIO`/`FISH_VOICE_ID`,
+  `GOOGLE_CLIENT_*`, `GITHUB_*` (OAuth), `MUX_*`, `CLOUDINARY_*`,
+  `DIAGNOSTICS_ALLOWLIST`, `MUX_UPLOAD_ALLOWLIST`, `NEXT_PUBLIC_APP_URL` (accepted as
+  a fallback for `APP_URL`).
+- **APP_URL is the deployment's public origin** (scheme + host, no trailing slash,
+  never localhost), e.g. `https://codevit.example.com`. Production derives the OAuth
+  `redirect_uri`, `secure` session cookies, `metadataBase`, `robots.txt` and
+  `sitemap.xml` from it, so a missing or loopback value sends sign-in back to a host
+  the browser cannot reach; the app warns at boot for both. Register the matching
+  callback with each provider, exactly scheme and host, no trailing slash:
+  `APP_URL` + `/api/auth/oauth/google/callback` and `APP_URL` +
+  `/api/auth/oauth/github/callback`.
 - **Public vs secret**: only `NEXT_PUBLIC_*` reaches the browser. Every other key stays
   in route handlers; `runCode` in particular never exposes the glot token.
 - **Webhooks**: `/api/webhooks/mux` is the only inbound third-party callback, verified
@@ -856,8 +902,17 @@ history disagree before you touch anything.
 **The baseline.** `prisma/migrations/0_init/migration.sql` was generated from
 `schema.prisma` (`migrate diff --from-empty --to-schema`) and then recorded against the
 already-populated database with `migrate resolve --applied 0_init`. Nothing was dropped
-or recreated: the live schema became revision zero. `migrate status` now reports one
-migration and an up-to-date database.
+or recreated: the live schema became revision zero.
+
+The four migrations added later (`sql_datasets`, `tutorial_featured`, `tutorial_likes`,
+`certificates`) had been run by hand against the dev database, so `_prisma_migrations`
+knew nothing about them and `migrate deploy` would have tried to create tables that
+already existed. Each is now recorded with `migrate resolve --applied <name>`: a history
+row carrying the file's checksum, with no SQL run. `sql_datasets` is the exception — its
+table was not actually in `public` (the endpoint would have failed with P2021), so the
+file was applied first with `db execute` and then recorded. `migrate status` reports five
+migrations and an up-to-date database, and `migrate deploy` prints “No pending migrations
+to apply”.
 
 **Making a change:**
 
@@ -874,7 +929,11 @@ check it). Neon gives you one as a branch or a second database; put its URL in
 set, `migrate dev` cannot run — use `migrate diff --from-schema … --to-config-datasource`
 to author the SQL and apply it with `db execute`, then record it with `migrate resolve`.
 Also note `DATABASE_URL` is Neon's **pooled** endpoint (`-pooler`); migrations prefer the
-direct host, so keep a direct URL handy for `migrate dev`/`deploy`.
+direct host, so keep a direct URL handy for `migrate dev`/`deploy`. Running a migrate
+command through the pooled URL can leave Prisma's advisory lock pinned on a pgbouncer
+backend after the client is gone, and the next run fails with `P1002 … timed out trying
+to acquire a postgres advisory lock`. If that happens, look for the lock key
+`72707369` in `pg_locks` and terminate the idle `pgbouncer` backend holding it.
 
 **Backup and restore.** `scripts/db-restore-drill.mjs` is both the backup tool and the
 drill:
@@ -894,6 +953,14 @@ next insert would collide).
 `0_init` into a throwaway schema in the same database and compares every table, column,
 index and constraint with `public`, then drops the schema. Nothing is written to the
 live schema.
+
+`pnpm db:from-scratch` checks the whole history rather than just `0_init`: it applies
+every migration into an empty scratch schema with `migrate deploy`, then runs
+`migrate diff --from-config-datasource --to-schema prisma/schema.prisma` and fails on any
+difference. That is what shows a fresh database, built only from the migration files,
+matches `schema.prisma`. It never touches `public`, so the certificate backfill in the
+history writes nothing real. It needs the direct (non-pooled) host, because `migrate
+deploy` places unqualified migration SQL through the session's `search_path`.
 
 **The drill that was actually run** (2026-12-01, against the dev database): 220 rows
 across 31 tables dumped; a throwaway account, room and three signals seeded; the
@@ -986,7 +1053,7 @@ Next 16 and much of the API differs from older versions.
 
 `.github/workflows/ci.yml` runs on every push to `main`/`master`, on every pull request,
 and on demand: install (`pnpm install --frozen-lockfile`), `tsc --noEmit`, `pnpm lint`,
-`pnpm test` (vitest, 86 tests), `pnpm build`. One job, ~20 minute ceiling, serial, with
+`pnpm test` (vitest, 174 tests — see [`TESTS.md`](./TESTS.md)), `pnpm build`. One job, ~20 minute ceiling, serial, with
 concurrency set to cancel a superseded push on the same ref.
 
 Nothing in it needs a database, a provider key or a network service. The job exports a
@@ -997,3 +1064,8 @@ out of the way, twice, before the workflow was written. `pnpm lint` exits 0 toda
 
 The suite exists because two bugs this session (the `after` shadowing that silently
 skipped retention, the chat-merge duplicates) were only found by running it by hand.
+
+Every suite, its test IDs, what each test asserts, the result of the last recorded run
+and the command to reproduce it are documented in [`TESTS.md`](./TESTS.md). That file
+also lists what the suite deliberately does not cover (pages, API routes, the database,
+the browser) and how those paths were checked instead.

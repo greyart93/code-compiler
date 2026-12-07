@@ -15,6 +15,7 @@ import {
   Minimize2,
   ChevronDown,
   ChevronUp,
+  FilePlus2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SnippetActions } from "@/components/snippet-actions";
@@ -103,6 +104,8 @@ function PlaygroundInner() {
   const router = useRouter();
   const loadedSnippetRef = useRef<string | null>(null);
   const loadedCodeRef = useRef<string | null>(null);
+  // The leave guard is open because New was pressed, not because a link was.
+  const pendingNewRef = useRef(false);
 
   // 👇 Hydrate the store with the visible starter snippet so Save/Run work immediately
   //    (skipped when a snippet or lesson code from the URL is about to take over)
@@ -366,6 +369,36 @@ function PlaygroundInner() {
   }, [snippetDirty]);
 
   // ── leave guard: don't walk away from unsaved edits to a snippet ─────────
+  /** A fresh snippet: the language starter, with no saved snippet in the URL. */
+  const resetEditorForNewSnippet = () => {
+    updateCode(codeSnippets[language as keyof typeof codeSnippets] ?? "");
+    updateInput("");
+    setSnippetTitle(null);
+    setOwnedSnippet(null);
+    setSavedVersion(null);
+    setJustSaved(false);
+    setSnippetLoading(false);
+    setOutput(null);
+    setIsError(false);
+    setRanOnce(false);
+    setReactPreview(null);
+    setOutputOpen(false);
+    loadedSnippetRef.current = null;
+    loadedCodeRef.current = null;
+    // Leaving the snippet URL means Save creates another snippet instead of
+    // overwriting the one that was just opened.
+    if (snippetId || codeParam) router.push("/playground");
+  };
+
+  const startNewSnippet = () => {
+    if (snippetDirty) {
+      pendingNewRef.current = true;
+      setPendingNav({ href: "/playground" });
+      return;
+    }
+    resetEditorForNewSnippet();
+  };
+
   useEffect(() => {
     if (!snippetDirty) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -454,6 +487,11 @@ function PlaygroundInner() {
       window.history.back();
     }
   }, [snippetDirty]);
+
+  // A cancelled leave dialog also cancels the pending New.
+  useEffect(() => {
+    if (!pendingNav) pendingNewRef.current = false;
+  }, [pendingNav]);
 
   useEffect(() => {
     if (!pendingNav) return;
@@ -550,6 +588,17 @@ function PlaygroundInner() {
               language={language === "web" ? "html" : language}
               code={language === "web" ? webFiles.html : (code ?? "")}
             />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={startNewSnippet}
+              title="Start a new snippet"
+              className="gap-1.5"
+            >
+              <FilePlus2 className="size-4" />
+              New
+            </Button>
             <SaveButton
               snippet={ownedSnippet}
               onSaved={(title, id) => {
@@ -892,7 +941,12 @@ function PlaygroundInner() {
                   const target = pendingNav;
                   setPendingNav(null);
                   if ("href" in target) {
-                    router.push(target.href);
+                    if (pendingNewRef.current) {
+                      pendingNewRef.current = false;
+                      resetEditorForNewSnippet();
+                    } else {
+                      router.push(target.href);
+                    }
                   } else {
                     allowBackRef.current = true;
                     // Without the Navigation API the dialog was opened from a

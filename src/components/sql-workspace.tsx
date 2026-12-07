@@ -21,6 +21,7 @@ import {
   ChevronDown,
   Database,
   Download,
+  FolderOpen,
   History,
   LayoutGrid,
   Loader2,
@@ -29,6 +30,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Save,
   Table2,
   Trash2,
   Upload,
@@ -36,6 +38,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SnippetNameDialog } from "@/components/snippet-name";
 import { toast } from "@/components/ui/toaster";
 import {
   Select,
@@ -77,8 +80,18 @@ import {
   formatHistoryTime,
   historyPreview,
   parseSqlHistory,
+  removeSqlHistoryEntry,
   type SqlHistoryEntry,
 } from "@/lib/sql-history";
+import {
+  MAX_SAVED_DATASETS,
+  SQL_DATASETS_STORAGE_KEY,
+  addSavedDataset,
+  datasetSummary,
+  parseSavedDatasets,
+  removeSavedDataset,
+  type SavedSqlDataset,
+} from "@/lib/sql-datasets";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "codevit-sql-lab-v1";
@@ -194,6 +207,12 @@ function isSqlEngine(value: unknown): value is SqlEngine {
   return SQL_ENGINES.some((engine) => engine.value === value);
 }
 
+function isCsvFile(file: File): boolean {
+  return (
+    /\.(csv|tsv|txt)$/i.test(file.name) || /csv|tab-separated|text\/plain/i.test(file.type)
+  );
+}
+
 function tableLabel(name: string): string {
   return name.split(".").pop() ?? name;
 }
@@ -216,10 +235,11 @@ function PanelHeader({
   title: string;
   badge?: string;
   aside?: ReactNode;
-  /** Title bar drags the panel into a floating window. */
+  /** Title bar drags the panel into a floating window (desktop only). */
   onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
   maximized: boolean;
-  onToggleMaximize: () => void;
+  /** Omitted on touch-sized screens, where panels are always docked. */
+  onToggleMaximize?: () => void;
   onClose: () => void;
 }) {
   return (
@@ -240,15 +260,17 @@ function PanelHeader({
       <div className="flex shrink-0 items-center gap-1.5">
         {aside}
         <div className="ml-0.5 flex items-center gap-0.5 border-l border-border pl-1.5">
-          <button
-            type="button"
-            onClick={onToggleMaximize}
-            title={maximized ? "Restore panel" : "Full screen"}
-            aria-label={maximized ? `Restore ${title}` : `Maximize ${title}`}
-            className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            {maximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-          </button>
+          {onToggleMaximize && (
+            <button
+              type="button"
+              onClick={onToggleMaximize}
+              title={maximized ? "Restore panel" : "Full screen"}
+              aria-label={maximized ? `Restore ${title}` : `Maximize ${title}`}
+              className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              {maximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -410,8 +432,27 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
       baselinesFrom(DEFAULT_SQL_TABLES)
     );
     const [panels, setPanels] = useState<PanelLayout>(defaultPanels);
+    // Floating panels are a desktop tool. On a phone the same drag on a panel
+    // header fires while scrolling the page and shoves the layout around, so
+    // below `lg` the panels stay docked in the grid and cannot be dragged.
+    const [desktop, setDesktop] = useState(false);
     const [historyEntries, setHistoryEntries] = useState<SqlHistoryEntry[]>([]);
     const [historyOpen, setHistoryOpen] = useState(false);
+    // Named schema + rows that survive a reset, kept in the browser.
+    const [datasets, setDatasets] = useState<SavedSqlDataset[]>([]);
+    const [datasetsOpen, setDatasetsOpen] = useState(false);
+    const [saveDataOpen, setSaveDataOpen] = useState(false);
+    // Signed in, the saved-data library lives with the account.
+    const [signedIn, setSignedIn] = useState(false);
+    const [savingDataset, setSavingDataset] = useState(false);
+
+    useEffect(() => {
+      const query = window.matchMedia("(min-width: 1024px)");
+      const sync = () => setDesktop(query.matches);
+      sync();
+      query.addEventListener("change", sync);
+      return () => query.removeEventListener("change", sync);
+    }, []);
 
     const labBodyRef = useRef<HTMLDivElement | null>(null);
     const runningRef = useRef(false);
@@ -455,6 +496,37 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
       []
     );
 
+    const postDataset = useCallback(
+      async (data: { name: string; schema: string; tables: SqlTable[]; engine: SqlEngine }) => {
+        const res = await fetch("/api/sql-datasets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) return null;
+        const payload = (await res.json().catch(() => null)) as { dataset?: unknown } | null;
+        if (!payload?.dataset) return null;
+        return (
+          parseSavedDatasets(
+            JSON.stringify([payload.dataset]),
+            SQL_ENGINES.map((item) => item.value)
+          )[0] ?? null
+        );
+      },
+      []
+    );
+
+    const fetchAccountDatasets = useCallback(async (): Promise<SavedSqlDataset[] | null> => {
+      const res = await fetch("/api/sql-datasets", { headers: { accept: "application/json" } });
+      if (!res.ok) return null;
+      const payload = (await res.json().catch(() => null)) as { datasets?: unknown } | null;
+      if (!payload || !Array.isArray(payload.datasets)) return null;
+      return parseSavedDatasets(
+        JSON.stringify(payload.datasets),
+        SQL_ENGINES.map((item) => item.value)
+      );
+    }, []);
+
     useEffect(() => {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -485,6 +557,12 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
         );
         if (savedHistory.length) setHistoryEntries(savedHistory);
 
+        const savedDatasets = parseSavedDatasets(
+          window.localStorage.getItem(SQL_DATASETS_STORAGE_KEY),
+          SQL_ENGINES.map((item) => item.value)
+        );
+        if (savedDatasets.length) setDatasets(savedDatasets);
+
         const savedLayout = parsePanelLayout(window.localStorage.getItem(LAYOUT_KEY));
         if (savedLayout) setPanels(savedLayout);
       } catch {
@@ -493,6 +571,58 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
         setHydrated(true);
       }
     }, []);
+
+    // Signed in? Load that account's library, and hand over any datasets this
+    // browser saved before the account could hold them. Signed out, the local
+    // library stays and is written as before.
+    useEffect(() => {
+      if (!hydrated) return;
+      let cancelled = false;
+
+      (async () => {
+        try {
+          const me = await fetch("/api/auth/me", { headers: { accept: "application/json" } });
+          const payload = (await me.json().catch(() => null)) as { user?: { id?: string } } | null;
+          const userId = payload?.user?.id;
+          if (!userId || cancelled) return;
+          setSignedIn(true);
+
+          const engines = SQL_ENGINES.map((item) => item.value);
+          const migrationKey = `codevit-sql-datasets-account:${userId}`;
+          const local = parseSavedDatasets(
+            window.localStorage.getItem(SQL_DATASETS_STORAGE_KEY),
+            engines
+          );
+          if (local.length && !window.localStorage.getItem(migrationKey)) {
+            let uploaded = 0;
+            for (const dataset of local) {
+              const saved = await postDataset({
+                name: dataset.name,
+                schema: dataset.schema,
+                tables: dataset.tables,
+                engine: dataset.engine,
+              });
+              if (saved) uploaded += 1;
+            }
+            // Only drop the browser copy once every entry made it across, so a
+            // half-finished hand-off can be retried on the next visit.
+            if (uploaded === local.length) {
+              window.localStorage.removeItem(SQL_DATASETS_STORAGE_KEY);
+              window.localStorage.setItem(migrationKey, "1");
+            }
+          }
+
+          const account = await fetchAccountDatasets();
+          if (!cancelled && account) setDatasets(account);
+        } catch {
+          // Signed out or unreachable: keep the browser library as the fallback.
+        }
+      })();
+
+      return () => {
+        cancelled = true;
+      };
+    }, [fetchAccountDatasets, hydrated, postDataset]);
 
     // Remember the panel layout (docked/floating/maximized, positions, sizes).
     useEffect(() => {
@@ -597,67 +727,107 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
       );
     };
 
-    // Import a CSV as a new table: infer the schema, then show the rows in the
-    // data grid. Everything stays editable in the DBML and grid afterwards.
-    const importCsv = useCallback(
-      async (file: File | undefined) => {
-        if (!file) return;
+    // Import one or more CSVs, one table each: infer every schema, then show
+    // the rows in the data grid. Everything stays editable afterwards.
+    const importCsvFiles = useCallback(
+      async (fileList: File[]) => {
+        if (!fileList.length) return;
 
-        if (file.size > MAX_CSV_BYTES) {
-          toast("That CSV is too large", {
-            description: "Keep the file under 5 MB so the lab stays responsive.",
+        const files = fileList.filter(isCsvFile);
+        if (!files.length) {
+          toast(fileList.length === 1 ? "That is not a CSV file" : "Those are not CSV files", {
+            description: "Drop .csv, .tsv or .txt files instead.",
             variant: "error",
           });
           return;
         }
 
-        try {
-          const imported = csvToSqlTable(
-            await file.text(),
-            file.name,
-            [...tables.map((table) => table.name), ...parsedTables.map((table) => table.name)]
-          );
-
-          if (!imported.ok) {
-            toast("Could not import CSV", { description: imported.error, variant: "error" });
-            return;
-          }
-
-          setSchema((previous) => {
-            const trimmed = previous.trim();
-            return trimmed ? `${trimmed}\n\n${imported.dbml}\n` : `${imported.dbml}\n`;
-          });
-          setTables((previous) => [
-            ...previous.filter((table) => table.name !== imported.table.name),
-            imported.table,
-          ]);
-          setActiveTable(imported.table.name);
-          setBaselines((previous) => ({
-            ...previous,
-            [imported.table.name]: sqlRowSignatures(imported.table.rows),
-          }));
-
-          toast(`Imported ${imported.table.name}`, {
-            description: [
-              `${imported.table.rows.length} ${imported.table.rows.length === 1 ? "row" : "rows"} · ${imported.table.columns.length} columns`,
-              imported.skippedRows
-                ? `${imported.skippedRows} extra rows skipped`
-                : "schema added — edit anything",
-            ].join(" · "),
-            variant: "success",
-          });
-        } catch {
-          toast("Could not read that file", {
-            description: "Pick a plain-text .csv file and try again.",
+        const accepted = files.filter((file) => file.size <= MAX_CSV_BYTES);
+        const tooLarge = files.length - accepted.length;
+        if (!accepted.length) {
+          toast("Those CSVs are too large", {
+            description: "Keep each file under 5 MB so the lab stays responsive.",
             variant: "error",
           });
+          return;
         }
+
+        const names = [
+          ...tables.map((table) => table.name),
+          ...parsedTables.map((table) => table.name),
+        ];
+        const importedTables: SqlTable[] = [];
+        const dbmlParts: string[] = [];
+        const failures: string[] = [];
+        let skippedRows = 0;
+
+        for (const file of accepted) {
+          try {
+            const imported = csvToSqlTable(await file.text(), file.name, names);
+            if (!imported.ok) {
+              failures.push(`${file.name}: ${imported.error}`);
+              continue;
+            }
+            names.push(imported.table.name);
+            importedTables.push(imported.table);
+            dbmlParts.push(imported.dbml);
+            skippedRows += imported.skippedRows;
+          } catch {
+            failures.push(`${file.name}: could not be read`);
+          }
+        }
+
+        if (!importedTables.length) {
+          toast("Could not import CSV", {
+            description: failures[0] ?? "Check that each file has a header row and data.",
+            variant: "error",
+          });
+          return;
+        }
+
+        setSchema((previous) => {
+          const block = dbmlParts.join("\n\n");
+          const trimmed = previous.trim();
+          return trimmed ? `${trimmed}\n\n${block}\n` : `${block}\n`;
+        });
+        setTables((previous) => [
+          ...previous.filter(
+            (table) => !importedTables.some((imported) => imported.name === table.name)
+          ),
+          ...importedTables,
+        ]);
+        setActiveTable(importedTables[importedTables.length - 1].name);
+        setBaselines((previous) => ({
+          ...previous,
+          ...Object.fromEntries(
+            importedTables.map((table) => [table.name, sqlRowSignatures(table.rows)])
+          ),
+        }));
+
+        const rows = importedTables.reduce((total, table) => total + table.rows.length, 0);
+        const skipped = tooLarge + failures.length;
+        const summary =
+          importedTables.length === 1
+            ? `Imported ${importedTables[0].name}`
+            : `Imported ${importedTables.length} tables`;
+
+        toast(skipped ? `${summary} (${skipped} skipped)` : summary, {
+          description: [
+            importedTables.length === 1
+              ? `${rows} ${rows === 1 ? "row" : "rows"} · ${importedTables[0].columns.length} columns`
+              : `${rows} ${rows === 1 ? "row" : "rows"} across ${importedTables.length} tables`,
+            skippedRows ? `${skippedRows} extra rows skipped` : "schema added — edit anything",
+            tooLarge ? `${tooLarge} over 5 MB` : "",
+            ...failures.slice(0, 2),
+            failures.length > 2 ? `${failures.length - 2} more failed` : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          variant: skipped ? "error" : "success",
+        });
       },
       [parsedTables, tables]
     );
-
-    const isCsvFile = (file: File): boolean =>
-      /\.(csv|tsv|txt)$/i.test(file.name) || /csv|tab-separated|text\/plain/i.test(file.type);
 
     const handleDragEnter = (event: DragEvent<HTMLElement>) => {
       if (!event.dataTransfer?.types.includes("Files")) return;
@@ -680,22 +850,14 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
     };
 
     const handleDrop = (event: DragEvent<HTMLElement>) => {
-      const file = event.dataTransfer?.files?.[0];
-      if (!file) return;
+      const files = Array.from(event.dataTransfer?.files ?? []);
+      if (!files.length) return;
 
       event.preventDefault();
       dragDepthRef.current = 0;
       setDragActive(false);
 
-      if (!isCsvFile(file)) {
-        toast("That is not a CSV file", {
-          description: "Drop a .csv, .tsv or .txt file instead.",
-          variant: "error",
-        });
-        return;
-      }
-
-      void importCsv(file);
+      void importCsvFiles(files);
     };
 
     /** Keep the run in the local history, newest first. */
@@ -1064,7 +1226,7 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
     };
 
     const windowStyle = (state: PanelState): CSSProperties | undefined => {
-      if (!state.open) return undefined;
+      if (!desktop || !state.open) return undefined;
       if (state.maximized) return { position: "absolute", inset: 8, zIndex: 40 };
       if (state.rect) {
         return {
@@ -1079,8 +1241,106 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
       return undefined;
     };
 
+    // A layout saved on a desktop must not float over a phone that opens it.
     const isWindowed = (state: PanelState): boolean =>
-      Boolean(state.rect) || state.maximized;
+      desktop && (Boolean(state.rect) || state.maximized);
+
+    /* ── saved data ───────────────────────────────────────────────────── */
+
+    const persistDatasets = (next: SavedSqlDataset[]): boolean => {
+      try {
+        window.localStorage.setItem(SQL_DATASETS_STORAGE_KEY, JSON.stringify(next));
+        return true;
+      } catch {
+        // Quota or private mode: keep the list for this session.
+        return false;
+      }
+    };
+
+    const saveDataset = async (name: string) => {
+      const entry = { name, schema, tables: cloneSqlTables(tables), engine };
+
+      if (signedIn) {
+        setSavingDataset(true);
+        const saved = await postDataset(entry);
+        setSavingDataset(false);
+        if (!saved) {
+          toast("Could not save to your account", {
+            description: "Check your connection and try again.",
+            variant: "error",
+          });
+          return;
+        }
+        setDatasets((previous) =>
+          [
+            saved,
+            ...previous.filter(
+              (item) => item.name.toLowerCase() !== saved.name.toLowerCase()
+            ),
+          ].slice(0, MAX_SAVED_DATASETS)
+        );
+        setSaveDataOpen(false);
+        setDatasetsOpen(true);
+        toast(`Saved “${saved.name}”`, {
+          description: "Kept in your account — it follows you to any device.",
+          variant: "success",
+        });
+        return;
+      }
+
+      const next = addSavedDataset(datasets, entry);
+      setDatasets(next);
+      setSaveDataOpen(false);
+      setDatasetsOpen(true);
+      const stored = persistDatasets(next);
+      toast(stored ? `Saved “${next[0].name}”` : `Kept “${next[0].name}” for this session`, {
+        description: stored
+          ? "Stored in this browser — sign in to keep it with your account."
+          : "Browser storage is full, so this copy lasts until the tab closes.",
+        variant: stored ? "success" : "error",
+      });
+    };
+
+    /** Replace the whole lab with a saved schema + rows. */
+    const loadDataset = (dataset: SavedSqlDataset) => {
+      runIdRef.current += 1;
+      abortRef.current?.abort();
+      runningRef.current = false;
+      setRunning(false);
+      setSchema(dataset.schema);
+      setTables(cloneSqlTables(dataset.tables));
+      setBaselines(baselinesFrom(dataset.tables));
+      setEngine(dataset.engine);
+      setActiveTable(dataset.tables[0]?.name ?? "");
+      setResult(null);
+      setError(null);
+      setErrorStage(null);
+      setRanOnce(false);
+      setDatasetsOpen(false);
+      toast(`Loaded “${dataset.name}”`, {
+        description: `${datasetSummary(dataset)} — ready to query.`,
+        variant: "success",
+      });
+    };
+
+    const deleteDataset = async (dataset: SavedSqlDataset) => {
+      if (signedIn) {
+        const res = await fetch(`/api/sql-datasets?id=${encodeURIComponent(dataset.id)}`, {
+          method: "DELETE",
+        });
+        if (!res.ok) {
+          toast("Could not delete saved data", {
+            description: "Check your connection and try again.",
+            variant: "error",
+          });
+          return;
+        }
+      } else {
+        persistDatasets(removeSavedDataset(datasets, dataset.id));
+      }
+      setDatasets((previous) => removeSavedDataset(previous, dataset.id));
+      toast(`Deleted “${dataset.name}”`);
+    };
 
     /* ── history ──────────────────────────────────────────────────────── */
 
@@ -1091,6 +1351,19 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
       } catch {
         // Storage can be unavailable in private mode.
       }
+    };
+
+    /** Drop one run the user no longer needs. */
+    const deleteHistoryEntry = (id: string) => {
+      setHistoryEntries((previous) => {
+        const next = removeSqlHistoryEntry(previous, id);
+        try {
+          window.localStorage.setItem(SQL_HISTORY_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Storage can be unavailable in private mode.
+        }
+        return next;
+      });
     };
 
     /** Put a past query back in the editor and run it on this engine. */
@@ -1220,8 +1493,8 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                   title="Define schema"
                   badge="DBML"
                   maximized={panels.schema.maximized}
-                  onPointerDown={beginDrag("schema")}
-                  onToggleMaximize={() => toggleMaximize("schema")}
+                  onPointerDown={desktop ? beginDrag("schema") : undefined}
+                  onToggleMaximize={desktop ? () => toggleMaximize("schema") : undefined}
                   onClose={() => setPanel("schema", { open: false })}
                   aside={
                     <span className="mono-label !text-[8px] text-muted-foreground">
@@ -1254,7 +1527,7 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                     {parsedTables.length ? "parsed" : "needs a table"}
                   </span>
                 </div>
-                {panels.schema.rect && !panels.schema.maximized && (
+                {desktop && panels.schema.rect && !panels.schema.maximized && (
                   <span
                     onPointerDown={beginResize("schema")}
                     title="Drag to resize"
@@ -1287,10 +1560,10 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                         <Upload className="size-4" />
                       </span>
                       <p className="mt-3 text-[12.5px] font-medium text-foreground">
-                        Drop a CSV to import
+                        Drop CSV files to import
                       </p>
                       <p className="mt-1 text-[11.5px] text-muted-foreground">
-                        The header row becomes the schema.
+                        Each header row becomes a table.
                       </p>
                     </div>
                   </div>
@@ -1299,20 +1572,43 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                   number={2}
                   title="Define data"
                   maximized={panels.data.maximized}
-                  onPointerDown={beginDrag("data")}
-                  onToggleMaximize={() => toggleMaximize("data")}
+                  onPointerDown={desktop ? beginDrag("data") : undefined}
+                  onToggleMaximize={desktop ? () => toggleMaximize("data") : undefined}
                   onClose={() => setPanel("data", { open: false })}
                   aside={
                     <div className="flex items-center gap-1.5">
-                      <span className="mono-label !text-[8px] text-muted-foreground">
+                      <span className="mono-label hidden !text-[8px] text-muted-foreground sm:inline">
                         {currentTable
                           ? `${currentTable.rows.length} rows · ${currentTable.columns.length} cols`
                           : "no tables"}
                       </span>
                       <button
                         type="button"
+                        onClick={() => setSaveDataOpen(true)}
+                        disabled={!tables.length}
+                        title="Name and save this schema and data, so it survives a reset"
+                        className="flex h-6 items-center gap-1 rounded-md border border-border bg-background px-1.5 text-[9.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Save className="size-3" /> Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDatasetsOpen((open) => !open)}
+                        aria-expanded={datasetsOpen}
+                        title="Load data you saved earlier, without importing the file again"
+                        className={cn(
+                          "flex h-6 items-center gap-1 rounded-md border px-1.5 text-[9.5px] transition-colors",
+                          datasetsOpen
+                            ? "border-primary/40 bg-secondary text-foreground"
+                            : "border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        )}
+                      >
+                        <FolderOpen className="size-3" /> Saved {datasets.length}
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => csvInputRef.current?.click()}
-                        title="Import a CSV file as a new table, or drag one onto this panel"
+                        title="Import CSV files as new tables, or drag them onto this panel"
                         className="flex h-6 items-center gap-1 rounded-md border border-border bg-background px-1.5 text-[9.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                       >
                         <Upload className="size-3" /> CSV
@@ -1324,13 +1620,72 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                   ref={csvInputRef}
                   type="file"
                   accept=".csv,text/csv,text/plain"
+                  multiple
                   className="hidden"
                   onChange={(event) => {
-                    const file = event.target.files?.[0];
+                    const files = Array.from(event.target.files ?? []);
                     event.target.value = "";
-                    void importCsv(file);
+                    void importCsvFiles(files);
                   }}
                 />
+                {datasetsOpen && (
+                  <div className="max-h-[190px] shrink-0 overflow-auto border-b border-border bg-card">
+                    <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+                      <span className="mono-label !text-[8px] text-muted-foreground">
+                        saved data · {signedIn ? "in your account" : "stays after reset"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setDatasetsOpen(false)}
+                        className="mono-label !text-[8px] text-muted-foreground/70 transition-colors hover:text-foreground"
+                      >
+                        close
+                      </button>
+                    </div>
+                    {datasets.length === 0 ? (
+                      <p className="px-3 pb-3 text-[10.5px] text-muted-foreground">
+                        {tables.length
+                          ? "Click Save to keep these tables, then load them back any time — no need to import the CSV again."
+                          : "Import a CSV, then click Save to keep it here for later."}
+                      </p>
+                    ) : (
+                      datasets.map((dataset) => (
+                        <div
+                          key={dataset.id}
+                          className="flex items-center gap-1 border-t border-border/50 pr-1.5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => loadDataset(dataset)}
+                            title={`Load “${dataset.name}” into the lab`}
+                            className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-1.5 text-left transition-colors hover:bg-secondary/50"
+                          >
+                            <Database className="size-3 shrink-0 text-muted-foreground" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[10.5px] text-foreground/85">
+                                {dataset.name}
+                              </span>
+                              <span className="mono-label block truncate !text-[8px] text-muted-foreground">
+                                {datasetSummary(dataset)} · {formatHistoryTime(dataset.savedAt)} ·{" "}
+                                {engineLabel(dataset.engine)}
+                              </span>
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteDataset(dataset)}
+                            title="Delete this saved data"
+                            aria-label={`Delete saved data ${dataset.name}`}
+                            className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="size-3" />
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+
                 <div className="flex min-h-0 flex-1 flex-col">
                   <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {tables.length ? (
@@ -1620,7 +1975,7 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                     </div>
                   )}
                 </div>
-                {panels.data.rect && !panels.data.maximized && (
+                {desktop && panels.data.rect && !panels.data.maximized && (
                   <span
                     onPointerDown={beginResize("data")}
                     title="Drag to resize"
@@ -1655,8 +2010,8 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                   title="Write query"
                   badge="SQL"
                   maximized={panels.query.maximized}
-                  onPointerDown={beginDrag("query")}
-                  onToggleMaximize={() => toggleMaximize("query")}
+                  onPointerDown={desktop ? beginDrag("query") : undefined}
+                  onToggleMaximize={desktop ? () => toggleMaximize("query") : undefined}
                   onClose={() => setPanel("query", { open: false })}
                   aside={
                     <span className="mono-label !text-[8px] text-muted-foreground">
@@ -1732,7 +2087,17 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                             </button>
                             <button
                               type="button"
+                              onClick={() => deleteHistoryEntry(entry.id)}
+                              title="Delete this history entry"
+                              aria-label={`Delete the history entry ${historyPreview(entry.sql, 40)}`}
+                              className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            >
+                              <Trash2 className="size-3" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => replayHistory(entry)}
+
                               title={
                                 entry.engine === engine
                                   ? "Run this query again"
@@ -1805,7 +2170,7 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                     {engineLabel(engine)} · {engine === "postgres-16" ? "ddl + dml" : "read-only"}
                   </span>
                 </div>
-                {panels.query.rect && !panels.query.maximized && (
+                {desktop && panels.query.rect && !panels.query.maximized && (
                   <span
                     onPointerDown={beginResize("query")}
                     title="Drag to resize"
@@ -1830,8 +2195,8 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                   number={4}
                   title="Query result"
                   maximized={panels.result.maximized}
-                  onPointerDown={beginDrag("result")}
-                  onToggleMaximize={() => toggleMaximize("result")}
+                  onPointerDown={desktop ? beginDrag("result") : undefined}
+                  onToggleMaximize={desktop ? () => toggleMaximize("result") : undefined}
                   onClose={() => setPanel("result", { open: false })}
                   aside={
                     <div className="flex items-center gap-1.5">
@@ -1930,7 +2295,7 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
                           : "read-only sandbox"}
                   </span>
                 </div>
-                {panels.result.rect && !panels.result.maximized && (
+                {desktop && panels.result.rect && !panels.result.maximized && (
                   <span
                     onPointerDown={beginResize("result")}
                     title="Drag to resize"
@@ -1941,6 +2306,24 @@ export const SqlWorkspace = forwardRef<SqlWorkspaceHandle, SqlWorkspaceProps>(
             </div>
           </div>
         </div>
+
+        <SnippetNameDialog
+          open={saveDataOpen}
+          heading="Save this data"
+          description="Keep the schema and rows under a name, so a reset or a new visit does not mean importing the file again."
+          hint={
+            signedIn
+              ? "Saved to your account — available on any device you sign in on."
+              : "Stored in this browser. Sign in to keep it with your account."
+          }
+          initialName={currentTable ? `${tableLabel(currentTable.name)} data` : "My data"}
+          confirmLabel="Save data"
+          busy={savingDataset}
+          onCancel={() => {
+            if (!savingDataset) setSaveDataOpen(false);
+          }}
+          onConfirm={saveDataset}
+        />
       </div>
     );
   }

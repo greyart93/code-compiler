@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, getSessionClaims } from "@/lib/auth";
 import { cached, invalidate, isUnavailable } from "@/lib/server-cache";
 import { tutorialPreview } from "@/lib/tutorial-preview";
 import {
@@ -55,16 +55,26 @@ export async function GET(request: Request) {
     const username = searchParams.get("user");
 
     if (id) {
+      // The viewer's own like rides along in the same statement, so the heart
+      // renders filled on first paint instead of after a second request.
+      const viewer = await getSessionClaims();
       const tutorial = await prisma.tutorial.findUnique({
         where: { id },
         include: {
           user: { select: { id: true, username: true, name: true } },
+          _count: { select: { likes: true } },
+          likes: {
+            where: { userId: viewer?.id ?? "" },
+            select: { id: true },
+            take: 1,
+          },
         },
       });
       if (!tutorial || !tutorial.published) {
         return NextResponse.json({ error: "Tutorial not found" }, { status: 404 });
       }
-      return NextResponse.json({ tutorial });
+      const { likes, ...rest } = tutorial;
+      return NextResponse.json({ tutorial: rest, likedByMe: likes.length > 0 });
     }
 
     // Excerpts and read time are derived here, once, so the index needs a
@@ -79,13 +89,16 @@ export async function GET(request: Request) {
           title: true,
           language: true,
           coverImage: true,
+          featured: true,
           createdAt: true,
           content: true,
           user: { select: { username: true, name: true } },
+          _count: { select: { likes: true } },
         },
       });
-      return rows.map(({ content, ...tutorial }) => ({
+      return rows.map(({ content, _count, ...tutorial }) => ({
         ...tutorial,
+        likes: _count.likes,
         ...tutorialPreview(content),
       }));
     });

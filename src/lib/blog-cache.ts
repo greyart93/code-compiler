@@ -23,6 +23,8 @@ export type CachedTutorialSummary = {
   title: string;
   language: string | null;
   coverImage: string | null;
+  featured: boolean;
+  likes: number;
   createdAt: string;
   excerpt: string;
   minutes: number;

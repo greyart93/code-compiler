@@ -5,74 +5,11 @@ import { createPortal } from "react-dom";
 import { Film, Play, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VideoJsPlayer } from "@/components/video-js-player";
+import { parseVideoUrl, youtubeThumbnail, type VideoSource } from "@/lib/video-url";
 
-export type VideoSource =
-  | { kind: "mux"; playbackId: string }
-  | { kind: "youtube"; id: string; url: string }
-  | { kind: "vimeo"; id: string; url: string }
-  | { kind: "file"; url: string };
-
-/** Recognise Mux playback ids/URLs, YouTube, Vimeo and direct video files. */
-export function parseVideoUrl(raw: string): VideoSource | null {
-  const value = raw.trim();
-  const muxId = /^mux:([A-Za-z0-9]+)$/.exec(value);
-  if (muxId) return { kind: "mux", playbackId: muxId[1] };
-
-  // Videos uploaded into the app's own public folder, e.g. /videos/lesson.mp4
-  if (
-    value.startsWith("/") &&
-    /\.(mp4|m4v|webm|ogv|ogg|mov)(?:$|[?#])/i.test(value)
-  ) {
-    return { kind: "file", url: value };
-  }
-
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-
-  const host = url.hostname.replace(/^www\./i, "").toLowerCase();
-
-  if (host === "stream.mux.com" || host === "player.mux.com") {
-    const id = url.pathname.split("/").filter(Boolean)[0]?.replace(/\.m3u8$/i, "");
-    if (id && /^[A-Za-z0-9]+$/.test(id)) return { kind: "mux", playbackId: id };
-  }
-
-  if (host === "youtu.be") {
-    const id = url.pathname.split("/").filter(Boolean)[0];
-    return id ? { kind: "youtube", id, url: `https://www.youtube.com/watch?v=${id}` } : null;
-  }
-
-  if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
-    const parts = url.pathname.split("/").filter(Boolean);
-    const id =
-      url.searchParams.get("v") ??
-      (parts[0] === "shorts" || parts[0] === "embed" || parts[0] === "live"
-        ? parts[1]
-        : undefined);
-    return id ? { kind: "youtube", id, url: `https://www.youtube.com/watch?v=${id}` } : null;
-  }
-
-  if (host === "vimeo.com" || host === "player.vimeo.com") {
-    const id = url.pathname.split("/").filter(Boolean).pop();
-    return id && /^\d+$/.test(id)
-      ? { kind: "vimeo", id, url: `https://vimeo.com/${id}` }
-      : null;
-  }
-
-  if (/\.(mp4|m4v|webm|ogv|ogg|mov)(?:$|[?#])/i.test(url.pathname + url.search)) {
-    return { kind: "file", url: url.toString() };
-  }
-
-  return null;
-}
-
-export function isVideoUrl(value: string) {
-  return parseVideoUrl(value) !== null;
-}
+// Re-exported so the existing call sites keep one import for players and parsing.
+export { parseVideoUrl, isVideoUrl } from "@/lib/video-url";
+export type { VideoSource } from "@/lib/video-url";
 
 export function VideoPlayer({
   src,
@@ -104,7 +41,7 @@ export function VideoPlayer({
 
   const thumb =
     source.kind === "youtube"
-      ? `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`
+      ? youtubeThumbnail(source.id)
       : source.kind === "mux"
         ? `https://image.mux.com/${source.playbackId}/thumbnail.jpg?width=960`
       : null;

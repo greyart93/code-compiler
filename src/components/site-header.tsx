@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   ArrowUpRight,
+  Bookmark,
+  Hammer,
   BookOpen,
   Code2,
   Compass,
@@ -60,8 +62,10 @@ const primaryNav: NavItem[] = [
 
 const indexNav: NavItem[] = [
   ...primaryNav,
+  { href: "/build", label: "Build", icon: Hammer, blurb: "Follow-along recipes: make the thing, step by step" },
   { href: "/feed", label: "Feed", icon: Rss, blurb: "Newest snippets from the people you follow" },
   { href: "/videos", label: "Videos", icon: Film, blurb: "Playlists you can watch start to finish" },
+  { href: "/saved", label: "Saved", icon: Bookmark, blurb: "Watch later and your own collections" },
   { href: "/interview", label: "Interview", icon: Mic, blurb: "Mock interviews with scored feedback" },
   { href: "/live", label: "Live rooms", icon: Radio, blurb: "Pair on code in a shared room" },
   { href: "/code-test", label: "Code test", icon: ListChecks, blurb: "Practice problems and timed mock tests" },
@@ -287,6 +291,11 @@ export function SiteHeader({
                     <DropdownMenuItem asChild>
                       <Link href="/feed">
                         <Rss /> Feed
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/saved">
+                        <Bookmark /> Saved videos
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>

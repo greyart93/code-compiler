@@ -47,6 +47,14 @@ export function addSqlHistoryEntry(
   return [next, ...rest].slice(0, MAX_SQL_HISTORY);
 }
 
+/** Remove one run; the rest keep their order. */
+export function removeSqlHistoryEntry(
+  entries: SqlHistoryEntry[],
+  id: string
+): SqlHistoryEntry[] {
+  return entries.filter((entry) => entry.id !== id);
+}
+
 /** A stored list, with anything malformed dropped rather than crashing the lab. */
 export function parseSqlHistory(raw: string | null, engines: readonly string[]): SqlHistoryEntry[] {
   if (!raw) return [];

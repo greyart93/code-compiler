@@ -41,6 +41,7 @@ export type VideoMinAggregateOutputType = {
   muxUploadId: string | null
   muxAssetId: string | null
   playbackId: string | null
+  youtubeId: string | null
   status: $Enums.VideoStatus | null
   title: string | null
   duration: number | null
@@ -56,6 +57,7 @@ export type VideoMaxAggregateOutputType = {
   muxUploadId: string | null
   muxAssetId: string | null
   playbackId: string | null
+  youtubeId: string | null
   status: $Enums.VideoStatus | null
   title: string | null
   duration: number | null
@@ -71,6 +73,7 @@ export type VideoCountAggregateOutputType = {
   muxUploadId: number
   muxAssetId: number
   playbackId: number
+  youtubeId: number
   status: number
   title: number
   duration: number
@@ -96,6 +99,7 @@ export type VideoMinAggregateInputType = {
   muxUploadId?: true
   muxAssetId?: true
   playbackId?: true
+  youtubeId?: true
   status?: true
   title?: true
   duration?: true
@@ -111,6 +115,7 @@ export type VideoMaxAggregateInputType = {
   muxUploadId?: true
   muxAssetId?: true
   playbackId?: true
+  youtubeId?: true
   status?: true
   title?: true
   duration?: true
@@ -126,6 +131,7 @@ export type VideoCountAggregateInputType = {
   muxUploadId?: true
   muxAssetId?: true
   playbackId?: true
+  youtubeId?: true
   status?: true
   title?: true
   duration?: true
@@ -228,6 +234,7 @@ export type VideoGroupByOutputType = {
   muxUploadId: string | null
   muxAssetId: string | null
   playbackId: string | null
+  youtubeId: string | null
   status: $Enums.VideoStatus
   title: string | null
   duration: number | null
@@ -266,6 +273,7 @@ export type VideoWhereInput = {
   muxUploadId?: Prisma.StringNullableFilter<"Video"> | string | null
   muxAssetId?: Prisma.StringNullableFilter<"Video"> | string | null
   playbackId?: Prisma.StringNullableFilter<"Video"> | string | null
+  youtubeId?: Prisma.StringNullableFilter<"Video"> | string | null
   status?: Prisma.EnumVideoStatusFilter<"Video"> | $Enums.VideoStatus
   title?: Prisma.StringNullableFilter<"Video"> | string | null
   duration?: Prisma.FloatNullableFilter<"Video"> | number | null
@@ -275,6 +283,7 @@ export type VideoWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Video"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   playlistItems?: Prisma.PlaylistItemListRelationFilter
+  savedIn?: Prisma.SavedVideoListRelationFilter
 }
 
 export type VideoOrderByWithRelationInput = {
@@ -283,6 +292,7 @@ export type VideoOrderByWithRelationInput = {
   muxUploadId?: Prisma.SortOrderInput | Prisma.SortOrder
   muxAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   playbackId?: Prisma.SortOrderInput | Prisma.SortOrder
+  youtubeId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -292,6 +302,7 @@ export type VideoOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   playlistItems?: Prisma.PlaylistItemOrderByRelationAggregateInput
+  savedIn?: Prisma.SavedVideoOrderByRelationAggregateInput
 }
 
 export type VideoWhereUniqueInput = Prisma.AtLeast<{
@@ -303,6 +314,7 @@ export type VideoWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.VideoWhereInput[]
   NOT?: Prisma.VideoWhereInput | Prisma.VideoWhereInput[]
   userId?: Prisma.StringFilter<"Video"> | string
+  youtubeId?: Prisma.StringNullableFilter<"Video"> | string | null
   status?: Prisma.EnumVideoStatusFilter<"Video"> | $Enums.VideoStatus
   title?: Prisma.StringNullableFilter<"Video"> | string | null
   duration?: Prisma.FloatNullableFilter<"Video"> | number | null
@@ -312,6 +324,7 @@ export type VideoWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Video"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   playlistItems?: Prisma.PlaylistItemListRelationFilter
+  savedIn?: Prisma.SavedVideoListRelationFilter
 }, "id" | "muxUploadId" | "muxAssetId" | "playbackId">
 
 export type VideoOrderByWithAggregationInput = {
@@ -320,6 +333,7 @@ export type VideoOrderByWithAggregationInput = {
   muxUploadId?: Prisma.SortOrderInput | Prisma.SortOrder
   muxAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   playbackId?: Prisma.SortOrderInput | Prisma.SortOrder
+  youtubeId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -343,6 +357,7 @@ export type VideoScalarWhereWithAggregatesInput = {
   muxUploadId?: Prisma.StringNullableWithAggregatesFilter<"Video"> | string | null
   muxAssetId?: Prisma.StringNullableWithAggregatesFilter<"Video"> | string | null
   playbackId?: Prisma.StringNullableWithAggregatesFilter<"Video"> | string | null
+  youtubeId?: Prisma.StringNullableWithAggregatesFilter<"Video"> | string | null
   status?: Prisma.EnumVideoStatusWithAggregatesFilter<"Video"> | $Enums.VideoStatus
   title?: Prisma.StringNullableWithAggregatesFilter<"Video"> | string | null
   duration?: Prisma.FloatNullableWithAggregatesFilter<"Video"> | number | null
@@ -357,6 +372,7 @@ export type VideoCreateInput = {
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -366,6 +382,7 @@ export type VideoCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutVideosInput
   playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutVideoInput
+  savedIn?: Prisma.SavedVideoCreateNestedManyWithoutVideoInput
 }
 
 export type VideoUncheckedCreateInput = {
@@ -374,6 +391,7 @@ export type VideoUncheckedCreateInput = {
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -382,6 +400,7 @@ export type VideoUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   playlistItems?: Prisma.PlaylistItemUncheckedCreateNestedManyWithoutVideoInput
+  savedIn?: Prisma.SavedVideoUncheckedCreateNestedManyWithoutVideoInput
 }
 
 export type VideoUpdateInput = {
@@ -389,6 +408,7 @@ export type VideoUpdateInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -398,6 +418,7 @@ export type VideoUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutVideosNestedInput
   playlistItems?: Prisma.PlaylistItemUpdateManyWithoutVideoNestedInput
+  savedIn?: Prisma.SavedVideoUpdateManyWithoutVideoNestedInput
 }
 
 export type VideoUncheckedUpdateInput = {
@@ -406,6 +427,7 @@ export type VideoUncheckedUpdateInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -414,6 +436,7 @@ export type VideoUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   playlistItems?: Prisma.PlaylistItemUncheckedUpdateManyWithoutVideoNestedInput
+  savedIn?: Prisma.SavedVideoUncheckedUpdateManyWithoutVideoNestedInput
 }
 
 export type VideoCreateManyInput = {
@@ -422,6 +445,7 @@ export type VideoCreateManyInput = {
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -436,6 +460,7 @@ export type VideoUpdateManyMutationInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -451,6 +476,7 @@ export type VideoUncheckedUpdateManyInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -476,6 +502,7 @@ export type VideoCountOrderByAggregateInput = {
   muxUploadId?: Prisma.SortOrder
   muxAssetId?: Prisma.SortOrder
   playbackId?: Prisma.SortOrder
+  youtubeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   title?: Prisma.SortOrder
   duration?: Prisma.SortOrder
@@ -495,6 +522,7 @@ export type VideoMaxOrderByAggregateInput = {
   muxUploadId?: Prisma.SortOrder
   muxAssetId?: Prisma.SortOrder
   playbackId?: Prisma.SortOrder
+  youtubeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   title?: Prisma.SortOrder
   duration?: Prisma.SortOrder
@@ -510,6 +538,7 @@ export type VideoMinOrderByAggregateInput = {
   muxUploadId?: Prisma.SortOrder
   muxAssetId?: Prisma.SortOrder
   playbackId?: Prisma.SortOrder
+  youtubeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   title?: Prisma.SortOrder
   duration?: Prisma.SortOrder
@@ -596,11 +625,26 @@ export type VideoUpdateOneRequiredWithoutPlaylistItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.VideoUpdateToOneWithWhereWithoutPlaylistItemsInput, Prisma.VideoUpdateWithoutPlaylistItemsInput>, Prisma.VideoUncheckedUpdateWithoutPlaylistItemsInput>
 }
 
+export type VideoCreateNestedOneWithoutSavedInInput = {
+  create?: Prisma.XOR<Prisma.VideoCreateWithoutSavedInInput, Prisma.VideoUncheckedCreateWithoutSavedInInput>
+  connectOrCreate?: Prisma.VideoCreateOrConnectWithoutSavedInInput
+  connect?: Prisma.VideoWhereUniqueInput
+}
+
+export type VideoUpdateOneRequiredWithoutSavedInNestedInput = {
+  create?: Prisma.XOR<Prisma.VideoCreateWithoutSavedInInput, Prisma.VideoUncheckedCreateWithoutSavedInInput>
+  connectOrCreate?: Prisma.VideoCreateOrConnectWithoutSavedInInput
+  upsert?: Prisma.VideoUpsertWithoutSavedInInput
+  connect?: Prisma.VideoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VideoUpdateToOneWithWhereWithoutSavedInInput, Prisma.VideoUpdateWithoutSavedInInput>, Prisma.VideoUncheckedUpdateWithoutSavedInInput>
+}
+
 export type VideoCreateWithoutUserInput = {
   id?: string
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -609,6 +653,7 @@ export type VideoCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutVideoInput
+  savedIn?: Prisma.SavedVideoCreateNestedManyWithoutVideoInput
 }
 
 export type VideoUncheckedCreateWithoutUserInput = {
@@ -616,6 +661,7 @@ export type VideoUncheckedCreateWithoutUserInput = {
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -624,6 +670,7 @@ export type VideoUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   playlistItems?: Prisma.PlaylistItemUncheckedCreateNestedManyWithoutVideoInput
+  savedIn?: Prisma.SavedVideoUncheckedCreateNestedManyWithoutVideoInput
 }
 
 export type VideoCreateOrConnectWithoutUserInput = {
@@ -661,6 +708,7 @@ export type VideoScalarWhereInput = {
   muxUploadId?: Prisma.StringNullableFilter<"Video"> | string | null
   muxAssetId?: Prisma.StringNullableFilter<"Video"> | string | null
   playbackId?: Prisma.StringNullableFilter<"Video"> | string | null
+  youtubeId?: Prisma.StringNullableFilter<"Video"> | string | null
   status?: Prisma.EnumVideoStatusFilter<"Video"> | $Enums.VideoStatus
   title?: Prisma.StringNullableFilter<"Video"> | string | null
   duration?: Prisma.FloatNullableFilter<"Video"> | number | null
@@ -675,6 +723,7 @@ export type VideoCreateWithoutPlaylistItemsInput = {
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -683,6 +732,7 @@ export type VideoCreateWithoutPlaylistItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutVideosInput
+  savedIn?: Prisma.SavedVideoCreateNestedManyWithoutVideoInput
 }
 
 export type VideoUncheckedCreateWithoutPlaylistItemsInput = {
@@ -691,6 +741,7 @@ export type VideoUncheckedCreateWithoutPlaylistItemsInput = {
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -698,6 +749,7 @@ export type VideoUncheckedCreateWithoutPlaylistItemsInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  savedIn?: Prisma.SavedVideoUncheckedCreateNestedManyWithoutVideoInput
 }
 
 export type VideoCreateOrConnectWithoutPlaylistItemsInput = {
@@ -721,6 +773,7 @@ export type VideoUpdateWithoutPlaylistItemsInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -729,6 +782,7 @@ export type VideoUpdateWithoutPlaylistItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutVideosNestedInput
+  savedIn?: Prisma.SavedVideoUpdateManyWithoutVideoNestedInput
 }
 
 export type VideoUncheckedUpdateWithoutPlaylistItemsInput = {
@@ -737,6 +791,7 @@ export type VideoUncheckedUpdateWithoutPlaylistItemsInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -744,6 +799,91 @@ export type VideoUncheckedUpdateWithoutPlaylistItemsInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  savedIn?: Prisma.SavedVideoUncheckedUpdateManyWithoutVideoNestedInput
+}
+
+export type VideoCreateWithoutSavedInInput = {
+  id?: string
+  muxUploadId?: string | null
+  muxAssetId?: string | null
+  playbackId?: string | null
+  youtubeId?: string | null
+  status?: $Enums.VideoStatus
+  title?: string | null
+  duration?: number | null
+  aspectRatio?: string | null
+  error?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutVideosInput
+  playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutVideoInput
+}
+
+export type VideoUncheckedCreateWithoutSavedInInput = {
+  id?: string
+  userId: string
+  muxUploadId?: string | null
+  muxAssetId?: string | null
+  playbackId?: string | null
+  youtubeId?: string | null
+  status?: $Enums.VideoStatus
+  title?: string | null
+  duration?: number | null
+  aspectRatio?: string | null
+  error?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  playlistItems?: Prisma.PlaylistItemUncheckedCreateNestedManyWithoutVideoInput
+}
+
+export type VideoCreateOrConnectWithoutSavedInInput = {
+  where: Prisma.VideoWhereUniqueInput
+  create: Prisma.XOR<Prisma.VideoCreateWithoutSavedInInput, Prisma.VideoUncheckedCreateWithoutSavedInInput>
+}
+
+export type VideoUpsertWithoutSavedInInput = {
+  update: Prisma.XOR<Prisma.VideoUpdateWithoutSavedInInput, Prisma.VideoUncheckedUpdateWithoutSavedInInput>
+  create: Prisma.XOR<Prisma.VideoCreateWithoutSavedInInput, Prisma.VideoUncheckedCreateWithoutSavedInInput>
+  where?: Prisma.VideoWhereInput
+}
+
+export type VideoUpdateToOneWithWhereWithoutSavedInInput = {
+  where?: Prisma.VideoWhereInput
+  data: Prisma.XOR<Prisma.VideoUpdateWithoutSavedInInput, Prisma.VideoUncheckedUpdateWithoutSavedInInput>
+}
+
+export type VideoUpdateWithoutSavedInInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aspectRatio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutVideosNestedInput
+  playlistItems?: Prisma.PlaylistItemUpdateManyWithoutVideoNestedInput
+}
+
+export type VideoUncheckedUpdateWithoutSavedInInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aspectRatio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  playlistItems?: Prisma.PlaylistItemUncheckedUpdateManyWithoutVideoNestedInput
 }
 
 export type VideoCreateManyUserInput = {
@@ -751,6 +891,7 @@ export type VideoCreateManyUserInput = {
   muxUploadId?: string | null
   muxAssetId?: string | null
   playbackId?: string | null
+  youtubeId?: string | null
   status?: $Enums.VideoStatus
   title?: string | null
   duration?: number | null
@@ -765,6 +906,7 @@ export type VideoUpdateWithoutUserInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -773,6 +915,7 @@ export type VideoUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   playlistItems?: Prisma.PlaylistItemUpdateManyWithoutVideoNestedInput
+  savedIn?: Prisma.SavedVideoUpdateManyWithoutVideoNestedInput
 }
 
 export type VideoUncheckedUpdateWithoutUserInput = {
@@ -780,6 +923,7 @@ export type VideoUncheckedUpdateWithoutUserInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -788,6 +932,7 @@ export type VideoUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   playlistItems?: Prisma.PlaylistItemUncheckedUpdateManyWithoutVideoNestedInput
+  savedIn?: Prisma.SavedVideoUncheckedUpdateManyWithoutVideoNestedInput
 }
 
 export type VideoUncheckedUpdateManyWithoutUserInput = {
@@ -795,6 +940,7 @@ export type VideoUncheckedUpdateManyWithoutUserInput = {
   muxUploadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muxAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   playbackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  youtubeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumVideoStatusFieldUpdateOperationsInput | $Enums.VideoStatus
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -811,10 +957,12 @@ export type VideoUncheckedUpdateManyWithoutUserInput = {
 
 export type VideoCountOutputType = {
   playlistItems: number
+  savedIn: number
 }
 
 export type VideoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   playlistItems?: boolean | VideoCountOutputTypeCountPlaylistItemsArgs
+  savedIn?: boolean | VideoCountOutputTypeCountSavedInArgs
 }
 
 /**
@@ -834,6 +982,13 @@ export type VideoCountOutputTypeCountPlaylistItemsArgs<ExtArgs extends runtime.T
   where?: Prisma.PlaylistItemWhereInput
 }
 
+/**
+ * VideoCountOutputType without action
+ */
+export type VideoCountOutputTypeCountSavedInArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavedVideoWhereInput
+}
+
 
 export type VideoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -841,6 +996,7 @@ export type VideoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   muxUploadId?: boolean
   muxAssetId?: boolean
   playbackId?: boolean
+  youtubeId?: boolean
   status?: boolean
   title?: boolean
   duration?: boolean
@@ -850,6 +1006,7 @@ export type VideoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   playlistItems?: boolean | Prisma.Video$playlistItemsArgs<ExtArgs>
+  savedIn?: boolean | Prisma.Video$savedInArgs<ExtArgs>
   _count?: boolean | Prisma.VideoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["video"]>
 
@@ -859,6 +1016,7 @@ export type VideoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   muxUploadId?: boolean
   muxAssetId?: boolean
   playbackId?: boolean
+  youtubeId?: boolean
   status?: boolean
   title?: boolean
   duration?: boolean
@@ -875,6 +1033,7 @@ export type VideoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   muxUploadId?: boolean
   muxAssetId?: boolean
   playbackId?: boolean
+  youtubeId?: boolean
   status?: boolean
   title?: boolean
   duration?: boolean
@@ -891,6 +1050,7 @@ export type VideoSelectScalar = {
   muxUploadId?: boolean
   muxAssetId?: boolean
   playbackId?: boolean
+  youtubeId?: boolean
   status?: boolean
   title?: boolean
   duration?: boolean
@@ -900,10 +1060,11 @@ export type VideoSelectScalar = {
   updatedAt?: boolean
 }
 
-export type VideoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "muxUploadId" | "muxAssetId" | "playbackId" | "status" | "title" | "duration" | "aspectRatio" | "error" | "createdAt" | "updatedAt", ExtArgs["result"]["video"]>
+export type VideoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "muxUploadId" | "muxAssetId" | "playbackId" | "youtubeId" | "status" | "title" | "duration" | "aspectRatio" | "error" | "createdAt" | "updatedAt", ExtArgs["result"]["video"]>
 export type VideoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   playlistItems?: boolean | Prisma.Video$playlistItemsArgs<ExtArgs>
+  savedIn?: boolean | Prisma.Video$savedInArgs<ExtArgs>
   _count?: boolean | Prisma.VideoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type VideoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -918,6 +1079,7 @@ export type $VideoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     playlistItems: Prisma.$PlaylistItemPayload<ExtArgs>[]
+    savedIn: Prisma.$SavedVideoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -925,6 +1087,10 @@ export type $VideoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     muxUploadId: string | null
     muxAssetId: string | null
     playbackId: string | null
+    /**
+     * * Set for a video added by link instead of uploaded: its YouTube id.
+     */
+    youtubeId: string | null
     status: $Enums.VideoStatus
     title: string | null
     duration: number | null
@@ -1328,6 +1494,7 @@ export interface Prisma__VideoClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   playlistItems<T extends Prisma.Video$playlistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Video$playlistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlaylistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savedIn<T extends Prisma.Video$savedInArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Video$savedInArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedVideoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1362,6 +1529,7 @@ export interface VideoFieldRefs {
   readonly muxUploadId: Prisma.FieldRef<"Video", 'String'>
   readonly muxAssetId: Prisma.FieldRef<"Video", 'String'>
   readonly playbackId: Prisma.FieldRef<"Video", 'String'>
+  readonly youtubeId: Prisma.FieldRef<"Video", 'String'>
   readonly status: Prisma.FieldRef<"Video", 'VideoStatus'>
   readonly title: Prisma.FieldRef<"Video", 'String'>
   readonly duration: Prisma.FieldRef<"Video", 'Float'>
@@ -1791,6 +1959,30 @@ export type Video$playlistItemsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.PlaylistItemScalarFieldEnum | Prisma.PlaylistItemScalarFieldEnum[]
+}
+
+/**
+ * Video.savedIn
+ */
+export type Video$savedInArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavedVideo
+   */
+  select?: Prisma.SavedVideoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavedVideo
+   */
+  omit?: Prisma.SavedVideoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavedVideoInclude<ExtArgs> | null
+  where?: Prisma.SavedVideoWhereInput
+  orderBy?: Prisma.SavedVideoOrderByWithRelationInput | Prisma.SavedVideoOrderByWithRelationInput[]
+  cursor?: Prisma.SavedVideoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavedVideoScalarFieldEnum | Prisma.SavedVideoScalarFieldEnum[]
 }
 
 /**

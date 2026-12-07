@@ -26,13 +26,16 @@ import "dotenv/config";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
+import { normalizeDatabaseUrl } from "./lib/db-url.mjs";
 
 const args = process.argv.slice(2);
 const backupOnly = args.includes("--backup");
 const restoreIndex = args.indexOf("--restore");
 const restoreFile = restoreIndex >= 0 ? args[restoreIndex + 1] : null;
 
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new pg.Client({
+  connectionString: normalizeDatabaseUrl(process.env.DATABASE_URL),
+});
 
 /** tables in the public schema, parents before children (FK order) */
 async function tableOrder() {

@@ -4,6 +4,7 @@ import dart from "highlight.js/lib/languages/dart";
 import dockerfile from "highlight.js/lib/languages/dockerfile";
 import nginx from "highlight.js/lib/languages/nginx";
 import scala from "highlight.js/lib/languages/scala";
+import typescript from "highlight.js/lib/languages/typescript";
 import { common, createLowlight } from "lowlight";
 
 /**
@@ -18,8 +19,10 @@ hljs.registerLanguage("dockerfile", dockerfile);
 hljs.registerLanguage("nginx", nginx);
 hljs.registerLanguage("dart", dart);
 hljs.registerLanguage("scala", scala);
-// our language keys are not all hljs names: playground uses `c_cpp` for C++
+// our language keys are not all hljs names: playground uses `c_cpp` for C++,
+// and TSX has no grammar of its own (typescript is the closest match).
 hljs.registerLanguage("c_cpp", cpp);
+hljs.registerLanguage("tsx", typescript);
 
 export const lowlight = createLowlight(common);
 lowlight.register({ dockerfile, nginx, dart, scala, c_cpp: cpp });

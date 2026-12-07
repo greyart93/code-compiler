@@ -51,18 +51,3 @@ export function assetFields(asset: MuxAsset) {
           : ("PROCESSING" as const),
   };
 }
-
-export function appOrigin(request: Request) {
-  const configured =
-    process.env.NEXT_PUBLIC_APP_URL ??
-    process.env.APP_ORIGIN ??
-    process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) {
-    try {
-      return new URL(configured).origin;
-    } catch {
-      // Fall through to the request origin if the configured value is malformed.
-    }
-  }
-  return new URL(request.url).origin;
-}

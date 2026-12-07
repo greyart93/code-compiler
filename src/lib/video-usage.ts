@@ -30,16 +30,19 @@ export type VideoUsage = {
  * displays them: an errored asset still occupies a slot on the plan.
  */
 export async function getVideoUsage(userId: string): Promise<VideoUsage> {
+  // Videos added as YouTube links occupy no Mux slot and no minutes, so every
+  // cap below counts only rows that have a Mux side.
   const [activeUploads, ready, storedVideos] = await Promise.all([
     prisma.video.count({
-      where: { userId, status: { in: [...ACTIVE_STATUSES] } },
+      where: { userId, youtubeId: null, status: { in: [...ACTIVE_STATUSES] } },
     }),
     prisma.video.aggregate({
-      where: { userId, status: "READY" },
+      where: { userId, youtubeId: null, status: "READY" },
       _sum: { duration: true },
     }),
     prisma.video.count({
       where: {
+        youtubeId: null,
         OR: [
           { status: { in: [...STORED_STATUSES] } },
           // Mux keeps — and counts against the account cap — an asset whose

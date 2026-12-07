@@ -9,6 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/auth-shell";
 import { PasswordEyeToggle } from "@/components/password-eye-toggle";
+import { primeMe, type Me } from "@/lib/use-me";
+
+/** The oauth state cookie is short-lived; one silent retry recovers a dropped one. */
+const OAUTH_RETRY_KEY = "codevit:oauth-retry-at";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,11 +23,31 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const oauth = new URLSearchParams(window.location.search).get("oauth");
+    const params = new URLSearchParams(window.location.search);
+    const oauth = params.get("oauth");
+    const provider = params.get("provider");
+
+    if (oauth === "state" && (provider === "google" || provider === "github")) {
+      // Browsers drop short-lived cookies for all sorts of reasons (a second
+      // login tab, a cookie blocker, a 10-minute-old tab), which used to dump
+      // the learner back here mid-sign-in. Retry the provider once, silently.
+      let last = 0;
+      try {
+        last = Number(window.sessionStorage.getItem(OAUTH_RETRY_KEY) ?? 0);
+        window.sessionStorage.setItem(OAUTH_RETRY_KEY, String(Date.now()));
+      } catch {
+        last = 0;
+      }
+      if (Date.now() - last > 30_000) {
+        window.location.replace(`/api/auth/oauth/${provider}`);
+        return;
+      }
+    }
+
     if (oauth === "setup") {
       setError("Google/GitHub sign-in isn't configured yet — add OAuth credentials in .env.local");
     } else if (oauth === "state") {
-      setError("Sign-in session expired — try again");
+      setError("That sign-in link had already expired — start again below");
     } else if (oauth === "failed") {
       setError("Could not sign in with that provider");
     }
@@ -44,6 +68,9 @@ export default function LoginPage() {
         setError(data.error ?? "Login failed");
         return;
       }
+      // The session is live now; put it in the client cache before navigating so
+      // the header and the destination page render signed in on the first paint.
+      primeMe(data.user as Me);
       // Only allow same-origin relative paths; never trust `next` as an
       // absolute URL (that would be an open redirect).
       const next = new URLSearchParams(window.location.search).get("next");

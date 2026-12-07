@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/auth-shell";
 import { PasswordEyeToggle } from "@/components/password-eye-toggle";
+import { primeMe, type Me } from "@/lib/use-me";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -35,6 +36,8 @@ export default function RegisterPage() {
         setError(data.error ?? "Registration failed");
         return;
       }
+      // Prime the client session cache: the new account is signed in already.
+      primeMe(data.user as Me);
       router.push(`/u/${data.user.username}`);
       router.refresh();
     } catch {

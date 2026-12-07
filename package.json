@@ -20,6 +20,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:backup": "node scripts/db-restore-drill.mjs --backup",
     "db:fidelity": "node scripts/migration-fidelity-check.mjs",
+    "db:from-scratch": "node scripts/migrate-from-scratch-check.mjs",
+    "db:seed-videos": "node scripts/seed-showcase-videos.mjs",
     "db:drill": "node scripts/db-restore-drill.mjs"
   },
   "dependencies": {

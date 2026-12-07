@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -83,6 +89,35 @@ function clampFab(x: number, y: number, width: number, height: number) {
     x: Math.min(maxX, Math.max(FAB_MARGIN, x)),
     y: Math.min(maxY, Math.max(FAB_MARGIN, y)),
   };
+}
+
+/** The button is remembered by corner, not by pixel: a spot that was fine in one
+ *  window size (or on the centred login card) must not park it over the middle
+ *  of the next page. */
+type FabCorner = "tl" | "tr" | "bl" | "br";
+
+function fabCornerPoint(corner: FabCorner, width: number, height: number) {
+  const right = Math.max(FAB_MARGIN, window.innerWidth - width - FAB_MARGIN * 2);
+  const bottom = Math.max(FAB_MARGIN, window.innerHeight - height - FAB_MARGIN * 2);
+  return {
+    x: corner === "tl" || corner === "bl" ? FAB_MARGIN : right,
+    y: corner === "tl" || corner === "tr" ? FAB_MARGIN : bottom,
+  };
+}
+
+/** Which corner the button's centre is closest to. */
+function nearestFabCorner(x: number, y: number, width: number, height: number): FabCorner {
+  const left = x + width / 2 < window.innerWidth / 2;
+  const top = y + height / 2 < window.innerHeight / 2;
+  return (top ? "t" : "b") + (left ? "l" : "r") as FabCorner;
+}
+
+function readFabCorner(value: unknown): FabCorner | null {
+  if (!value || typeof value !== "object") return null;
+  const corner = (value as { corner?: unknown }).corner;
+  return corner === "tl" || corner === "tr" || corner === "bl" || corner === "br"
+    ? corner
+    : null;
 }
 
 /**
@@ -375,44 +410,59 @@ export function AiTutor() {
   } | null>(null);
   const fabSuppressClick = useRef(false);
   const [fabPos, setFabPos] = useState<{ x: number; y: number } | null>(null);
+  const [fabCorner, setFabCorner] = useState<FabCorner>("br");
   const [draggingFab, setDraggingFab] = useState(false);
   const fabPlaced = fabPos !== null;
 
+  /** The puck grows while its label is hovered, so measure it when placing it. */
+  const placeFab = useCallback((corner: FabCorner) => {
+    const rect = fabRef.current?.getBoundingClientRect();
+    const position = fabCornerPoint(corner, rect?.width || 44, rect?.height || 44);
+    fabPosRef.current = position;
+    setFabCorner(corner);
+    setFabPos(position);
+  }, []);
+
+  // Restore the saved corner. An older build saved raw pixels, so those are
+  // mapped to the nearest corner instead of being trusted outright.
   useEffect(() => {
-    let saved: { x?: number; y?: number } | null = null;
+    let saved: unknown = null;
     try {
       saved = JSON.parse(window.localStorage.getItem(FAB_POSITION_KEY) ?? "null");
     } catch {
       saved = null;
     }
-    if (typeof saved?.x !== "number" || typeof saved?.y !== "number") return;
-    const { x, y } = saved;
-    // Wait a frame: the first paint can be narrower than the settled layout, and
-    // clamping against it would drag the button across the screen.
-    const frame = requestAnimationFrame(() => {
+    const corner = readFabCorner(saved);
+    const legacy = saved as { x?: unknown; y?: unknown } | null;
+    // A timeout, not requestAnimationFrame: a tab loaded in the background never
+    // gets an animation frame, and the saved corner would be ignored there.
+    const timer = window.setTimeout(() => {
       const rect = fabRef.current?.getBoundingClientRect();
-      const position = clampFab(x, y, rect?.width || 112, rect?.height || 44);
-      fabPosRef.current = position;
-      setFabPos(position);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
+      const width = rect?.width || 44;
+      const height = rect?.height || 44;
+      if (corner) {
+        placeFab(corner);
+      } else if (typeof legacy?.x === "number" && typeof legacy?.y === "number") {
+        const migrated = nearestFabCorner(legacy.x, legacy.y, width, height);
+        placeFab(migrated);
+        try {
+          // Rewrite the old pixel value in the new shape so this only runs once.
+          window.localStorage.setItem(FAB_POSITION_KEY, JSON.stringify({ corner: migrated }));
+        } catch {
+          // storage disabled — the mapped corner still applies for this visit
+        }
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [placeFab]);
 
-  // A phone rotation or a window resize must not strand the button off screen.
+  // A phone rotation or a window resize re-docks it in the same corner.
   useEffect(() => {
     if (!fabPlaced) return;
-    const onResize = () => {
-      setFabPos((current) => {
-        if (!current) return current;
-        const rect = fabRef.current?.getBoundingClientRect();
-        const position = clampFab(current.x, current.y, rect?.width || 112, rect?.height || 44);
-        fabPosRef.current = position;
-        return position;
-      });
-    };
+    const onResize = () => placeFab(fabCorner);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [fabPlaced]);
+  }, [fabPlaced, fabCorner, placeFab]);
 
 
 
@@ -454,12 +504,16 @@ export function AiTutor() {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     if (!drag?.moved) return;
-    // Saved only when the learner drops it, so a temporary window size can never
-    // overwrite the spot they chose.
+    // The drop picks the nearest corner and stores that, so the button always
+    // sits neatly against an edge instead of hovering over the page content.
+    const rect = event.currentTarget.getBoundingClientRect();
+    const dropped = fabPosRef.current;
+    const corner = dropped
+      ? nearestFabCorner(dropped.x, dropped.y, rect.width, rect.height)
+      : "br";
+    placeFab(corner);
     try {
-      if (fabPosRef.current) {
-        window.localStorage.setItem(FAB_POSITION_KEY, JSON.stringify(fabPosRef.current));
-      }
+      window.localStorage.setItem(FAB_POSITION_KEY, JSON.stringify({ corner }));
     } catch {
       // storage disabled — the button just returns to its corner next visit
     }
@@ -1288,17 +1342,17 @@ export function AiTutor() {
         }}
         aria-label={open ? "Close the AI tutor" : "Ask the AI tutor"}
         aria-expanded={open}
-        title="Click to open · drag to move"
+        title="Click to open · drag to a corner"
         style={
           fabPos ? { left: fabPos.x, top: fabPos.y, right: "auto", bottom: "auto" } : undefined
         }
         className={cn(
           // A 44px icon-only puck, so it can be parked anywhere. The label grows
           // out of it on hover/focus instead of taking that space all the time.
-          "group fixed z-[74] inline-flex h-11 touch-none select-none items-center justify-center gap-0 rounded-full bg-[var(--ink)] px-[13px] text-[var(--paper)] shadow-[0_12px_30px_rgba(10,10,11,0.24)] transition-[padding,transform] duration-200 hover:px-3.5",
+          "group fixed z-[74] inline-flex h-11 touch-none select-none items-center justify-center gap-0 rounded-full bg-[var(--ink)] px-[13px] text-[var(--paper)] shadow-[0_12px_30px_rgba(10,10,11,0.24)] hover:px-3.5",
           draggingFab
             ? "cursor-grabbing shadow-[0_18px_40px_rgba(10,10,11,0.34)]"
-            : "cursor-grab hover:-translate-y-0.5",
+            : "cursor-grab transition-[padding,transform,left,top] duration-200 hover:-translate-y-0.5",
           !fabPos && "bottom-4 right-4 sm:bottom-6 sm:right-6",
           open && "hidden"
         )}

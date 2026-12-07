@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { createSession } from "@/lib/auth";
-import { STATE_COOKIE, oauthConfig, type OAuthConfig } from "@/lib/oauth";
+import { STATE_COOKIE, oauthConfig, verifyOAuthState, type OAuthConfig } from "@/lib/oauth";
+import { appOriginFor } from "@/lib/site";
 
 type ProviderUser = {
   email: string;
@@ -82,21 +83,27 @@ export async function GET(
   { params }: { params: Promise<{ provider: string }> }
 ) {
   const { provider } = await params;
-  const config = oauthConfig(provider, new URL(request.url).origin);
+  // Resolved once: the provider's redirect_uri, every redirect back to the
+  // browser and the session cookie all have to agree on the public origin.
+  const origin = appOriginFor(request);
+  const config = oauthConfig(provider, origin);
   if (!config) {
-    return NextResponse.redirect(new URL("/login?oauth=setup", request.url));
+    return NextResponse.redirect(new URL("/login?oauth=setup", origin));
   }
 
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
   const state = searchParams.get("state");
 
+  // The state carries its own signature, so the cookie is only cleaned up, not
+  // required: a dropped or overwritten cookie used to force a second sign-in.
   const cookieStore = await cookies();
-  const savedState = cookieStore.get(STATE_COOKIE)?.value;
   cookieStore.delete(STATE_COOKIE);
 
-  if (!code || !state || state !== savedState) {
-    return NextResponse.redirect(new URL("/login?oauth=state", request.url));
+  if (!code || !verifyOAuthState(state)) {
+    return NextResponse.redirect(
+      new URL(`/login?oauth=state&provider=${encodeURIComponent(provider)}`, origin)
+    );
   }
 
   try {
@@ -105,7 +112,7 @@ export async function GET(
         ? await exchangeGithub(config, code)
         : await exchangeGoogle(config, code);
     if (!profile) {
-      return NextResponse.redirect(new URL("/login?oauth=failed", request.url));
+      return NextResponse.redirect(new URL("/login?oauth=failed", origin));
     }
 
     // Find by OAuth account id or by verified email
@@ -137,9 +144,9 @@ export async function GET(
       name: user.name,
     });
 
-    return NextResponse.redirect(new URL(`/u/${user.username}`, request.url));
+    return NextResponse.redirect(new URL(`/u/${user.username}`, origin));
   } catch (error) {
     console.error("oauth callback error:", error);
-    return NextResponse.redirect(new URL("/login?oauth=failed", request.url));
+    return NextResponse.redirect(new URL("/login?oauth=failed", origin));
   }
 }

@@ -17,6 +17,7 @@ export function SnippetNameDialog({
   heading,
   description,
   initialName,
+  hint = "Shown on your dashboard and profile.",
   confirmLabel = "Save",
   busy = false,
   onCancel,
@@ -26,6 +27,8 @@ export function SnippetNameDialog({
   heading: string;
   description?: string;
   initialName: string;
+  /** One-line note under the field. */
+  hint?: string;
   confirmLabel?: string;
   busy?: boolean;
   onCancel: () => void;
@@ -101,9 +104,7 @@ export function SnippetNameDialog({
             className="mt-2 h-9 rounded-lg px-3 font-mono text-[12.5px]"
           />
           <div className="mt-1.5 flex items-center justify-between gap-3">
-            <span className="text-[11px] text-muted-foreground">
-              Shown on your dashboard and profile.
-            </span>
+            <span className="text-[11px] text-muted-foreground">{hint}</span>
             <span className="mono-label shrink-0 !text-[9px]">
               {trimmed.length}/{MAX_TITLE}
             </span>

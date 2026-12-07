@@ -27,6 +27,7 @@ import { useMe } from "@/lib/use-me";
 import { toast } from "@/components/ui/toaster";
 import { drop } from "@/lib/api-cache";
 import { durationLabel, type PlaylistSummary } from "@/lib/playlist-types";
+import { youtubeWatchUrl } from "@/lib/video-url";
 import { cn } from "@/lib/utils";
 
 type LibraryVideo = {
@@ -34,6 +35,7 @@ type LibraryVideo = {
   title: string | null;
   status: "WAITING" | "UPLOADING" | "PROCESSING" | "READY" | "ERRORED";
   playbackId: string | null;
+  youtubeId: string | null;
   duration: number | null;
   aspectRatio: string | null;
   error: string | null;
@@ -91,7 +93,7 @@ export default function VideoLibraryPage() {
   /** Mutations drop the shared client cache so /videos does not serve a stale playlist. */
   const refreshPlaylists = useCallback(async () => {
     drop("/api/playlists");
-    await refreshPlaylists();
+    await loadPlaylists();
   }, [loadPlaylists]);
 
   useEffect(() => {
@@ -295,20 +297,21 @@ export default function VideoLibraryPage() {
           </div>
 
           <header className="mt-5 border-b border-border pb-7">
-            <p className="mono-label">Video library · Mux</p>
+            <p className="mono-label">Video library · Mux &amp; YouTube</p>
             <h1 className="display mt-3 text-[clamp(36px,6vw,64px)] leading-none">
               Your videos.
             </h1>
             <p className="mt-4 max-w-[60ch] text-[14px] leading-relaxed text-muted-foreground">
-              Upload a clip once, group it into a playlist, then watch the playlist straight
-              through. Mux stores the file and streams an adaptive version.
+              Upload a clip once or add a YouTube link, group videos into a playlist, then watch
+              the playlist straight through. Mux stores and streams the files upload-enabled
+              accounts send; a YouTube link stays on YouTube and needs no approval.
             </p>
           </header>
 
           <section className="mt-7 rounded-2xl border border-border bg-card p-5">
             <div className="mb-4 flex items-center gap-2">
               <UploadCloud className="size-4 text-primary" />
-              <h2 className="text-[14px] font-semibold">Upload a lesson video</h2>
+              <h2 className="text-[14px] font-semibold">Add a lesson video</h2>
             </div>
             <VideoUpload
               onUploaded={() => {
@@ -318,19 +321,16 @@ export default function VideoLibraryPage() {
             <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
               Videos are public by default. Processing usually takes a few seconds to a minute
               after the upload finishes. One video per lesson, up to 12 hours (Mux&apos;s
-              per-asset limit); longer recordings need splitting.
+              per-asset limit); longer recordings need splitting. A YouTube link is added
+              instantly and costs nothing: YouTube hosts and streams it. Adding a YouTube link
+              works for every signed-in account; uploading a file needs an upload-enabled
+              account (<code className="font-mono text-[10.5px]">MUX_UPLOAD_ALLOWLIST</code>).
             </p>
           </section>
 
-          {error && (
+                      {error && (
             <div className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[12px] text-destructive">
               {error}
-              {error.includes("not enabled") && (
-                <span className="mt-1 block text-muted-foreground">
-                  Set <code className="font-mono">MUX_UPLOAD_ALLOWLIST</code> to your username,
-                  or enable uploads in development.
-                </span>
-              )}
             </div>
           )}
 
@@ -580,9 +580,11 @@ export default function VideoLibraryPage() {
             ) : (
               <div className="mt-3 grid gap-3">
                 {videos.map((video) => {
-                  const playback = video.playbackId
-                    ? `https://stream.mux.com/${video.playbackId}.m3u8`
-                    : null;
+                  const source = video.playbackId
+                    ? `mux:${video.playbackId}`
+                    : video.youtubeId
+                      ? youtubeWatchUrl(video.youtubeId)
+                      : null;
                   const addable = mine.filter(
                     (playlist) => !playlist.items.some((item) => item.videoId === video.id)
                   );
@@ -592,11 +594,8 @@ export default function VideoLibraryPage() {
                       className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[190px_minmax(0,1fr)]"
                     >
                       <div className="overflow-hidden rounded-xl border border-border bg-black">
-                        {playback ? (
-                          <VideoPlayer
-                            src={`mux:${video.playbackId}`}
-                            title={video.title ?? "Lesson video"}
-                          />
+                        {source ? (
+                          <VideoPlayer src={source} title={video.title ?? "Lesson video"} />
                         ) : (
                           <div className="grid aspect-video place-items-center bg-muted/30">
                             {video.status === "ERRORED" ? (
@@ -638,44 +637,48 @@ export default function VideoLibraryPage() {
                           <p className="mt-2 text-[11px] text-destructive">{video.error}</p>
                         )}
 
-                        {video.playbackId && (
+                        {(video.playbackId || addable.length > 0) && (
                           <div className="mt-3 flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void copy(
-                                  `${video.id}-id`,
-                                  `mux:${video.playbackId}`,
-                                  "Playback id copied"
-                                )
-                              }
-                              className="btn btn-outline !h-8 !px-2.5 !text-[11px]"
-                            >
-                              {copied === `${video.id}-id` ? (
-                                <Check className="size-3.5" />
-                              ) : (
-                                <Copy className="size-3.5" />
-                              )}
-                              Copy mux id
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void copy(
-                                  `${video.id}-url`,
-                                  `https://stream.mux.com/${video.playbackId}.m3u8`,
-                                  "HLS URL copied"
-                                )
-                              }
-                              className="btn btn-outline !h-8 !px-2.5 !text-[11px]"
-                            >
-                              {copied === `${video.id}-url` ? (
-                                <Check className="size-3.5" />
-                              ) : (
-                                <Copy className="size-3.5" />
-                              )}
-                              Copy HLS URL
-                            </button>
+                            {video.playbackId && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void copy(
+                                      `${video.id}-id`,
+                                      `mux:${video.playbackId}`,
+                                      "Playback id copied"
+                                    )
+                                  }
+                                  className="btn btn-outline !h-8 !px-2.5 !text-[11px]"
+                                >
+                                  {copied === `${video.id}-id` ? (
+                                    <Check className="size-3.5" />
+                                  ) : (
+                                    <Copy className="size-3.5" />
+                                  )}
+                                  Copy mux id
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void copy(
+                                      `${video.id}-url`,
+                                      `https://stream.mux.com/${video.playbackId}.m3u8`,
+                                      "HLS URL copied"
+                                    )
+                                  }
+                                  className="btn btn-outline !h-8 !px-2.5 !text-[11px]"
+                                >
+                                  {copied === `${video.id}-url` ? (
+                                    <Check className="size-3.5" />
+                                  ) : (
+                                    <Copy className="size-3.5" />
+                                  )}
+                                  Copy HLS URL
+                                </button>
+                              </>
+                            )}
 
                             {addable.length > 0 && (
                               <select
@@ -701,7 +704,11 @@ export default function VideoLibraryPage() {
 
                         <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
                           <code className="truncate font-mono text-[10px] text-muted-foreground">
-                            {video.playbackId ? `mux:${video.playbackId}` : video.id}
+                            {video.playbackId
+                              ? `mux:${video.playbackId}`
+                              : video.youtubeId
+                                ? youtubeWatchUrl(video.youtubeId)
+                                : video.id}
                           </code>
                           <button
                             type="button"

@@ -26,12 +26,15 @@ model User {
   replies   Reply[]
   votes     Vote[]
 
-  courseProgress CourseProgress[]
-  activityDays  ActivityDay[]
+    courseProgress CourseProgress[]
+  certificates   Certificate[]
+  activityDays   ActivityDay[]
 
   notes          Note[]
   guides         Guide[]
+  tutorialLikes  TutorialLike[]
   tutorChats        TutorChat[]
+  savedLists        SavedList[]
   interviewSessions InterviewSession[]
   codeAttempts      CodeAttempt[]
   streak            Streak?
@@ -44,6 +47,7 @@ model User {
   collections Collection[]
   videos      Video[]
   playlists   Playlist[]
+  sqlDatasets SqlDataset[]
 }
 
 /** A directed follow edge: `follower` follows `following`.
@@ -275,6 +279,21 @@ model CodeAttempt {
   @@index([userId, createdAt])
 }
 
+/** A course certificate, issued the moment a course reaches 100%. One per
+ *  learner per course: the serial is what a printed or shared copy carries, so
+ *  it is never reissued or revoked. */
+model Certificate {
+  id         String   @id @default(cuid())
+  serial     String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseSlug String
+  issuedAt   DateTime @default(now())
+
+  @@unique([userId, courseSlug])
+  @@index([userId, issuedAt])
+}
+
 model CourseProgress {
   id          String   @id @default(cuid())
   userId      String
@@ -284,6 +303,23 @@ model CourseProgress {
 
   @@unique([userId, slug])
   @@index([userId])
+}
+
+/** A named SQL Lab schema + data set, kept with the account so it loads on any
+ *  device. `tables` is the same grid JSON the browser lab uses. */
+model SqlDataset {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  schema    String
+  tables    Json
+  engine    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, name])
+  @@index([userId, updatedAt])
 }
 
 model Snippet {
@@ -359,6 +395,8 @@ model Video {
   muxUploadId String?     @unique
   muxAssetId  String?     @unique
   playbackId  String?     @unique
+  /** Set for a video added by link instead of uploaded: its YouTube id. */
+  youtubeId   String?
   status      VideoStatus @default(WAITING)
   title       String?
   duration    Float?
@@ -368,6 +406,7 @@ model Video {
   updatedAt   DateTime    @updatedAt
 
   playlistItems PlaylistItem[]
+  savedIn       SavedVideo[]
 
   @@index([userId, createdAt])
 }
@@ -401,6 +440,39 @@ model PlaylistItem {
   @@index([playlistId, position])
 }
 
+/** A viewer's own saved-video list. Every account gets one built-in
+ *  "Watch later" (`watchLater` true) plus any named lists they create. These
+ *  are private bookmarks: unlike Playlist, they never appear in the showcase. */
+model SavedList {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  /** The built-in list; at most one per account, enforced in the API. */
+  watchLater Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  items SavedVideo[]
+
+  @@unique([userId, name])
+  @@index([userId, watchLater])
+}
+
+/** One video saved into one of the viewer's lists. */
+model SavedVideo {
+  id        String    @id @default(cuid())
+  listId    String
+  list      SavedList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  videoId   String
+  video     Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  position  Int
+  createdAt DateTime  @default(now())
+
+  @@unique([listId, videoId])
+  @@index([listId, position])
+}
+
 model Tutorial {
   id         String   @id @default(cuid())
   title      String
@@ -408,12 +480,32 @@ model Tutorial {
   language   String?
   coverImage String?
   published  Boolean  @default(true)
+  /** Pins an essay to the featured slot on /blog without touching its date.
+   *  When several posts are flagged, the newest flagged one wins. */
+  featured   Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  likes TutorialLike[]
+
   @@index([userId])
+  @@index([published, featured, createdAt])
+}
+
+/** One reader's like on a blog essay. Separate from Like, which belongs to
+ *  snippets, so the two never share a row or a count. */
+model TutorialLike {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tutorialId String
+  tutorial   Tutorial @relation(fields: [tutorialId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tutorialId])
+  @@index([tutorialId])
 }
 
 model Question {

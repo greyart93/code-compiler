@@ -26,6 +26,7 @@ type Row = {
   viewerFollows: boolean;
   followsViewer: boolean;
   completed: { slug: string; completedAt: string }[] | null;
+  certificates: { serial: string; courseSlug: string; issuedAt: string }[] | null;
   snippets: {
     id: string;
     title: string;
@@ -88,6 +89,14 @@ export async function GET(
             FROM "CourseProgress" cp
             WHERE cp."userId" = u.id
           ) AS completed,
+          (
+            SELECT COALESCE(json_agg(
+                     json_build_object('serial', ct.serial, 'courseSlug', ct."courseSlug", 'issuedAt', ct."issuedAt")
+                     ORDER BY ct."issuedAt"
+                   ), '[]'::json)
+            FROM "Certificate" ct
+            WHERE ct."userId" = u.id
+          ) AS certificates,
           (
             SELECT COALESCE(json_agg(row_to_json(s)), '[]'::json) FROM (
               SELECT sn.id, sn.title, sn.language, sn.code, sn."isPublic", sn."updatedAt"
@@ -165,6 +174,7 @@ export async function GET(
       },
       viewer: viewer ? { following: row.viewerFollows, followsMe: row.followsViewer } : null,
       completedCourses: row.completed ?? [],
+      certificates: row.certificates ?? [],
       isOwner,
       // Page furniture, so the profile is a single request
       snippets: row.snippets ?? [],

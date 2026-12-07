@@ -9,7 +9,19 @@ import { isCourseSlug } from "./course-slugs";
 import { PY_BASICS } from "./python-basics";
 import { PY_INTERMEDIATE } from "./python-intermediate";
 import { PY_ADVANCED } from "./python-advanced";
+import { FLASK_CORE, FLASK_PRO } from "./flask";
+import { DJANGO_CORE, DJANGO_PRO } from "./django";
+import { FASTAPI_CORE, FASTAPI_PRO } from "./fastapi";
+import { HTML_CORE, HTML_FORMS } from "./html-course";
+import { CSS_CORE, CSS_LAYOUT } from "./css-course";
+import { PYTEST_CORE, PYTEST_APPS } from "./pytest-course";
+import { DOCKER_CORE, DOCKER_SHIP } from "./docker-course";
+import { LANGCHAIN_CORE, LANGCHAIN_RAG } from "./langchain";
+import { LANGGRAPH_CORE, LANGGRAPH_PRO } from "./langgraph";
+import { LLAMAINDEX_CORE, LLAMAINDEX_PRO } from "./llamaindex";
 import { JAVA_BASICS, JAVA_OOP, JAVA_ADVANCED } from "./java";
+import { JAVA_MODERN, JAVA_DEEP, JAVA_JVM } from "./java-extended";
+import { JAVA_SPRING, JAVA_HIBERNATE } from "./java-backend";
 import { CPP_BASICS, CPP_OOP, CPP_ADVANCED } from "./cpp";
 import { TS_BASICS, TS_ADVANCED } from "./typescript";
 import { GO_BASICS, GO_ADVANCED } from "./go";
@@ -74,11 +86,26 @@ import { XGB_CONCEPTS } from "./ml-concepts-xgb";
 import { TF_CONCEPTS } from "./ml-concepts-tf";
 import { HF_CONCEPTS } from "./ml-concepts-hf";
 
-const JAVA_SECTIONS: SectionSeed[] = [JAVA_BASICS, JAVA_OOP, JAVA_ADVANCED];
+// The Java path: language -> modern features -> the JVM. Spring Boot and
+// Hibernate are their own tracks (see SPRING_SECTIONS/HIBERNATE_SECTIONS), so
+// each earns its own progress and certificate.
+const JAVA_SECTIONS: SectionSeed[] = [JAVA_BASICS, JAVA_OOP, JAVA_ADVANCED, JAVA_MODERN, JAVA_DEEP, JAVA_JVM];
+const SPRING_SECTIONS: SectionSeed[] = [JAVA_SPRING];
+const HIBERNATE_SECTIONS: SectionSeed[] = [JAVA_HIBERNATE];
 const CPP_SECTIONS: SectionSeed[] = [CPP_BASICS, CPP_OOP, CPP_ADVANCED];
 
 /** Every course is authored in sections so it reads Basics → Advanced. */
 const PYTHON_SECTIONS: SectionSeed[] = [PY_BASICS, PY_INTERMEDIATE, PY_ADVANCED];
+const FLASK_SECTIONS: SectionSeed[] = [FLASK_CORE, FLASK_PRO];
+const DJANGO_SECTIONS: SectionSeed[] = [DJANGO_CORE, DJANGO_PRO];
+const FASTAPI_SECTIONS: SectionSeed[] = [FASTAPI_CORE, FASTAPI_PRO];
+const HTML_SECTIONS: SectionSeed[] = [HTML_CORE, HTML_FORMS];
+const CSS_SECTIONS: SectionSeed[] = [CSS_CORE, CSS_LAYOUT];
+const PYTEST_SECTIONS: SectionSeed[] = [PYTEST_CORE, PYTEST_APPS];
+const DOCKER_SECTIONS: SectionSeed[] = [DOCKER_CORE, DOCKER_SHIP];
+const LANGCHAIN_SECTIONS: SectionSeed[] = [LANGCHAIN_CORE, LANGCHAIN_RAG];
+const LANGGRAPH_SECTIONS: SectionSeed[] = [LANGGRAPH_CORE, LANGGRAPH_PRO];
+const LLAMAINDEX_SECTIONS: SectionSeed[] = [LLAMAINDEX_CORE, LLAMAINDEX_PRO];
 const TS_SECTIONS: SectionSeed[] = [TS_BASICS, TS_ADVANCED];
 const GO_SECTIONS: SectionSeed[] = [GO_BASICS, GO_ADVANCED];
 const RUST_SECTIONS: SectionSeed[] = [RUST_BASICS, RUST_ADVANCED];
@@ -467,6 +494,30 @@ export const COURSES: CourseMeta[] = [
     load: groupedToLoader(NEXT_SECTIONS),
   },
   {
+    slug: "html",
+    title: "HTML",
+    description:
+      "The markup the browser actually acts on — the document skeleton and metadata, elements and the DOM, semantic landmarks, lists, figures and tables, forms with native validation, images and media, and one semantic page built end to end.",
+    icon: "Ht",
+    accent: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
+    runnable: false,
+    docsUrl: "https://developer.mozilla.org/en-US/docs/Web/HTML",
+    docsLabel: "MDN HTML docs",
+    load: groupedToLoader(HTML_SECTIONS),
+  },
+  {
+    slug: "css",
+    title: "CSS",
+    description:
+      "From the cascade to real components — specificity and layers, the box model, units and readable measures, flexbox and grid, positioning and stacking contexts, media and container queries, colour and contrast, motion that respects the user, and a responsive card built end to end.",
+    icon: "Cs",
+    accent: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+    runnable: false,
+    docsUrl: "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    docsLabel: "MDN CSS docs",
+    load: groupedToLoader(CSS_SECTIONS),
+  },
+  {
     slug: "sql",
     title: "SQL",
     description:
@@ -551,13 +602,133 @@ export const COURSES: CourseMeta[] = [
     load: groupedToLoader(PYTHON_SECTIONS),
   },
   {
+    slug: "flask",
+    title: "Flask",
+    description:
+      "A complete Flask course — routing, requests and responses, Jinja, blueprints and the app factory, configuration, SQLAlchemy with Alembic, error handling, tests and a gunicorn deployment.",
+    icon: "Fl",
+    accent: "bg-teal-500/15 text-teal-500",
+    runnable: false,
+    docsUrl: "https://flask.palletsprojects.com/",
+    docsLabel: "Flask docs",
+    load: groupedToLoader(FLASK_SECTIONS),
+  },
+  {
+    slug: "django",
+    title: "Django",
+    description:
+      "A complete Django course — projects and apps, URLs and views, models and migrations, the admin, templates and forms, auth and permissions, settings and security, testing, DRF and deployment.",
+    icon: "Dj",
+    accent: "bg-emerald-700/15 text-emerald-600",
+    runnable: false,
+    docsUrl: "https://docs.djangoproject.com/",
+    docsLabel: "Django docs",
+    load: groupedToLoader(DJANGO_SECTIONS),
+  },
+  {
+    slug: "fastapi",
+    title: "FastAPI",
+    description:
+      "A complete FastAPI course — ASGI and OpenAPI, path operations, Pydantic models, dependencies and routers, errors, async versus sync, SQLAlchemy, JWT auth, testing and deployment.",
+    icon: "Fa",
+    accent: "bg-teal-600/15 text-teal-400",
+    runnable: false,
+    docsUrl: "https://fastapi.tiangolo.com/",
+    docsLabel: "FastAPI docs",
+    load: groupedToLoader(FASTAPI_SECTIONS),
+  },
+  {
+    slug: "pytest",
+    title: "pytest",
+    description:
+      "Python testing that holds up — test discovery and plain asserts, fixtures and scope, tmp_path and monkeypatch, parametrisation, exceptions and markers, mocking at the boundary, Flask and FastAPI test clients, and coverage in CI.",
+    icon: "Pt",
+    accent: "bg-emerald-500/15 text-emerald-600",
+    runnable: false,
+    docsUrl: "https://docs.pytest.org/",
+    docsLabel: "pytest docs",
+    load: groupedToLoader(PYTEST_SECTIONS),
+  },
+  {
+    slug: "docker",
+    title: "Docker & deployment",
+    description:
+      "Ship the services you built — images versus containers, Dockerfiles and layer caching, volumes, tags and multi-stage builds, Compose with Postgres and migrations, running a Python service in production, and rollout, rollback and backups.",
+    icon: "Dk",
+    accent: "bg-sky-500/15 text-sky-500",
+    runnable: false,
+    docsUrl: "https://docs.docker.com/",
+    docsLabel: "Docker docs",
+    load: groupedToLoader(DOCKER_SECTIONS),
+  },
+  {
+    slug: "langchain",
+    title: "LangChain",
+    description:
+      "Building LLM applications with LangChain 1.x — models, messages and content blocks, LCEL, structured output, tools, create_agent and middleware, then a RAG pipeline with retrieval, citations and evaluation.",
+    icon: "Lc",
+    accent: "bg-lime-500/15 text-lime-600",
+    runnable: false,
+    docsUrl: "https://docs.langchain.com/oss/python/overview",
+    docsLabel: "LangChain docs",
+    load: groupedToLoader(LANGCHAIN_SECTIONS),
+  },
+  {
+    slug: "langgraph",
+    title: "LangGraph",
+    description:
+      "Stateful agents as graphs — state and reducers, conditional edges and loops, checkpointers and threads, human-in-the-loop interrupts, streaming, subgraphs and multi-agent patterns, testing and deployment.",
+    icon: "Lg",
+    accent: "bg-indigo-500/15 text-indigo-500",
+    runnable: false,
+    docsUrl: "https://docs.langchain.com/oss/python/langgraph/overview",
+    docsLabel: "LangGraph docs",
+    load: groupedToLoader(LANGGRAPH_SECTIONS),
+  },
+  {
+    slug: "llamaindex",
+    title: "LlamaIndex",
+    description:
+      "A data framework for LLM apps — loading and parsing, node splitting and ingestion pipelines, indexes and vector stores, query and chat engines, advanced retrieval, agents, evaluation and index updates.",
+    icon: "Li",
+    accent: "bg-rose-500/15 text-rose-500",
+    runnable: false,
+    docsUrl: "https://developers.llamaindex.ai/python/framework/",
+    docsLabel: "LlamaIndex docs",
+    load: groupedToLoader(LLAMAINDEX_SECTIONS),
+  },
+  {
     slug: "java",
     title: "Java",
     description:
-      "A complete Java course — syntax and types through OOP, collections, streams, generics, concurrency and design patterns.",
+      "A complete Java course — syntax and types through OOP, collections, streams, generics, concurrency and design patterns, then modern Java (records, sealed types, pattern matching) and the JVM with virtual threads. Spring Boot and Hibernate have their own tracks.",
     icon: "☕",
     accent: "bg-orange-600/15 text-orange-500",
     load: groupedToLoader(JAVA_SECTIONS),
+  },
+  {
+    slug: "spring-boot",
+    title: "Spring Boot",
+    description:
+      "The Java backend track — what Spring and Boot add, a first REST API, dependency injection, configuration and profiles, Spring Data JPA, validation and problem details, security, and testing and shipping a service.",
+    icon: "SP",
+    accent: "bg-green-600/15 text-green-600",
+    runnable: false,
+    docsUrl: "https://docs.spring.io/spring-boot/",
+    docsLabel: "Spring Boot docs",
+    load: groupedToLoader(SPRING_SECTIONS),
+  },
+  {
+    slug: "hibernate",
+    title: "Hibernate & JPA",
+    description:
+      "Persistence that holds up — JPA vs Hibernate vs Spring Data, entities and the persistence context, relationship mapping, fetching and N+1, transactions and locking, then schema migrations and caching.",
+    icon: "Hb",
+    accent: "bg-amber-700/15 text-amber-600",
+    runnable: false,
+    docsUrl: "https://hibernate.org/orm/documentation/",
+    docsLabel: "Hibernate docs",
+    load: groupedToLoader(HIBERNATE_SECTIONS),
   },
   {
     slug: "c_cpp",

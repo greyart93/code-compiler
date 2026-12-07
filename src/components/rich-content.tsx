@@ -2,8 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { marked } from "marked";
 import { hljs } from "@/lib/highlight";
+import { richContentHtml } from "@/lib/rich-content-format";
 import { fileNameFor, isRunnableSnippet, resolveLanguage } from "@/lib/language";
 import { X } from "lucide-react";
 
@@ -19,15 +19,11 @@ import { X } from "lucide-react";
  *   Transitions when available, a WAAPI FLIP otherwise) and morphs back on
  *   close — including a browser Back press
  *
- * Older seed posts store markdown rather than TipTap HTML. If the body has no
- * HTML tags at all, parse it as markdown so those posts still read properly.
+ * Older seed posts and built-in guides store markdown rather than TipTap HTML.
+ * `richContentHtml` makes that call (see `@/lib/rich-content-format`): markdown
+ * is parsed, and code is stripped before the decision so a fence quoting
+ * `<h1>` does not make the whole document look like HTML.
  */
-function toHtml(input: string) {
-  if (/<(p|h[1-6]|ul|ol|li|blockquote|pre|figure|table|div|section)\b[^>]*>/i.test(input)) {
-    return input;
-  }
-  return marked.parse(input) as string;
-}
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (callback: () => void | Promise<void>) => {
@@ -469,7 +465,7 @@ export function RichContent({
       <div
         ref={ref}
         className={className}
-        dangerouslySetInnerHTML={{ __html: toHtml(html) }}
+        dangerouslySetInnerHTML={{ __html: richContentHtml(html) }}
       />
 
       {zoom &&

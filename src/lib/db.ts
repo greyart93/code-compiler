@@ -1,6 +1,7 @@
 import "server-only";
 import { PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { normalizeDatabaseUrl } from "@/lib/db-url";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
@@ -16,7 +17,8 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 // Without a query timeout a stalled statement hangs forever, which the connect
 // timeout does not cover.
 const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL,
+  // `sslmode=require` is a legacy alias pg now warns about; pin verify-full.
+  connectionString: normalizeDatabaseUrl(process.env.DATABASE_URL),
   max: 4,
   keepAlive: true,
   idleTimeoutMillis: 5 * 60_000,

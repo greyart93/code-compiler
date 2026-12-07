@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, ViewTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  ViewTransition,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
   ChevronDown,
+  GripVertical,
+  Heart,
   Loader2,
   Pencil,
   PanelLeftClose,
@@ -40,6 +48,7 @@ type Tutorial = {
   language: string | null;
   coverImage: string | null;
   createdAt: string;
+  _count?: { likes: number };
   user: { id: string; username: string; name: string | null; image?: string | null };
 };
 
@@ -77,6 +86,16 @@ const READER_SIZES = [
 type ReaderSize = (typeof READER_SIZES)[number]["id"];
 
 const READER_SIZE_KEY = "codevit:blog-reader-size";
+const CONTENTS_POS_KEY = "codevit:blog-contents-position";
+const CONTENTS_CARD_WIDTH = 216;
+
+/** Keep the floating contents card inside the viewport. */
+function clampContents(x: number, y: number) {
+  return {
+    x: Math.min(Math.max(8, x), Math.max(8, window.innerWidth - CONTENTS_CARD_WIDTH - 8)),
+    y: Math.min(Math.max(8, y), Math.max(8, window.innerHeight - 72)),
+  };
+}
 
 type Heading = { id: string; text: string; level: 2 | 3 };
 
@@ -105,15 +124,27 @@ export default function TutorialPage() {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [liking, setLiking] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [progress, setProgress] = useState(0);
   const [readerSize, setReaderSize] = useState<ReaderSize>("large");
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [activeHeading, setActiveHeading] = useState<string | null>(null);
+  // The contents card floats over the page and can be dragged anywhere; its
+  // position is remembered for the next essay.
+  const [contentsPos, setContentsPos] = useState<{ x: number; y: number } | null>(null);
+  const [contentsDragging, setContentsDragging] = useState(false);
+  // Collapsed, the contents are a rail of ticks; hovering it opens the list.
   const [contentsOpen, setContentsOpen] = useState(false);
-  const openedByHover = useRef(false);
+  const contentsCloseTimer = useRef<number | null>(null);
+  const contentsDraggingRef = useRef(false);
+  const contentsDragEndedAt = useRef(0);
+  // Once the reader moves the card, its spot is theirs; until then it keeps to
+  // the right-hand gutter as the window is resized.
+  const contentsMoved = useRef(false);
   const articleRef = useRef<HTMLDivElement>(null);
-  const contentsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -122,7 +153,11 @@ export default function TutorialPage() {
         if (!r.ok) throw new Error();
         return r.json();
       })
-      .then((d) => setTutorial(d.tutorial))
+      .then((d) => {
+        setTutorial(d.tutorial);
+        setLiked(Boolean(d.likedByMe));
+        setLikeCount(Number(d.tutorial?._count?.likes) || 0);
+      })
       .catch(() => setNotFound(true));
   }, [id]);
 
@@ -263,22 +298,115 @@ export default function TutorialPage() {
     };
   }, [headings]);
 
-  // close the contents popover on an outside click or Escape
+  // Place the card in the right-hand gutter the first time, then reuse wherever
+  // the reader dragged it to.
+  useEffect(() => {
+    let saved: { x: number; y: number } | null = null;
+    try {
+      const raw = localStorage.getItem(CONTENTS_POS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { x?: unknown; y?: unknown };
+        if (typeof parsed.x === "number" && typeof parsed.y === "number") {
+          saved = { x: parsed.x, y: parsed.y };
+        }
+      }
+    } catch {
+      // storage blocked — the default spot still works
+    }
+    contentsMoved.current = Boolean(saved);
+    const fallback = { x: window.innerWidth - CONTENTS_CARD_WIDTH - 16, y: 104 };
+    setContentsPos(clampContents(saved?.x ?? fallback.x, saved?.y ?? fallback.y));
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (!contentsMoved.current) {
+        setContentsPos(
+          clampContents(window.innerWidth - CONTENTS_CARD_WIDTH - 16, 104)
+        );
+        return;
+      }
+      setContentsPos((position) =>
+        position ? clampContents(position.x, position.y) : position
+      );
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const openContents = () => {
+    if (contentsCloseTimer.current) window.clearTimeout(contentsCloseTimer.current);
+    setContentsOpen(true);
+  };
+
+  /** Let the pointer travel between the rail and the card before closing. */
+  const closeContentsSoon = () => {
+    // Moving the card out from under the pointer fires a leave of its own; ignore
+    // that one so a drag does not close the list the reader just placed.
+    if (Date.now() - contentsDragEndedAt.current < 400) return;
+    if (contentsCloseTimer.current) window.clearTimeout(contentsCloseTimer.current);
+    contentsCloseTimer.current = window.setTimeout(() => {
+      if (!contentsDraggingRef.current) setContentsOpen(false);
+    }, 160);
+  };
+
+  useEffect(
+    () => () => {
+      if (contentsCloseTimer.current) window.clearTimeout(contentsCloseTimer.current);
+    },
+    []
+  );
+
   useEffect(() => {
     if (!contentsOpen) return;
-    const onPointer = (e: MouseEvent) => {
-      if (!contentsRef.current?.contains(e.target as Node)) setContentsOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setContentsOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setContentsOpen(false);
-    };
-    document.addEventListener("mousedown", onPointer);
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [contentsOpen]);
+
+  const beginContentsDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0 || !contentsPos) return;
+    event.preventDefault();
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const from = contentsPos;
+    let latest = from;
+    contentsMoved.current = true;
+    contentsDraggingRef.current = true;
+    setContentsDragging(true);
+
+    const onMove = (move: PointerEvent) => {
+      latest = clampContents(
+        from.x + move.clientX - startX,
+        from.y + move.clientY - startY
+      );
+      setContentsPos(latest);
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      contentsDraggingRef.current = false;
+      setContentsDragging(false);
+      // A drag can move the card out from under the pointer, which fires a
+      // mouseleave; keep the list open after the reader lets go.
+      if (contentsCloseTimer.current) window.clearTimeout(contentsCloseTimer.current);
+      contentsDragEndedAt.current = Date.now();
+      setContentsOpen(true);
+      try {
+        localStorage.setItem(CONTENTS_POS_KEY, JSON.stringify(latest));
+      } catch {
+        // storage blocked — the position just is not remembered
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
 
   const goToHeading = (id: string) => {
     const el = document.getElementById(id);
@@ -326,6 +454,44 @@ export default function TutorialPage() {
       toast("Link copied", { variant: "success" });
     } catch {
       // user cancelled the share sheet — no toast needed
+    }
+  };
+
+  const handleLike = async () => {
+    if (!tutorial) return;
+    if (!me) {
+      toast("Login to like essays", {
+        description: "Sign in and this heart keeps your place on the ones you loved.",
+        variant: "error",
+        actionLabel: "Sign in",
+        actionHref: "/login",
+      });
+      return;
+    }
+    if (liking) return;
+
+    // Optimistic: the heart answers the click immediately, then the server's
+    // count replaces the guess (or the guess is rolled back on failure).
+    const wasLiked = liked;
+    setLiked(!wasLiked);
+    setLikeCount((n) => Math.max(0, n + (wasLiked ? -1 : 1)));
+    setLiking(true);
+    try {
+      const res = await fetch("/api/tutorials/like", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tutorialId: tutorial.id }),
+      });
+      if (!res.ok) throw new Error();
+      const d = await res.json();
+      setLiked(Boolean(d.liked));
+      setLikeCount(Number(d.count) || 0);
+    } catch {
+      setLiked(wasLiked);
+      setLikeCount((n) => Math.max(0, n + (wasLiked ? 1 : -1)));
+      toast("Could not save that like", { description: "Try again in a moment.", variant: "error" });
+    } finally {
+      setLiking(false);
     }
   };
 
@@ -423,11 +589,10 @@ export default function TutorialPage() {
     </div>
   );
 
-  // One line per section: the title is right-aligned and truncated against a
-  // fixed dash column, so every row reads as "title —" and the dash stack
-  // doubles as the reader's position marker. h3 titles step in from the right.
-  const contentsList = (compact = false) => (
-    <ul className={compact ? "grid" : "grid gap-0.5 p-1.5"}>
+  // One tightly-set line per section — no gap between rows — with the current
+  // section marked by a dot, so the whole contents reads like a sentence.
+  const contentsList = () => (
+    <ul className="grid">
       {headings.map((heading) => {
         const active = activeHeading === heading.id;
         return (
@@ -441,35 +606,21 @@ export default function TutorialPage() {
               title={heading.text}
               aria-current={active ? "location" : undefined}
               className={cn(
-                "flex min-w-0 items-center gap-2.5 rounded-lg leading-snug transition-colors",
-                compact
-                  ? "py-1.5 pl-3 pr-2 text-[11.5px]"
-                  : "px-2 py-2 text-[12.5px] hover:bg-muted/50",
-                heading.level === 3 && compact && "!pl-7",
+                "flex min-w-0 items-center gap-2 rounded-md px-2 py-[3px] text-[12px] leading-[1.35] transition-colors",
+                heading.level === 3 && "pl-5",
                 active
                   ? "font-medium text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               )}
             >
               <span
+                aria-hidden
                 className={cn(
-                  "min-w-0 flex-1 truncate",
-                  !compact && "text-right",
-                  // nested sections stop short of the right edge
-                  !compact && heading.level === 3 && "pr-4"
+                  "size-1.5 shrink-0 rounded-full transition-colors",
+                  active ? "bg-primary" : "bg-transparent"
                 )}
-              >
-                {heading.text}
-              </span>
-              {!compact && (
-                <span
-                  aria-hidden
-                  className={cn(
-                    "h-[2px] shrink-0 rounded-full transition-all duration-200",
-                    active ? "w-4 bg-primary" : "w-2.5 bg-muted-foreground/40"
-                  )}
-                />
-              )}
+              />
+              <span className="min-w-0 flex-1 truncate">{heading.text}</span>
             </a>
           </li>
         );
@@ -477,69 +628,56 @@ export default function TutorialPage() {
     </ul>
   );
 
-  // The travelling contents: a column of section ticks that stays in the
-  // gutter, with the section list on hover/click — the reader can jump
-  // anywhere in a long essay without scrolling back to the top. w-fit keeps
-  // the popover anchored to the rail (36px) instead of the stretched column,
-  // so it opens just right of the ticks rather than over the essay.
-  const contentsRail = headings.length > 1 && (
+  // Medium-style contents: collapsed to a rail of ticks in the right gutter,
+  // opening into the section list on hover. The open card's header is a grip,
+  // so it can be dragged off the text; the last spot is remembered.
+  const contentsCard = headings.length > 1 && contentsPos && (
     <div
-      ref={contentsRef}
-      className="relative hidden w-fit xl:block"
-      onMouseEnter={() => {
-        openedByHover.current = true;
-        setContentsOpen(true);
-      }}
-      onMouseLeave={() => {
-        openedByHover.current = false;
-        setContentsOpen(false);
-      }}
+      style={{ left: contentsPos.x, top: contentsPos.y }}
+      className="fixed z-50 hidden w-[216px] xl:block"
     >
-      {/* Caption sits above the ticks instead of inside the 36px button,
-          where it used to clip to "CONTEN". */}
-      <span className="mono-label pointer-events-none absolute -top-5 left-0 whitespace-nowrap !text-[8px] text-muted-foreground">
-        Contents
-      </span>
-      <button
-        type="button"
-        onClick={() =>
-          // A tap fires mouseenter before click, so toggling would open and
-          // immediately close the panel; keep a hover-opened panel open.
-          setContentsOpen((open) => (openedByHover.current ? true : !open))
-        }
-        aria-label="Article contents"
-        aria-expanded={contentsOpen}
-        className={cn(
-          "flex max-h-[calc(100vh-12rem)] w-9 flex-col items-start gap-[5px] overflow-y-auto overflow-x-hidden rounded-md py-1 transition-opacity duration-150",
-          // hidden under the open overlay, so no tick sliver pokes past its
-          // rounded corner
-          contentsOpen ? "opacity-0" : "opacity-100"
-        )}
-      >
-        {headings.map((heading) => (
-          <span
-            key={heading.id}
-            aria-hidden
+      {!contentsOpen ? (
+        <button
+          type="button"
+          onMouseEnter={openContents}
+          onFocus={openContents}
+          onClick={openContents}
+          aria-label="Open article contents"
+          aria-haspopup="dialog"
+          className="absolute right-0 top-0 flex max-h-[calc(100vh-12rem)] w-7 flex-col items-end gap-[5px] overflow-hidden py-2 pl-2"
+        >
+          {headings.map((heading) => (
+            <span
+              key={heading.id}
+              aria-hidden
+              className={cn(
+                "block h-[2px] rounded-full transition-all duration-200",
+                heading.level === 3 ? "w-3" : "w-4",
+                activeHeading === heading.id ? "w-6 bg-primary" : "bg-border"
+              )}
+            />
+          ))}
+        </button>
+      ) : (
+        <aside
+          aria-label="Article contents"
+          onMouseEnter={openContents}
+          onMouseLeave={closeContentsSoon}
+          className="overflow-hidden rounded-xl border border-border bg-card/95 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.45)] backdrop-blur"
+        >
+          <div
+            onPointerDown={beginContentsDrag}
+            title="Drag to move the contents"
             className={cn(
-              "block h-[2px] rounded-full transition-all duration-200",
-              heading.level === 3 ? "ml-1.5 w-3" : "w-5",
-              activeHeading === heading.id ? "w-7 bg-primary" : "bg-border"
+              "flex touch-none select-none items-center justify-between gap-2 border-b border-border px-2.5 py-1.5",
+              contentsDragging ? "cursor-grabbing" : "cursor-grab"
             )}
-          />
-        ))}
-      </button>
-
-      {contentsOpen && (
-        <div className="absolute left-0 top-0 z-50">
-          {/* Aligned with the rail and the controls above (24px), so it reads
-              as one overlay instead of a second box beside the ticks. 220px
-              ends at 244px, clear of the essay column's 255px at 1280. */}
-          <div className="w-[220px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_18px_50px_-24px_rgba(0,0,0,0.45)]">
-            <div className="max-h-[60vh] overflow-y-auto overflow-x-hidden">
-              {contentsList()}
-            </div>
+          >
+            <span className="mono-label !text-[8px] text-muted-foreground">Contents</span>
+            <GripVertical className="size-3.5 text-muted-foreground/60" />
           </div>
-        </div>
+          <nav className="max-h-[62vh] overflow-y-auto p-1">{contentsList()}</nav>
+        </aside>
       )}
     </div>
   );
@@ -555,8 +693,8 @@ export default function TutorialPage() {
           <ChevronDown className="size-3.5" />
         </span>
       </summary>
-      <div className="max-h-[45vh] overflow-y-auto border-t border-border">
-        {contentsList(true)}
+      <div className="max-h-[45vh] overflow-y-auto border-t border-border p-1.5">
+        {contentsList()}
       </div>
     </details>
   );
@@ -626,8 +764,8 @@ export default function TutorialPage() {
     </div>
   );
 
-  // Details open in the gutter on the right, collapsing out of a 0fr grid row
-  // like the old sidebar did, so the same 300ms reveal plays here too.
+  // Details open in the left gutter, under the reader controls, collapsing out
+  // of a 0fr grid row like the old sidebar did, so the same 300ms reveal plays.
   const detailsPanel = (
     <div className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur">
       <p className="mono-label !text-[9px]">Essay details</p>
@@ -697,20 +835,18 @@ export default function TutorialPage() {
       <SiteHeader hidden={headerHidden} />
 
       <main className="page-wrap pb-24 pt-4 sm:pt-6">
-        {/* Fixed in the gutter on wide screens; above the artwork where the
-            gutter disappears. Sharing lives at the end, where a reader finishes. */}
-        {/* No overflow here: the contents popover is absolutely positioned and
-            must be able to escape the 210px gutter. */}
-        <div className="pointer-events-none fixed inset-y-0 left-0 z-40 hidden w-[210px] py-20 pl-6 xl:block">
-          <div className="pointer-events-auto flex flex-col gap-6">
+        {/* Fixed in the left gutter on wide screens; above the artwork where the
+            gutter disappears. The contents own the right side, so the details
+            reveal here, under the controls. Sharing lives at the end, where a
+            reader finishes. */}
+        <div className="pointer-events-none fixed inset-y-0 left-0 z-40 hidden w-[248px] overflow-y-auto py-20 pl-6 xl:block">
+          <div className="pointer-events-auto flex w-full flex-col gap-4">
             {controls(true)}
-            {contentsRail}
+            {details("w-full")}
           </div>
         </div>
 
-        <div className="pointer-events-none fixed inset-y-0 right-0 z-40 hidden w-[248px] items-center pr-6 xl:flex">
-          <div className="pointer-events-auto w-full">{details()}</div>
-        </div>
+        {contentsCard}
 
         <div className="mx-auto flex max-w-[760px] flex-col gap-3 xl:hidden">
           {controls(false)}
@@ -792,6 +928,23 @@ export default function TutorialPage() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  aria-pressed={liked}
+                  aria-label={liked ? "Remove your like" : "Like this essay"}
+                  disabled={liking}
+                  className={cn(
+                    "btn btn-outline h-9 px-4 text-[12.5px]",
+                    liked && "border-primary/40 bg-primary/10 text-primary"
+                  )}
+                >
+                  <Heart className={cn("size-3.5", liked && "fill-current")} />
+                  {liked ? "Liked" : "Like"}
+                  {likeCount > 0 && (
+                    <span className="font-mono text-[11px] opacity-70">{likeCount}</span>
+                  )}
+                </button>
                 <button type="button" onClick={handleShare} className="btn btn-outline h-9 px-4 text-[12.5px]">
                   <Share2 className="size-3.5" /> Share
                 </button>

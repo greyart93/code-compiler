@@ -14,6 +14,7 @@
 import assert from "node:assert/strict";
 import { Client } from "pg";
 import { SignJWT } from "jose";
+import { normalizeDatabaseUrl } from "./lib/db-url.mjs";
 
 const BASE = process.env.VERIFY_BASE_URL ?? "http://127.0.0.1:3000";
 const TITLE = "Verify guide save path (automated)";
@@ -92,7 +93,7 @@ async function call(path, init = {}, cookie) {
 }
 
 // ── Who is asking ───────────────────────────────────────────────────────────
-const db = new Client({ connectionString: process.env.DATABASE_URL });
+const db = new Client({ connectionString: normalizeDatabaseUrl(process.env.DATABASE_URL) });
 await db.connect();
 const { rows } = await db.query(
   'select id, username, email from "User" order by "createdAt" asc limit 1'

@@ -8,10 +8,13 @@
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import pg from "pg";
+import { normalizeDatabaseUrl } from "./lib/db-url.mjs";
 
 const SCRATCH = "migration_fidelity_probe";
 const sql = readFileSync("prisma/migrations/0_init/migration.sql", "utf8");
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new pg.Client({
+  connectionString: normalizeDatabaseUrl(process.env.DATABASE_URL),
+});
 
 const snapshot = async (schema) => {
   const { rows } = await client.query(

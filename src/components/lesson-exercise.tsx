@@ -635,7 +635,10 @@ function McqExercise({
         <p className="mb-1 flex items-center gap-2 text-sm font-semibold">
           <HelpCircle className="size-4 text-primary" /> Multiple choice
         </p>
-        <p className="mb-3 text-sm text-muted-foreground">{exercise.prompt}</p>
+        <ExerciseMarkdown
+          text={exercise.prompt}
+          className="mb-3 text-sm text-muted-foreground"
+        />
 
         <div className="grid gap-2" role="group" aria-label="Answer options">
           {exercise.options.map((option, i) => {

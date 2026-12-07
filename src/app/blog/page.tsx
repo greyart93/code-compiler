@@ -15,6 +15,8 @@ type Tutorial = {
   title: string;
   language: string | null;
   coverImage: string | null;
+  featured: boolean;
+  likes: number;
   createdAt: string;
   excerpt: string;
   minutes: number;
@@ -79,8 +81,13 @@ export default function BlogIndex() {
     [tutorials, language]
   );
 
-  const featured = filtered && filtered.length > 0 && language === "all" ? filtered[0] : null;
-  const rest = featured ? filtered!.slice(1) : filtered;
+  // A pinned essay wins the slot; with nothing pinned the newest published
+  // essay fills it, which is how the page behaved before the flag existed.
+  const featured =
+    filtered && filtered.length > 0 && language === "all"
+      ? (filtered.find((t) => t.featured) ?? filtered[0])
+      : null;
+  const rest = featured ? filtered!.filter((t) => t.id !== featured.id) : filtered;
 
   return (
     <div className="app-shell">
@@ -162,6 +169,8 @@ export default function BlogIndex() {
                       </span>
                       <span className="mono-label !text-[10px]">
                         {dateLabel(featured.createdAt)} · {featured.minutes} min read
+                        {featured.likes > 0 &&
+                          ` · ${featured.likes} ${featured.likes === 1 ? "like" : "likes"}`}
                       </span>
                     </div>
 
@@ -334,6 +343,14 @@ export default function BlogIndex() {
                               <span className="mono-label !text-[9px]">{dateLabel(t.createdAt)}</span>
                               <span className="size-1 rounded-full bg-border" />
                               <span className="mono-label !text-[9px]">{t.minutes} min</span>
+                              {t.likes > 0 && (
+                                <>
+                                  <span className="size-1 rounded-full bg-border" />
+                                  <span className="mono-label !text-[9px]">
+                                    {t.likes} {t.likes === 1 ? "like" : "likes"}
+                                  </span>
+                                </>
+                              )}
                               {t.language && (
                                 <>
                                   <span className="size-1 rounded-full bg-border" />

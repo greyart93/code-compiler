@@ -31,6 +31,7 @@ export type TutorialMinAggregateOutputType = {
   language: string | null
   coverImage: string | null
   published: boolean | null
+  featured: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   userId: string | null
@@ -43,6 +44,7 @@ export type TutorialMaxAggregateOutputType = {
   language: string | null
   coverImage: string | null
   published: boolean | null
+  featured: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   userId: string | null
@@ -55,6 +57,7 @@ export type TutorialCountAggregateOutputType = {
   language: number
   coverImage: number
   published: number
+  featured: number
   createdAt: number
   updatedAt: number
   userId: number
@@ -69,6 +72,7 @@ export type TutorialMinAggregateInputType = {
   language?: true
   coverImage?: true
   published?: true
+  featured?: true
   createdAt?: true
   updatedAt?: true
   userId?: true
@@ -81,6 +85,7 @@ export type TutorialMaxAggregateInputType = {
   language?: true
   coverImage?: true
   published?: true
+  featured?: true
   createdAt?: true
   updatedAt?: true
   userId?: true
@@ -93,6 +98,7 @@ export type TutorialCountAggregateInputType = {
   language?: true
   coverImage?: true
   published?: true
+  featured?: true
   createdAt?: true
   updatedAt?: true
   userId?: true
@@ -178,6 +184,7 @@ export type TutorialGroupByOutputType = {
   language: string | null
   coverImage: string | null
   published: boolean
+  featured: boolean
   createdAt: Date
   updatedAt: Date
   userId: string
@@ -211,10 +218,12 @@ export type TutorialWhereInput = {
   language?: Prisma.StringNullableFilter<"Tutorial"> | string | null
   coverImage?: Prisma.StringNullableFilter<"Tutorial"> | string | null
   published?: Prisma.BoolFilter<"Tutorial"> | boolean
+  featured?: Prisma.BoolFilter<"Tutorial"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Tutorial"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Tutorial"> | Date | string
   userId?: Prisma.StringFilter<"Tutorial"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  likes?: Prisma.TutorialLikeListRelationFilter
 }
 
 export type TutorialOrderByWithRelationInput = {
@@ -224,10 +233,12 @@ export type TutorialOrderByWithRelationInput = {
   language?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   published?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  likes?: Prisma.TutorialLikeOrderByRelationAggregateInput
 }
 
 export type TutorialWhereUniqueInput = Prisma.AtLeast<{
@@ -240,10 +251,12 @@ export type TutorialWhereUniqueInput = Prisma.AtLeast<{
   language?: Prisma.StringNullableFilter<"Tutorial"> | string | null
   coverImage?: Prisma.StringNullableFilter<"Tutorial"> | string | null
   published?: Prisma.BoolFilter<"Tutorial"> | boolean
+  featured?: Prisma.BoolFilter<"Tutorial"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Tutorial"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Tutorial"> | Date | string
   userId?: Prisma.StringFilter<"Tutorial"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  likes?: Prisma.TutorialLikeListRelationFilter
 }, "id">
 
 export type TutorialOrderByWithAggregationInput = {
@@ -253,6 +266,7 @@ export type TutorialOrderByWithAggregationInput = {
   language?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   published?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -271,6 +285,7 @@ export type TutorialScalarWhereWithAggregatesInput = {
   language?: Prisma.StringNullableWithAggregatesFilter<"Tutorial"> | string | null
   coverImage?: Prisma.StringNullableWithAggregatesFilter<"Tutorial"> | string | null
   published?: Prisma.BoolWithAggregatesFilter<"Tutorial"> | boolean
+  featured?: Prisma.BoolWithAggregatesFilter<"Tutorial"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Tutorial"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Tutorial"> | Date | string
   userId?: Prisma.StringWithAggregatesFilter<"Tutorial"> | string
@@ -283,9 +298,11 @@ export type TutorialCreateInput = {
   language?: string | null
   coverImage?: string | null
   published?: boolean
+  featured?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutTutorialsInput
+  likes?: Prisma.TutorialLikeCreateNestedManyWithoutTutorialInput
 }
 
 export type TutorialUncheckedCreateInput = {
@@ -295,9 +312,11 @@ export type TutorialUncheckedCreateInput = {
   language?: string | null
   coverImage?: string | null
   published?: boolean
+  featured?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
+  likes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutTutorialInput
 }
 
 export type TutorialUpdateInput = {
@@ -307,9 +326,11 @@ export type TutorialUpdateInput = {
   language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutTutorialsNestedInput
+  likes?: Prisma.TutorialLikeUpdateManyWithoutTutorialNestedInput
 }
 
 export type TutorialUncheckedUpdateInput = {
@@ -319,9 +340,11 @@ export type TutorialUncheckedUpdateInput = {
   language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  likes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutTutorialNestedInput
 }
 
 export type TutorialCreateManyInput = {
@@ -331,6 +354,7 @@ export type TutorialCreateManyInput = {
   language?: string | null
   coverImage?: string | null
   published?: boolean
+  featured?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
@@ -343,6 +367,7 @@ export type TutorialUpdateManyMutationInput = {
   language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -354,6 +379,7 @@ export type TutorialUncheckedUpdateManyInput = {
   language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -376,6 +402,7 @@ export type TutorialCountOrderByAggregateInput = {
   language?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   published?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -388,6 +415,7 @@ export type TutorialMaxOrderByAggregateInput = {
   language?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   published?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -400,9 +428,15 @@ export type TutorialMinOrderByAggregateInput = {
   language?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   published?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+}
+
+export type TutorialScalarRelationFilter = {
+  is?: Prisma.TutorialWhereInput
+  isNot?: Prisma.TutorialWhereInput
 }
 
 export type TutorialCreateNestedManyWithoutUserInput = {
@@ -447,6 +481,20 @@ export type TutorialUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.TutorialScalarWhereInput | Prisma.TutorialScalarWhereInput[]
 }
 
+export type TutorialCreateNestedOneWithoutLikesInput = {
+  create?: Prisma.XOR<Prisma.TutorialCreateWithoutLikesInput, Prisma.TutorialUncheckedCreateWithoutLikesInput>
+  connectOrCreate?: Prisma.TutorialCreateOrConnectWithoutLikesInput
+  connect?: Prisma.TutorialWhereUniqueInput
+}
+
+export type TutorialUpdateOneRequiredWithoutLikesNestedInput = {
+  create?: Prisma.XOR<Prisma.TutorialCreateWithoutLikesInput, Prisma.TutorialUncheckedCreateWithoutLikesInput>
+  connectOrCreate?: Prisma.TutorialCreateOrConnectWithoutLikesInput
+  upsert?: Prisma.TutorialUpsertWithoutLikesInput
+  connect?: Prisma.TutorialWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TutorialUpdateToOneWithWhereWithoutLikesInput, Prisma.TutorialUpdateWithoutLikesInput>, Prisma.TutorialUncheckedUpdateWithoutLikesInput>
+}
+
 export type TutorialCreateWithoutUserInput = {
   id?: string
   title: string
@@ -454,8 +502,10 @@ export type TutorialCreateWithoutUserInput = {
   language?: string | null
   coverImage?: string | null
   published?: boolean
+  featured?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  likes?: Prisma.TutorialLikeCreateNestedManyWithoutTutorialInput
 }
 
 export type TutorialUncheckedCreateWithoutUserInput = {
@@ -465,8 +515,10 @@ export type TutorialUncheckedCreateWithoutUserInput = {
   language?: string | null
   coverImage?: string | null
   published?: boolean
+  featured?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  likes?: Prisma.TutorialLikeUncheckedCreateNestedManyWithoutTutorialInput
 }
 
 export type TutorialCreateOrConnectWithoutUserInput = {
@@ -505,9 +557,78 @@ export type TutorialScalarWhereInput = {
   language?: Prisma.StringNullableFilter<"Tutorial"> | string | null
   coverImage?: Prisma.StringNullableFilter<"Tutorial"> | string | null
   published?: Prisma.BoolFilter<"Tutorial"> | boolean
+  featured?: Prisma.BoolFilter<"Tutorial"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Tutorial"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Tutorial"> | Date | string
   userId?: Prisma.StringFilter<"Tutorial"> | string
+}
+
+export type TutorialCreateWithoutLikesInput = {
+  id?: string
+  title: string
+  content: string
+  language?: string | null
+  coverImage?: string | null
+  published?: boolean
+  featured?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutTutorialsInput
+}
+
+export type TutorialUncheckedCreateWithoutLikesInput = {
+  id?: string
+  title: string
+  content: string
+  language?: string | null
+  coverImage?: string | null
+  published?: boolean
+  featured?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: string
+}
+
+export type TutorialCreateOrConnectWithoutLikesInput = {
+  where: Prisma.TutorialWhereUniqueInput
+  create: Prisma.XOR<Prisma.TutorialCreateWithoutLikesInput, Prisma.TutorialUncheckedCreateWithoutLikesInput>
+}
+
+export type TutorialUpsertWithoutLikesInput = {
+  update: Prisma.XOR<Prisma.TutorialUpdateWithoutLikesInput, Prisma.TutorialUncheckedUpdateWithoutLikesInput>
+  create: Prisma.XOR<Prisma.TutorialCreateWithoutLikesInput, Prisma.TutorialUncheckedCreateWithoutLikesInput>
+  where?: Prisma.TutorialWhereInput
+}
+
+export type TutorialUpdateToOneWithWhereWithoutLikesInput = {
+  where?: Prisma.TutorialWhereInput
+  data: Prisma.XOR<Prisma.TutorialUpdateWithoutLikesInput, Prisma.TutorialUncheckedUpdateWithoutLikesInput>
+}
+
+export type TutorialUpdateWithoutLikesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutTutorialsNestedInput
+}
+
+export type TutorialUncheckedUpdateWithoutLikesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type TutorialCreateManyUserInput = {
@@ -517,6 +638,7 @@ export type TutorialCreateManyUserInput = {
   language?: string | null
   coverImage?: string | null
   published?: boolean
+  featured?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -528,8 +650,10 @@ export type TutorialUpdateWithoutUserInput = {
   language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likes?: Prisma.TutorialLikeUpdateManyWithoutTutorialNestedInput
 }
 
 export type TutorialUncheckedUpdateWithoutUserInput = {
@@ -539,8 +663,10 @@ export type TutorialUncheckedUpdateWithoutUserInput = {
   language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likes?: Prisma.TutorialLikeUncheckedUpdateManyWithoutTutorialNestedInput
 }
 
 export type TutorialUncheckedUpdateManyWithoutUserInput = {
@@ -550,10 +676,40 @@ export type TutorialUncheckedUpdateManyWithoutUserInput = {
   language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type TutorialCountOutputType
+ */
+
+export type TutorialCountOutputType = {
+  likes: number
+}
+
+export type TutorialCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  likes?: boolean | TutorialCountOutputTypeCountLikesArgs
+}
+
+/**
+ * TutorialCountOutputType without action
+ */
+export type TutorialCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TutorialCountOutputType
+   */
+  select?: Prisma.TutorialCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * TutorialCountOutputType without action
+ */
+export type TutorialCountOutputTypeCountLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TutorialLikeWhereInput
+}
 
 
 export type TutorialSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -563,10 +719,13 @@ export type TutorialSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   language?: boolean
   coverImage?: boolean
   published?: boolean
+  featured?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  likes?: boolean | Prisma.Tutorial$likesArgs<ExtArgs>
+  _count?: boolean | Prisma.TutorialCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tutorial"]>
 
 export type TutorialSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -576,6 +735,7 @@ export type TutorialSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   language?: boolean
   coverImage?: boolean
   published?: boolean
+  featured?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userId?: boolean
@@ -589,6 +749,7 @@ export type TutorialSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   language?: boolean
   coverImage?: boolean
   published?: boolean
+  featured?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userId?: boolean
@@ -602,14 +763,17 @@ export type TutorialSelectScalar = {
   language?: boolean
   coverImage?: boolean
   published?: boolean
+  featured?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userId?: boolean
 }
 
-export type TutorialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "content" | "language" | "coverImage" | "published" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["tutorial"]>
+export type TutorialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "content" | "language" | "coverImage" | "published" | "featured" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["tutorial"]>
 export type TutorialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  likes?: boolean | Prisma.Tutorial$likesArgs<ExtArgs>
+  _count?: boolean | Prisma.TutorialCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TutorialIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -622,6 +786,7 @@ export type $TutorialPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "Tutorial"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    likes: Prisma.$TutorialLikePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -630,6 +795,11 @@ export type $TutorialPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     language: string | null
     coverImage: string | null
     published: boolean
+    /**
+     * * Pins an essay to the featured slot on /blog without touching its date.
+     *    *  When several posts are flagged, the newest flagged one wins.
+     */
+    featured: boolean
     createdAt: Date
     updatedAt: Date
     userId: string
@@ -1028,6 +1198,7 @@ readonly fields: TutorialFieldRefs;
 export interface Prisma__TutorialClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  likes<T extends Prisma.Tutorial$likesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tutorial$likesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TutorialLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1063,6 +1234,7 @@ export interface TutorialFieldRefs {
   readonly language: Prisma.FieldRef<"Tutorial", 'String'>
   readonly coverImage: Prisma.FieldRef<"Tutorial", 'String'>
   readonly published: Prisma.FieldRef<"Tutorial", 'Boolean'>
+  readonly featured: Prisma.FieldRef<"Tutorial", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Tutorial", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Tutorial", 'DateTime'>
   readonly userId: Prisma.FieldRef<"Tutorial", 'String'>
@@ -1464,6 +1636,30 @@ export type TutorialDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Tutorials to delete.
    */
   limit?: number
+}
+
+/**
+ * Tutorial.likes
+ */
+export type Tutorial$likesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TutorialLike
+   */
+  select?: Prisma.TutorialLikeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TutorialLike
+   */
+  omit?: Prisma.TutorialLikeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TutorialLikeInclude<ExtArgs> | null
+  where?: Prisma.TutorialLikeWhereInput
+  orderBy?: Prisma.TutorialLikeOrderByWithRelationInput | Prisma.TutorialLikeOrderByWithRelationInput[]
+  cursor?: Prisma.TutorialLikeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TutorialLikeScalarFieldEnum | Prisma.TutorialLikeScalarFieldEnum[]
 }
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { motion } from "motion/react";
@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Award,
   Check,
   ChevronDown,
   Clock,
@@ -20,9 +21,36 @@ import { COURSES, type LessonData, type SectionMeta } from "@/data/courses";
 import { QUIZZES } from "@/data/quiz";
 import { readProgress, saveLessonProgress } from "@/lib/course-progress";
 import { readCourseVersion, saveCourseVersion } from "@/lib/course-version";
+import { useMe } from "@/lib/use-me";
 import { Ring } from "@/components/ui/data-viz";
 import { cn } from "@/lib/utils";
 import type { GuideSummary } from "@/lib/guide-types";
+
+/**
+ * The learner's certificate for a track, finished or not: it is looked up from
+ * what they already earned, so unticking a lesson never hides it.
+ *
+ * When the track was just completed the progress sync may still be in flight,
+ * so the issuing lookup can legitimately come back empty — retry a few times in
+ * that case only, rather than on every visit.
+ */
+async function loadOwnCertificate(
+  slug: string,
+  attempts = 1
+): Promise<{ serial: string } | null> {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const res = await fetch(`/api/certificates?course=${encodeURIComponent(slug)}`);
+      if (!res.ok) return null;
+      const data = (await res.json()) as { certificate: { serial: string } | null };
+      if (data?.certificate) return data.certificate;
+    } catch {
+      return null;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)));
+  }
+  return null;
+}
 
 export default function CoursePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -39,6 +67,12 @@ export default function CoursePage() {
   // the CodeVit syllabus. Restored from this browser and kept in step with the
   // version list so a deleted guide cannot leave the CTA pointing at a 404.
   const [version, setVersion] = useState<string | null>(null);
+  // Finishing a track issues a certificate; this is the reader's own, if any.
+  const [certificate, setCertificate] = useState<{ serial: string } | null>(null);
+  // An issued certificate is never revoked, so once one has been returned the
+  // lookup is done for this visit — later lesson toggles must not ask again.
+  const certificateRef = useRef<{ serial: string } | null>(null);
+  const { me } = useMe();
 
   useEffect(() => {
     if (!course) return;
@@ -74,6 +108,27 @@ export default function CoursePage() {
       live = false;
     };
   }, [slug]);
+
+  // Ask for the certificate on every visit, finished or not: one already earned
+  // stays reachable even if a lesson was unticked since. When the track is (or
+  // just became) complete, the lookup may also issue it, and the progress sync
+  // can still be in flight then, so that case retries. This effect re-runs on
+  // every toggle, so it stops as soon as a certificate is known.
+  useEffect(() => {
+    if (!me || !sections || certificateRef.current) return;
+    const ids = sections.flatMap((s) => s.lessonIds);
+    const complete = ids.length > 0 && ids.every((id) => done[id]);
+
+    let live = true;
+    loadOwnCertificate(slug, complete ? 3 : 1).then((issued) => {
+      if (!live || !issued) return;
+      certificateRef.current = issued;
+      setCertificate(issued);
+    });
+    return () => {
+      live = false;
+    };
+  }, [me, sections, done, slug]);
 
   if (!course) {
     return (
@@ -124,6 +179,8 @@ export default function CoursePage() {
     setDone((prev) => saveLessonProgress(slug, lessonId, !prev[lessonId], allLessonIds));
   };
 
+
+
   return (
     <div className="app-shell">
       <SiteHeader />
@@ -150,7 +207,8 @@ export default function CoursePage() {
                 {course.icon}
               </span>
               <p className="mono-label">
-                Track · {sections?.length ?? "—"} sections · {allLessonIds.length || "—"} lessons
+                Track · {sections?.length ?? "—"} {sections?.length === 1 ? "section" : "sections"} ·{" "}
+                {allLessonIds.length || "—"} {allLessonIds.length === 1 ? "lesson" : "lessons"}
               </p>
             </div>
             <h1 className="display mt-4 text-[clamp(44px,8vw,88px)]">{course.title}.</h1>
@@ -217,6 +275,27 @@ export default function CoursePage() {
                       ? "Track complete. Nicely done."
                       : "Progress is kept in this browser."}
                 </p>
+                {certificate ? (
+                  <Link
+                    href={`/certificate/${certificate.serial}`}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[11.5px] font-semibold text-primary transition-colors hover:bg-primary/15"
+                  >
+                    <Award className="size-3.5" /> View certificate
+                  </Link>
+                ) : pct === 100 ? (
+                  me ? (
+                    <p className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+                      <Loader2 className="size-3 animate-spin" /> Issuing your certificate…
+                    </p>
+                  ) : (
+                    <Link
+                      href="/login"
+                      className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-primary hover:underline"
+                    >
+                      <Award className="size-3.5" /> Sign in to claim your certificate
+                    </Link>
+                  )
+                ) : null}
               </div>
             </div>
           </div>
